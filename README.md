@@ -19,8 +19,11 @@ For auto-deploy from GitHub: `fly tokens create deploy`, add it as repo secret `
 ## updating the game
 Drop in the new monolithic html, rerun `tools/split.py`, commit. `game-data.json` is fingerprinted and cached forever by browsers, so the big file only downloads when it changes.
 
+## building and editing
+The build system uses grid-aligned wall, floor, ramp, and cone pieces. Wall, ramp, and cone edits use 3×3 selection grids; floors use 2×2. Ramp and cone surfaces are lightweight custom geometry, and the same edit mask rebuilds their collision.
+
 ## mobile
-Touch controls turn on automatically on phones/tablets (add `?touch=1` to force them on). Left thumb = move (drag far = sprint), right side = look (tap = shoot), plus fire/jump/crouch/aim/reload/build buttons. Shadows start off and pixel ratio is capped on touch for speed. Landscape only.
+Touch controls turn on automatically on phones/tablets (add `?touch=1` to force them on). Left thumb = move (drag far = sprint), right side = look; use the fire button to shoot (optional tap-to-shoot is in Settings), plus jump/crouch/aim/reload/build buttons. Shadows start off and pixel ratio is capped on touch for speed. Landscape only.
 
 ## keybind presets
 Add presets in the `PRESETS` object at the top of the settings section (search `KEYBIND PRESETS` in `public/index.html`) — or send them to me and I'll add them. They show up in Settings → Keybinds.
