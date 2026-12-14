@@ -4641,6 +4641,7 @@ function mkMat(m,opt){
   else mat.vertexColors=true;
   return mat;
 }
+let driverRest=null;
 let driver=null,fbxChar=null,RT=[],RTG=new THREE.Quaternion(),RTGi=new THREE.Quaternion(),RTscale=1;
 const _rm4=new THREE.Matrix4(),_rip=new THREE.Matrix4(),_rp=new THREE.Vector3(),_rq=new THREE.Quaternion(),_rs=new THREE.Vector3(),_rt=new THREE.Quaternion(),_rt2=new THREE.Quaternion();
 function relDecomp(obj,outP,outQ){_rip.copy(playerRoot.matrixWorld).invert();_rm4.multiplyMatrices(_rip,obj.matrixWorld);_rm4.decompose(outP,outQ,_rs)}
@@ -4685,6 +4686,7 @@ async function loadAssets(){
   driver=gltf.scene;
   driver.scale.setScalar(1.1);driver.visible=false;
   playerRoot.add(driver);
+  driverRest=[];driver.traverse(o=>{driverRest.push({p:o.position.clone(),q:o.quaternion.clone(),s:o.scale.clone()})}); // true rest pose, so remote/bot clones never inherit the local player's current animated pose
   mixer=new THREE.AnimationMixer(driver);
   for(const c of gltf.animations){const a=mixer.clipAction(c);a.setEffectiveWeight(0);a.play();a.paused=true;a.W=0;a.clock=0;acts[c.name]=a}
   if(D.nanim){ // Fortnite locomotion pack (baked from the supplied .psa files): lower body from the Core cycles, upper body from the full clips
@@ -6038,6 +6040,7 @@ function nameSprite(txt,ally){
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true}));s.scale.set(1.5,.28,1);s.renderOrder=40;return s}
 function makeRemote(id){
   const D=window.__D,root=new THREE.Group(),drv=driver.clone(true);
+  if(driverRest){let i=0;drv.traverse(o=>{const r=driverRest[i++];if(r){o.position.copy(r.p);o.quaternion.copy(r.q);o.scale.copy(r.s)}});drv.updateMatrixWorld(true)} // reset clone to rest pose (driver is mid-animation)
   {const rm=[];drv.traverse(o=>{if(o.isMesh)rm.push(o)});rm.forEach(o=>o.parent&&o.parent.remove(o))}drv.visible=false;root.add(drv);
   const fbx=new window.FBXLoader().parse(b64ToBuf(D.char),'');
   {const r=[];fbx.traverse(o=>{if(o.isLight||o.isCamera)r.push(o)});r.forEach(o=>o.parent&&o.parent.remove(o))}
