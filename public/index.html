@@ -7667,6 +7667,44 @@ window.__botQ=pend;
   return r}}
 }
 
+/* kill streaks + hype: watches P.kills (bots and real players both feed it) */
+{
+const MULTI={2:'DOUBLE KILL',3:'TRIPLE KILL',4:'QUAD KILL',5:'MEGA KILL'};
+const SPREE=[[3,'KILLING SPREE','#ffd23a'],[5,'RAMPAGE','#ff8a2a'],[7,'DOMINATING','#ff4d4d'],[10,'UNSTOPPABLE','#c04dff'],[15,'LEGENDARY','#4dd8ff']];
+const css=document.createElement('style');
+css.textContent=`#ksb{position:fixed;left:50%;top:17%;transform:translate(-50%,0);pointer-events:none;z-index:60;text-align:center;font:italic 900 44px/1 Montserrat,'Arial Black',sans-serif;letter-spacing:2px;color:#fff;text-shadow:0 0 18px currentColor,0 4px 0 rgba(0,0,0,.6);opacity:0;white-space:nowrap}
+#ksb small{display:block;font-size:18px;letter-spacing:4px;margin-top:6px;color:#fff;opacity:.85}
+#ksb.on{animation:ksPop 2.1s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes ksPop{0%{opacity:0;transform:translate(-50%,0) scale(2.2)}12%{opacity:1;transform:translate(-50%,0) scale(1)}78%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-14px) scale(.96)}}
+#ksf{position:fixed;inset:0;pointer-events:none;z-index:59;opacity:0;box-shadow:inset 0 0 160px 40px currentColor}
+#ksf.on{animation:ksFl .6s ease-out forwards}
+@keyframes ksFl{0%{opacity:.75}100%{opacity:0}}
+#kss{position:fixed;left:50%;top:76px;transform:translateX(-50%);pointer-events:none;z-index:58;font:italic 800 15px Montserrat,Arial,sans-serif;color:#b3ff6b;text-shadow:0 2px 0 rgba(0,0,0,.7);opacity:0;transition:opacity .25s}`;
+document.head.appendChild(css);
+const mk=id=>{const e=document.createElement('div');e.id=id;document.body.appendChild(e);return e};
+const ban=mk('ksb'),fl=mk('ksf'),chip=mk('kss');
+let ac=null,last=0,chain=0,chainT=0,streak=0;
+function tone(f,t0,d,type,g){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+t0;
+  o.type=type||'square';o.frequency.value=f;v.gain.setValueAtTime(g||.05,t);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v);v.connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+function fanfare(tier){const N=[523,659,784,1047,1319,1568];for(let i=0;i<Math.min(N.length,tier+2);i++)tone(N[i],i*.07,.22,'square',.04);tone(N[Math.min(N.length-1,tier+1)]/2,0,.35,'sawtooth',.035)}
+function pop(el){el.classList.remove('on');void el.offsetWidth;el.classList.add('on')}
+function show(title,sub,col,tier){ban.style.color=col;ban.innerHTML=title+'<small>'+sub+'</small>';fl.style.color=col;pop(ban);pop(fl);fanfare(tier)}
+function onKill(now){
+  chain=(chain&&now-chainT<=4000?chain:0)+1;chainT=now;streak++;
+  const sp=SPREE.find(s=>s[0]===streak);
+  if(sp)show(sp[1],streak+' KILLS WITHOUT DYING',sp[2],SPREE.indexOf(sp)+2);
+  else if(chain>=2)show(MULTI[Math.min(5,chain)],'x'+chain+' IN A ROW','#7dff4d',chain-1);
+}
+setInterval(()=>{try{
+  const k=P.kills|0,now=performance.now();
+  if(k<last){last=k;streak=0;chain=0}
+  else if(k>last){const n=k-last;last=k;for(let i=0;i<n;i++)onKill(now)}
+  if(P.dead&&streak){streak=0;chain=0}
+  if(chain&&now-chainT>4000)chain=0;
+  if(streak>=2&&!P.dead&&started&&!S27.lobby){chip.textContent='🔥 '+streak+' KILL STREAK';chip.style.opacity=1}else chip.style.opacity=0;
+}catch(e){}},80);
+}
+
 /* p36: unified competitive building core.
    Keep the existing renderer, movement controller, and network transport; route
    placement, edit masks, and collision through the same deterministic grid. */
