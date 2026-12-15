@@ -31,3 +31,7 @@ Add presets in the `PRESETS` object at the top of the settings section (search `
 ## notes
 - Server only relays messages by lobby code. Damage/hits are client-side (no anti-cheat).
 - If the server is unreachable the game falls back to same-browser local play.
+
+## deploy on cloudflare workers
+`wrangler.jsonc` + `src/worker.js` describe the live Worker (static assets from `public/` + a Durable Object WebSocket switchboard).
+`npx wrangler deploy`, or connect this repo in the Cloudflare dashboard (Workers & Pages -> limelite -> Settings -> Builds) so every push to `main` deploys.
