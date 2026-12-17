@@ -664,6 +664,47 @@ body.scoped #cross{display:none!important}
 #ldbar{transform:none;box-shadow:none;height:6px;border-radius:3px;background:rgba(10,26,12,.28)}
 #ldi{background:var(--k-ink);border-radius:3px}
 #ldver{position:absolute;left:0;right:0;bottom:16px;margin:0!important;font:600 14px var(--ll-f)!important;color:rgba(10,26,12,.75)!important;letter-spacing:.04em!important}
+/* ui v3: sharper identity. chamfered corners, a floor grid, one intro, nothing heavy */
+:root{--k-cut:clamp(8px,1.5vh,14px)}
+#lbbg:before{background:repeating-linear-gradient(90deg,rgba(255,255,255,.55) 0 1px,transparent 1px 72px),repeating-linear-gradient(0deg,rgba(255,255,255,.55) 0 1px,transparent 1px 72px);inset:56% -60% -50% -60%;transform:perspective(520px) rotateX(64deg);transform-origin:50% 0;opacity:.34;-webkit-mask:linear-gradient(180deg,transparent,#000 40%);mask:linear-gradient(180deg,transparent,#000 40%)}
+#lbscene .rays{opacity:.3;animation:kSpin 140s linear infinite}
+@keyframes kSpin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+/* chamfer: top-right and bottom-left corners cut */
+#lbprof,#lbtag,#lbtip,#lbplay,#lbnav,#lbstats,.lbslot.has{clip-path:polygon(0 0,calc(100% - var(--k-cut)) 0,100% var(--k-cut),100% 100%,var(--k-cut) 100%,0 calc(100% - var(--k-cut)))}
+@media(orientation:landscape){#lbpanel{clip-path:polygon(0 0,calc(100% - var(--k-cut)) 0,100% var(--k-cut),100% 100%,var(--k-cut) 100%,0 calc(100% - var(--k-cut)));border-radius:0;box-shadow:inset 0 3px 0 var(--k-lime)}}
+#lbnav{padding:3px 4px}
+#lbnav .act,#lbnav #lbfr.on{background:transparent!important;color:var(--k-lime)!important;box-shadow:inset 0 -3px 0 var(--k-lime)!important;border-radius:0!important}
+#lbnav button:hover{border-radius:0!important}
+#lbtag{box-shadow:inset 3px 0 0 var(--k-lime);padding-left:1em}
+#lbtip{box-shadow:none}
+#lbprof,#lbstats,#lbnav{border-radius:0}
+#lbprof i{border-radius:0;clip-path:polygon(25% 0,100% 0,75% 100%,0 100%)}
+/* play: hard lime-yellow block, pressed edge */
+#lbplay{border-radius:0!important;border-bottom:0!important;box-shadow:inset 0 -6px 0 #b39d00!important;padding:1.2vh 1vw 1.5vh!important;transition:transform .1s,background .1s}
+#lbplay span{letter-spacing:.12em;font-weight:800}
+#lbplay:hover{transform:translateY(-2px)!important;box-shadow:inset 0 -6px 0 #b39d00!important}
+#lbplay:active{transform:translateY(3px)!important;box-shadow:inset 0 -2px 0 #b39d00!important;border-bottom-width:0!important}
+#lbpanel .mchip,#lbmodes .mchip,#lbcode,#lbpanel #lbfind{border-radius:2px!important}
+#lbpanel .mchip.on,#lbmodes .mchip.on{box-shadow:inset 0 -3px 0 rgba(0,0,0,.22)}
+/* empty slots: dashed so they read as places to fill */
+.lbslot span{border:1.5px dashed rgba(255,255,255,.5);border-radius:2px;background:rgba(14,24,18,.4)}
+/* dialogs and settings: square-ish, lime top edge, cut corner */
+#lbmodal .box,#lbwel .box,#lbrules .box,#lbfriends .box{border:0;border-radius:0;box-shadow:none;background:linear-gradient(var(--k-lime),var(--k-lime)) 0 0/100% 3px no-repeat,var(--k-ink);clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px))}
+#menu .card{border:0;border-radius:0;box-shadow:none;background:linear-gradient(var(--k-lime),var(--k-lime)) 0 0/100% 3px no-repeat,var(--k-ink);clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,22px 100%,0 calc(100% - 22px))}
+#menu h1{letter-spacing:.03em}
+#menu h1:before{content:"";display:inline-block;width:.42em;height:.9em;background:var(--k-lime);margin-right:.5em;transform:skewX(-14deg);vertical-align:-.08em}
+#menubody .sh{padding-left:.7em;box-shadow:inset 3px 0 0 var(--k-lime)}
+#mtabs button,.seg,.seg button,.mb,.sel,.txt,.pill{border-radius:2px}
+@media(max-width:760px),(max-height:520px){#menu .card,#lbmodal .box,#lbwel .box,#lbrules .box,#lbfriends .box{clip-path:none}}
+/* one intro when the lobby shows */
+@keyframes kIn{from{opacity:0;transform:translateX(-22px)}to{opacity:1;transform:none}}
+@keyframes kDown{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+@keyframes kUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+#lbpanel{animation:kIn .45s cubic-bezier(.2,.7,.2,1) both}
+#lbnav,#lbprof,#lbstats{animation:kDown .4s .1s cubic-bezier(.2,.7,.2,1) both}
+#lbtag{animation:kUp .4s .15s cubic-bezier(.2,.7,.2,1) both}
+@media(prefers-reduced-motion:reduce){#lbpanel,#lbnav,#lbprof,#lbstats,#lbtag,#lbscene .rays{animation:none}}
+
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&display=swap" rel="stylesheet"></noscript></head><body>
 <div id="stage">
   <div id="lbbg"><div id="lbscene"><div class="rays"></div><div id="lbwm"></div><div id="lbnb"></div>
@@ -695,7 +736,7 @@ body.scoped #cross{display:none!important}
     <p id="lbjoined"></p></div></div>
 </div>
 <div id="rot">rotate your phone sideways ↻</div>
-<div class="loading" id="loading"><small id="ldver">Version 1.7.1, build 3</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
+<div class="loading" id="loading"><small id="ldver">Version 1.7.2, build 4</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
   <div id="menu"><div class="card">
     <header><h1>LimeLite</h1><p><span id="resumehint">Paused.</span> Click Play to jump in.</p><button id="play" type="button" disabled>Loading…</button></header>
     <div id="menubody"></div>
@@ -8066,4 +8107,4 @@ const loadBar=$('lp');
 })();
 })();
 </script>
-<div style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:99;pointer-events:none">LimeLite 1.7.1 (build 3)</div></body></html>
+<div style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:99;pointer-events:none">LimeLite 1.7.2 (build 4)</div></body></html>
