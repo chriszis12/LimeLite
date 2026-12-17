@@ -26,6 +26,10 @@ export default {
 export class Switchboard extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
+    // Hot-path caches: the relay runs for every game packet, so avoid a storage read and a scan over
+    // every socket per message. Rebuilt lazily after hibernation (storage / getWebSockets stay the source of truth).
+    this.byId = new Map();
+    this.links = new Map();
   }
   async fetch(request) {
     if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") {
@@ -84,6 +88,7 @@ export class Switchboard extends DurableObject {
       }
       state.id = message.id;
       ws.serializeAttachment(state);
+      this.byId.set(state.id, ws);
       this.send(ws, { k: "ok" });
       return;
     }
@@ -115,7 +120,9 @@ export class Switchboard extends DurableObject {
         this.send(ws, { k: "nf", cid });
         return;
       }
-      await this.ctx.storage.put(`link:${cid}`, { a: state.id, b: message.to });
+      const link = { a: state.id, b: message.to };
+      this.links.set(cid, link);
+      await this.ctx.storage.put(`link:${cid}`, link);
       this.send(target, { k: "c", from: state.id, cid });
       return;
     }
@@ -127,11 +134,13 @@ export class Switchboard extends DurableObject {
     const state = this.clientState(ws);
     this.unqueue(ws, state);
     if (!state.id) return;
+    if (this.byId.get(state.id) === ws) this.byId.delete(state.id);
     const links = await this.ctx.storage.list({ prefix: "link:" });
     const removals = [];
     for (const [key, link] of links) {
       if (link.a !== state.id && link.b !== state.id) continue;
       removals.push(this.ctx.storage.delete(key));
+      this.links.delete(key.slice(5));
       const other = link.a === state.id ? link.b : link.a;
       this.send(this.peer(other), { k: "x", from: state.id, cid: key.slice(5) });
     }
@@ -149,7 +158,12 @@ export class Switchboard extends DurableObject {
     return ws.deserializeAttachment() || { id: null, tokens: 200, last: Date.now(), queue: null };
   }
   peer(id) {
-    return this.ctx.getWebSockets().find((ws) => this.clientState(ws).id === id) || null;
+    const hit = this.byId.get(id);
+    if (hit && hit.readyState === WebSocket.OPEN && this.clientState(hit).id === id) return hit;
+    const ws = this.ctx.getWebSockets().find((w) => this.clientState(w).id === id) || null;
+    if (ws) this.byId.set(id, ws);
+    else this.byId.delete(id);
+    return ws;
   }
   send(ws, message) {
     if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(message));
@@ -182,10 +196,17 @@ export class Switchboard extends DurableObject {
     }
   }
   async relayLinked(ws, from, message, cid) {
-    const link = await this.ctx.storage.get(`link:${cid}`);
+    let link = this.links.get(cid);
+    if (!link) {
+      link = await this.ctx.storage.get(`link:${cid}`);
+      if (link) this.links.set(cid, link);
+    }
     if (!link || (link.a !== from && link.b !== from)) return;
     const other = link.a === from ? link.b : link.a;
-    if (message.k === "x") await this.ctx.storage.delete(`link:${cid}`);
     this.send(this.peer(other), { k: message.k, from, cid, d: message.d });
+    if (message.k === "x") {
+      this.links.delete(cid);
+      await this.ctx.storage.delete(`link:${cid}`);
+    }
   }
 }

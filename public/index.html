@@ -695,7 +695,7 @@ body.scoped #cross{display:none!important}
     <p id="lbjoined"></p></div></div>
 </div>
 <div id="rot">rotate your phone sideways ↻</div>
-<div class="loading" id="loading"><small id="ldver">Version 1.6.0, build 1</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
+<div class="loading" id="loading"><small id="ldver">Version 1.7.0, build 2</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
   <div id="menu"><div class="card">
     <header><h1>LimeLite</h1><p><span id="resumehint">Paused.</span> Click Play to jump in.</p><button id="play" type="button" disabled>Loading…</button></header>
     <div id="menubody"></div>
@@ -6114,7 +6114,7 @@ const Net={
         const d=+m.d;if(!(d>0&&d<=300))break;
         const W=this._hw||(this._hw=new Map()),now=performance.now();let w=W.get(f);if(!w||now-w.t0>1000){w={t0:now,sum:0};W.set(f,w)}
         w.sum+=d;if(w.sum>700)break;
-        const ar=this.rem.get(f);if(ar&&ar.pos){const dist=Math.hypot(ar.pos.x-P.pos.x,ar.pos.z-P.pos.z),mx=m.w==='pick'?9:m.w==='pump'?60:400;if(dist>mx)break}
+        const ar=this.rem.get(f);if(ar&&ar.pos){const dist=Math.hypot(ar.pos.x-P.pos.x,ar.pos.z-P.pos.z),mx=(m.w==='pick'?9:m.w==='pump'?60:400)+2+16*Math.min(.8,((window.__ping||0)+(ar.dl||0))/1000);if(dist>mx)break}
         this.lastAtt={id:f,w:m.w,head:m.head};hurtPlayer(d)}break;
       case 'kill':onKill(m);break;
       case 'pc':if(this.inMatch)applyRemotePiece(m);break;
@@ -6137,12 +6137,13 @@ const Net={
     let r=this.rem.get(id);
     if(!r){if(!modelReady)return;r=makeRemote(id);this.rem.set(id,r)}
     r.tp.set(m.x,m.vY!=null?m.vY:m.y,m.z);r.s={vx:m.vx,vz:m.vz,cy:m.cy,p:m.p,g:m.g,c:m.c,sp:m.sp,w:m.w,m:m.m,a:m.a,d:m.d,sw:m.sw,sl:m.sl,ar:m.ar,ln:m.ln,vy:m.vy,vY:m.vY};
-    r.style=m.st||'default';r.yawT=m.r;r.dead=!!m.d;r.hp=m.hp;r.sh=m.sh;if(!r.seen){r.pos.copy(r.tp);r.seen=true}},
+    r.style=m.st||'default';r.yawT=m.r;r.dead=!!m.d;r.hp=m.hp;r.sh=m.sh;netPush(r,m,performance.now());if(!r.seen){r.pos.copy(r.tp);r.seen=true}},
   _removeRem(id){const r=this.rem.get(id);if(r){disposeRemote(r);this.rem.delete(id)}},
   tick(dt,now){
     if(!this.inMatch)return;
     if(this.hasPeers&&now-S27.lastSend>33){S27.lastSend=now;const f=v=>+v.toFixed(2);
-      this.send({t:'s',x:f(P.pos.x),y:f(P.pos.y),z:f(P.pos.z),r:f(P.yaw),cy:f(camYaw),p:f(camPitch),vx:f(P.vel.x),vz:f(P.vel.z),g:P.grounded?1:0,c:P.crouch?1:0,sp:P.sprinting?1:0,w:P.cur,m:P.mode,a:P.ads?1:0,hp:Math.round(P.hp),sh:Math.round(P.sh),d:P.dead?1:0,sw:P.swingT>0?1:0,st:SET.charStyle||'default',sl:P.sliding>0?1:0,ar:(!P.grounded&&(P.airT>0.16||P.vy>1.5))?1:0,ln:P.landT>0?1:0,vy:f(P.vy),vY:f(P.visY)})}
+      const sg=f(P.pos.x)+','+f(P.pos.y)+','+f(P.pos.z)+','+f(P.yaw)+','+f(camYaw)+','+f(camPitch)+','+P.vel.x.toFixed(1)+','+P.vel.z.toFixed(1)+(P.grounded?'g':'a')+(P.crouch?'c':'')+(P.sprinting?'p':'')+(P.ads?'d':'')+P.cur+P.mode+Math.round(P.hp)+Math.round(P.sh)+(P.dead?'x':'')+(P.swingT>0?'s':'')+(P.sliding>0?'l':'')+(P.landT>0?'n':'');
+      if(sg===this._sg&&now-this._sgT<100){/* nothing changed: idle heartbeat only every 100 ms */}else{this._sg=sg;this._sgT=now;this.send({t:'s',T:Math.round(performance.now()),x:f(P.pos.x),y:f(P.pos.y),z:f(P.pos.z),r:f(P.yaw),cy:f(camYaw),p:f(camPitch),vx:f(P.vel.x),vz:f(P.vel.z),g:P.grounded?1:0,c:P.crouch?1:0,sp:P.sprinting?1:0,w:P.cur,m:P.mode,a:P.ads?1:0,hp:Math.round(P.hp),sh:Math.round(P.sh),d:P.dead?1:0,sw:P.swingT>0?1:0,st:SET.charStyle||'default',sl:P.sliding>0?1:0,ar:(!P.grounded&&(P.airT>0.16||P.vy>1.5))?1:0,ln:P.landT>0?1:0,vy:f(P.vy),vY:f(P.visY)})}}
     for(const [id,r] of this.rem){if(!this.roster.some(x=>x.id===id)&&this.roster.length){this._removeRem(id);continue}updateRemote(r,dt)}}
 };
 window.Net=Net;
@@ -6210,8 +6211,43 @@ function makeRemote(id){
   const wm={sniper:weaponMeshes.sniper.clone(true),scar:weaponMeshes.scar.clone(true),pump:weaponMeshes.pump.clone(true),pick:weaponMeshes.pick.clone(true)};
   return {remote:true,id,root,fbx,rBones,mix,A,rt,tag,wm,cur:null,LP:0,pos:new THREE.Vector3(),tp:new THREE.Vector3(),yaw:0,yawT:0,s:{vx:0,vz:0,cy:0,p:0,g:1,c:0,sp:0,w:'pick',m:'weapon',a:0,d:0,sw:0},dead:false,hp:100,sh:100,h:1.85,r:.35,named:Net.nameOf(id)}}
 function disposeRemote(r){scene.remove(r.root);scene.remove(r.tag);for(const k in r.wm)scene.remove(r.wm[k]);r.root.traverse(o=>{if(o.geometry)o.geometry.dispose()});r.tag.material.map.dispose();r.tag.material.dispose()}
+/*NETSMOOTH-START*/
+/* High-ping smoothing for remote players: sender-timestamped snapshots are buffered and played back
+   a short, jitter-adaptive time in the past (interpolation); if packets run late we extrapolate briefly. */
+const NETS={minDelay:50,maxDelay:250,maxExtrap:.2,ewma:.1};
+function netAng(a,b,f){let d=b-a;d=Math.atan2(Math.sin(d),Math.cos(d));return a+d*f}
+function netPush(r,m,now){
+  if(m.T==null)return;
+  const o=now-m.T;
+  if(r.w0==null||now-r.wt>4000){r.w1=r.w0==null?o:r.w0;r.w0=o;r.wt=now}else if(o<r.w0)r.w0=o;
+  r.off=Math.min(r.w0,r.w1);const dev=o-r.off;
+  r.jit=r.jit==null?dev:r.jit*(1-NETS.ewma)+dev*NETS.ewma;r.spk=Math.max(dev,(r.spk||0)*.98);
+  const b=r.buf||(r.buf=[]),L=b[b.length-1];
+  if(L&&m.T<=L.T)return;
+  b.push({T:m.T,x:m.x,y:m.vY!=null?m.vY:m.y,z:m.z,yaw:m.r,cy:m.cy,p:m.p,vx:m.vx||0,vz:m.vz||0,s:r.s});
+  if(b.length>40)b.shift()}
+function netSample(r,dt,now){
+  const b=r.buf;if(!b||!b.length)return false;
+  const tgt=Math.min(NETS.maxDelay,Math.max(NETS.minDelay,NETS.minDelay+1.5*(r.jit||0)+.5*(r.spk||0)));
+  r.dl=r.dl==null?tgt:r.dl+(tgt-r.dl)*Math.min(1,dt*1.5);
+  const rt=now-r.off-r.dl;
+  while(b.length>2&&b[1].T<=rt)b.shift();
+  const a=b[0],c=b[1];let x,y,z,yaw,cy,p,vx,vz,src,ext=false;
+  if(!c||rt>=c.T){const L=c||a,e=Math.max(0,Math.min(NETS.maxExtrap,(rt-L.T)/1000));ext=rt>L.T+8;
+    x=L.x+L.vx*e;z=L.z+L.vz*e;y=L.y;yaw=L.yaw;cy=L.cy;p=L.p;vx=L.vx;vz=L.vz;src=L.s}
+  else if(rt<=a.T){x=a.x;y=a.y;z=a.z;yaw=a.yaw;cy=a.cy;p=a.p;vx=a.vx;vz=a.vz;src=a.s}
+  else{const f=(rt-a.T)/(c.T-a.T),dx=c.x-a.x,dz=c.z-a.z;
+    if(dx*dx+dz*dz>16){x=c.x;y=c.y;z=c.z}else{x=a.x+dx*f;y=a.y+(c.y-a.y)*f;z=a.z+dz*f}
+    yaw=netAng(a.yaw,c.yaw,f);cy=netAng(a.cy,c.cy,f);p=a.p+(c.p-a.p)*f;vx=a.vx+(c.vx-a.vx)*f;vz=a.vz+(c.vz-a.vz)*f;src=a.s}
+  const E=r.err||(r.err=new THREE.Vector3());
+  if(r.ext&&!ext){E.set(r.pos.x-x,r.pos.y-y,r.pos.z-z);if(E.lengthSq()>9)E.set(0,0,0)}
+  r.ext=ext;E.multiplyScalar(Math.exp(-dt*10));
+  r.pos.set(x+E.x,y+E.y,z+E.z);r.yaw=yaw;
+  const sm=r.sm||(r.sm={});for(const k in src)sm[k]=src[k];sm.cy=cy;sm.p=p;sm.vx=vx;sm.vz=vz;r.s=sm;
+  return true}
+/*NETSMOOTH-END*/
 function updateRemote(r,dt){
-  const k=1-Math.exp(-dt*24);if(r.pos.distanceToSquared(r.tp)>16)r.pos.copy(r.tp);else r.pos.lerp(r.tp,k);let dy=r.yawT-r.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));r.yaw+=dy*(1-Math.exp(-dt*16));
+  if(!netSample(r,dt,performance.now())){const k=1-Math.exp(-dt*24);if(r.pos.distanceToSquared(r.tp)>16)r.pos.copy(r.tp);else r.pos.lerp(r.tp,k);let dy=r.yawT-r.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));r.yaw+=dy*(1-Math.exp(-dt*16))}
   if(r.style&&r.style!==r.appliedStyle&&window.LimeLiteApplyStyle){r.appliedStyle=r.style;try{window.LimeLiteApplyStyle(r.root,r.style)}catch(e){}}
   const s=r.s;if(s.d)r.dT=(r.dT||0)+dt;else r.dT=0;r.root.visible=!s.d||r.dT<2.5;r.root.position.copy(r.pos);r.root.rotation.y=r.yaw;
   const nm=Net.nameOf(r.id),al=Net.sameTeam(r.id);if(nm!==r.named||al!==r.al){r.named=nm;r.al=al;const old=r.tag;r.tag=nameSprite(nm,al);scene.remove(old);scene.add(r.tag)}
@@ -7623,7 +7659,7 @@ MODES.update=function(dt){
 DEF_SET.showPing=true;if(SET.showPing===undefined)SET.showPing=true;
 const pb=document.createElement('div');pb.id='pingbox';document.body.appendChild(pb);
 setInterval(()=>{const on=SET.showPing!==false&&Net.inMatch&&Net.hasPeers&&window.__ping!=null;pb.style.display=on?'block':'none';if(!on)return;
-  const p=window.__ping;pb.className=p<70?'':p<140?'ok':'bad';pb.innerHTML='<i></i>'+p+' ms'},1000);
+  const p=window.__ping;let dl=0;for(const r of Net.rem.values())if(r.dl>dl)dl=r.dl;pb.className=p<70?'':p<140?'ok':'bad';pb.innerHTML='<i></i>'+p+' ms'+(dl>110?', smoothing '+Math.round(dl)+' ms':'')},1000);
 // ------- lobby mode picker + invite link -------
 Net.gmode='classic';
 const mrow=document.createElement('div');mrow.id='lbmodes';
@@ -8030,4 +8066,4 @@ const loadBar=$('lp');
 })();
 })();
 </script>
-<div style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:99;pointer-events:none">LimeLite 1.6.0 (build 1)</div></body></html>
+<div style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:99;pointer-events:none">LimeLite 1.7.0 (build 2)</div></body></html>
