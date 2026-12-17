@@ -736,7 +736,7 @@ body.scoped #cross{display:none!important}
     <p id="lbjoined"></p></div></div>
 </div>
 <div id="rot">rotate your phone sideways ↻</div>
-<div class="loading" id="loading"><small id="ldver">Version 1.8.0, build 6</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
+<div class="loading" id="loading"><small id="ldver">Version 1.8.1, build 7</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
   <div id="menu"><div class="card">
     <header><h1>LimeLite</h1><p><span id="resumehint">Paused.</span> Click Play to jump in.</p><button id="play" type="button" disabled>Loading…</button></header>
     <div id="menubody"></div>
@@ -6629,15 +6629,6 @@ const wallZ=(i,j)=>solidAt((i+.5)*T-.35,(i+.5)*T+.35,j*T,(j+1)*T,H);
 function buildProps(){
   // centre: the two ramps meet low-end to low-end, a small valley on the midline
   rampAt(0,0,0);rampAt(0,0,Math.PI);
-  // every prop below is also placed rotated 180 degrees about the centre, so both spawns get the same map
-  const PI=Math.PI;
-  const ramp=(i,j,th)=>{const ox=i*T,oz=(j+.5)*T;rampAt(ox,oz,th);rampAt(-ox,-oz,th+PI)};   // tile (i,j), low end on its west edge when th=0
-  const cube=(i,j,n)=>{cubeAt(i,j,n);cubeAt(-1-i,-1-j,n)};
-  const wx=(i,j)=>{wallX(i,j);wallX(-1-i,-1-j)},wz=(i,j)=>{wallZ(i,j);wallZ(-1-i,-1-j)};
-  ramp(2,-3,0);cube(3,-3);cube(4,-3);          // ramp up onto a two-tile box platform
-  wx(1,3);wx(-3,-1);                           // low barricades
-  cube(5,1);cube(-1,2);                        // single cubes for cover and 90s
-  cube(-8,3,2);                                // tall two-floor box to fight over
 }
 function layoutWorld(){
   worldGroup=new THREE.Group();scene.add(worldGroup);
@@ -8136,4 +8127,4 @@ const loadBar=$('lp');
 })();
 })();
 </script>
-<div style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:99;pointer-events:none">LimeLite 1.8.0 (build 6)</div></body></html>
+<div style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:99;pointer-events:none">LimeLite 1.8.1 (build 7)</div></body></html>
