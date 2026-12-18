@@ -740,7 +740,7 @@ body.scoped #cross{display:none!important}
     <p id="lbjoined"></p></div></div>
 </div>
 <div id="rot">rotate your phone sideways ↻</div>
-<div class="loading" id="loading"><small id="ldver">Version 1.9.2, build 10</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
+<div class="loading" id="loading"><small id="ldver">Version 1.9.3, build 11</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
   <div id="menu"><div class="card">
     <header><h1>LimeLite</h1><p><span id="resumehint">Paused.</span> Click Play to jump in.</p><button id="play" type="button" disabled>Loading…</button></header>
     <div id="menubody"></div>
@@ -4507,7 +4507,7 @@ const BIND_LABEL={sprint:'Sprint',fwd:'Forward',back:'Backward',left:'Left',righ
   fire:'Fire / Place / Select',ads:'Aim / Reset Edit',reload:'Reload',buildMode:'Build Mode',wall:'Wall',floor:'Floor',stairs:'Stairs',roof:'Roof',edit:'Edit',
   matWood:'Wood',matBrick:'Brick',matMetal:'Metal',pickaxe:'Harvesting Tool',slot1:'Pump Shotgun',slot2:'SCAR',slot3:'Slot 3',slot4:'Slot 4'};
 const DEF_SET={volume:.8,shadows:true,sensX:0.22,sensY:0.22,adsMult:0.65,editSens:1.0,invertY:false,fov:80,
-  autoSprint:false,toggleCrouch:false,turbo:true,confirmRelease:false,editRelease:false,
+  autoSprint:true,toggleCrouch:false,turbo:true,confirmRelease:false,editRelease:false,
   infiniteAmmo:true,botsShoot:false,showFps:true,showKeys:true};
 let binds=JSON.parse(JSON.stringify(DEF_BINDS)), SET={...DEF_SET};
 try{const s=JSON.parse(localStorage.getItem('ogmech.v2')||'null');if(s){Object.assign(SET,s.set||{});for(const k in s.binds||{})if(binds[k])binds[k]=s.binds[k]}}catch(e){}
@@ -7465,7 +7465,7 @@ const GFX=(()=>{
     if(/intel|uhd|iris|hd graphics|mali|adreno|powervr|vega [0-9] |radeon\(tm\) graphics|radeon graphics/i.test(gpu)||cores<=4||mem<=4)return 'med';
     return 'auto'};
   G.gpuName=()=>{try{const gl=renderer.getContext(),x=gl.getExtension('WEBGL_debug_renderer_info');return x?String(gl.getParameter(x.UNMASKED_RENDERER_WEBGL)).replace(/ANGLE \(|\)$/g,'').slice(0,60):'unknown GPU'}catch(e){return 'unknown GPU'}};
-  if(!Store.get('ll_gfx')){Store.set('ll_gfx','1');const d=G.detect();if(d!=='auto'){SET.quality=d;Object.assign(SET,PRE[d]);if(window.__noAdapt&&0){}saveSettings()}}
+  if(!Store.get('ll_gfx')){Store.set('ll_gfx','1')}   // first play stays on Auto graphics (adaptive quality)
   const _ags=applyGameSettings;applyGameSettings=function(){_ags();try{G.apply()}catch(e){}};
   setInterval(()=>{if(skyGroup&&skyGroup.visible!==(SET.skyFx!==false))skyGroup.visible=SET.skyFx!==false},1000);
   // settings tab
@@ -8146,4 +8146,4 @@ const loadBar=$('lp');
 })();
 })();
 </script>
-<div style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:99;pointer-events:none">LimeLite 1.9.2 (build 10)</div></body></html>
+<div style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:99;pointer-events:none">LimeLite 1.9.3 (build 11)</div></body></html>
