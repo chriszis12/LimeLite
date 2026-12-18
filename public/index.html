@@ -705,6 +705,10 @@ body.scoped #cross{display:none!important}
 #lbtag{animation:kUp .4s .15s cubic-bezier(.2,.7,.2,1) both}
 @media(prefers-reduced-motion:reduce){#lbpanel,#lbnav,#lbprof,#lbstats,#lbtag,#lbscene .rays{animation:none}}
 
+#rlb{position:fixed;left:50%;top:57%;width:clamp(90px,9vw,150px);height:6px;margin-left:calc(clamp(90px,9vw,150px)/-2);background:rgba(14,24,18,.65);border-radius:3px;overflow:hidden;z-index:30;display:none;pointer-events:none;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+#rlb i{display:block;height:100%;width:0;background:#b3ff6b}
+#rlb:before{content:"reloading";position:absolute;left:50%;top:-17px;transform:translateX(-50%);font:700 11px/1 system-ui,sans-serif;color:#fff;text-shadow:0 1px 2px #000;letter-spacing:.04em}
+#rlb{overflow:visible}#rlb i{border-radius:3px}
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&display=swap" rel="stylesheet"></noscript></head><body>
 <div id="stage">
   <div id="lbbg"><div id="lbscene"><div class="rays"></div><div id="lbwm"></div><div id="lbnb"></div>
@@ -736,7 +740,7 @@ body.scoped #cross{display:none!important}
     <p id="lbjoined"></p></div></div>
 </div>
 <div id="rot">rotate your phone sideways ↻</div>
-<div class="loading" id="loading"><small id="ldver">Version 1.9.1, build 9</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
+<div class="loading" id="loading"><small id="ldver">Version 1.9.2, build 10</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
   <div id="menu"><div class="card">
     <header><h1>LimeLite</h1><p><span id="resumehint">Paused.</span> Click Play to jump in.</p><button id="play" type="button" disabled>Loading…</button></header>
     <div id="menubody"></div>
@@ -5778,7 +5782,6 @@ function holdFree(w,m){return false;if(!animLabel.startsWith('Sprint')||!hOff[w]
 function holdCal(w,m){return;if(animLabel!=='Idle'||hOff[w]||P.ads)return;const R=bones['hand_r'];if(!R)return;
   playerRoot.updateMatrixWorld(true);const hp=R.getWorldPosition(new THREE.Vector3()),iq=R.getWorldQuaternion(new THREE.Quaternion()).invert();
   hOff[w]={q:iq.clone().multiply(m.quaternion),p:m.position.clone().sub(hp).applyQuaternion(iq)}}
-let _sprK=0;
 function holdItemsOld(dt){
   let want=null;
   if(!P.dead&&P.mode==='weapon')want=P.cur;
@@ -5821,10 +5824,8 @@ function holdItemsOld(dt){
   }
   const g=weaponMeshes[want];
   const ads=P.ads;
-  const _sk=(P.sprinting&&P.grounded&&!ads&&!P.sliding)?1:0;_sprK+=(_sk-_sprK)*Math.min(1,dt*9);   // sprint: drop the gun low and to the right so its rear is not in the camera's face
-  const _ga=(!ads&&GA[want])?GA[want]:null;let ax=_ga?P.pos.x+rx*_ga.r+fx*_ga.f:P.pos.x+rx*(ads?.12:.22)+fx*(ads?.3:.1),ay=(_ga?P.visY+_ga.u:P.visY+(ads?1.42:1.27))+cd.y+Math.sin(pitch)*.05,az=_ga?P.pos.z+rz*_ga.r+fz*_ga.f:P.pos.z+rz*(ads?.12:.22)+fz*(ads?.3:.1);
-  ax+=rx*_sprK*.12;az+=rz*_sprK*.12;ay-=_sprK*.3;
-  _E.set(-pitch*.95-_sprK*.3,yaw,0);_Q.setFromEuler(_E);
+  const _ga=(!ads&&GA[want])?GA[want]:null;const ax=_ga?P.pos.x+rx*_ga.r+fx*_ga.f:P.pos.x+rx*(ads?.12:.22)+fx*(ads?.3:.1),ay=(_ga?P.visY+_ga.u:P.visY+(ads?1.42:1.27))+cd.y+Math.sin(pitch)*.05,az=_ga?P.pos.z+rz*_ga.r+fz*_ga.f:P.pos.z+rz*(ads?.12:.22)+fz*(ads?.3:.1);
+  _E.set(-pitch*.95,yaw,0);_Q.setFromEuler(_E);
   g.quaternion.copy(_Q);g.position.set(ax,ay,az);g.updateMatrixWorld(true);
   if(holdFree(want,g))return;
   setClav(want);
@@ -6786,6 +6787,14 @@ addEventListener('keydown',()=>SND.init(),{passive:true});
     if(ok){SND.play(w+'_fire');try{Net.shot(w,cap)}catch(e){}}
     else if(magBefore<=0&&!(st.rel>0)){const n=performance.now();if(n-lastEmpty>260){lastEmpty=n;SND.play('empty')}}
     return ok};
+/* reload progress bar */
+(()=>{const bar=document.createElement('div');bar.id='rlb';bar.innerHTML='<i></i>';document.body.appendChild(bar);const fill=bar.firstChild;let shown=false,last=-1;
+  const tick=()=>{requestAnimationFrame(tick);let k=-1;
+    if(!P.dead&&P.mode==='weapon'&&P.cur!=='pick'){const st=P.weap[P.cur],ws=WEAP[P.cur];if(st&&ws&&st.rel>0)k=Math.max(0,Math.min(1,1-st.rel/ws.reload))}
+    if(k<0){if(shown){bar.style.display='none';shown=false;last=-1}return}
+    if(!shown){bar.style.display='block';shown=true}
+    if(k!==last){last=k;fill.style.width=(k*100).toFixed(1)+'%'}};
+  requestAnimationFrame(tick)})();
   const _rel=startReload;startReload=function(){const w=P.cur,st=P.weap[w],b=st.rel;_rel();if(!(b>0)&&st.rel>0&&w!=='pick')SND.play(w+'_reload')};
   let inSwing=false;
   const _sw=swingPick;swingPick=function(){inSwing=true;let r=false;try{r=_sw()}finally{inSwing=false}if(r)SND.play('pick_swing');return r};
@@ -8137,4 +8146,4 @@ const loadBar=$('lp');
 })();
 })();
 </script>
-<div style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:99;pointer-events:none">LimeLite 1.9.1 (build 9)</div></body></html>
+<div style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:99;pointer-events:none">LimeLite 1.9.2 (build 10)</div></body></html>
