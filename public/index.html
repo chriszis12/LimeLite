@@ -740,7 +740,7 @@ body.scoped #cross{display:none!important}
     <p id="lbjoined"></p></div></div>
 </div>
 <div id="rot">rotate your phone sideways ↻</div>
-<div class="loading" id="loading"><small id="ldver">Version 1.9.4, build 12</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
+<div class="loading" id="loading"><small id="ldver">Version 1.9.5, build 13</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
   <div id="menu"><div class="card">
     <header><h1>LimeLite</h1><p><span id="resumehint">Paused.</span> Click Play to jump in.</p><button id="play" type="button" disabled>Loading…</button></header>
     <div id="menubody"></div>
@@ -7743,7 +7743,7 @@ setInterval(()=>{const on=SET.showPing!==false&&Net.inMatch&&Net.hasPeers&&windo
 // ------- lobby mode picker + invite link -------
 Net.gmode='classic';
 const mrow=document.createElement('div');mrow.id='lbmodes';
-for(const [k,t] of [['classic','CLASSIC'],['zonewar','ZONE WARS'],['dr','DEATHRUN'],['practice','PRACTICE']]){const b=document.createElement('button');b.type='button';b.className='mchip';b.dataset.m=k;b.textContent=t;
+for(const [k,t] of [['classic','CLASSIC'],['practice','PRACTICE']]){const b=document.createElement('button');b.type='button';b.className='mchip';b.dataset.m=k;b.textContent=t;
   b.onclick=()=>{if(Net.hasPeers&&!Net.isHost)return UI.toast('Only the party leader picks the mode');if(k==='practice'&&Net.hasPeers)return UI.toast('Practice is solo — leave the party first');Net.unqueue&&Net.unqueue(true);Net.gmode=k;UI.refresh()};mrow.appendChild(b)}
 $('lbpanel').insertBefore(mrow,$('lbplay'));
 {const _r=UI.refresh;UI.refresh=function(){_r.apply(this,arguments);for(const b of mrow.children)b.classList.toggle('on',b.dataset.m===Net.gmode);
@@ -7789,7 +7789,7 @@ for(const k of ['xhCol','xhSize','battery','mute'])if(SET[k]===undefined)SET[k]=
 {const _v=TAB_FN.video;TAB_FN.video=function(box){_v(box);toggle(box,'Battery saver','battery','Caps at 30 FPS to save battery and heat',()=>applyGameSettings())}}
 {const _a=TAB_FN.audio;TAB_FN.audio=function(box){_a(box);toggle(box,'Mute all sound','mute','',()=>applyGameSettings())}}
 // last mode played
-{const lm=Store.get('ll_mode');if(lm&&['classic','zonewar','dr','practice'].includes(lm))Net.gmode=lm;
+{const lm=Store.get('ll_mode');if(lm&&['classic','practice'].includes(lm))Net.gmode=lm;
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#lbmodes .mchip');if(b)setTimeout(()=>Store.set('ll_mode',Net.gmode),0)},true)}
 // lobby stats: kills / wins
 const ST=(()=>{try{return JSON.parse(Store.get('ll_stats')||'{}')}catch(e){return{}}})();ST.k=ST.k|0;ST.w=ST.w|0;ST.m=ST.m|0;
@@ -8146,4 +8146,4 @@ const loadBar=$('lp');
 })();
 })();
 </script>
-<div style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:99;pointer-events:none">LimeLite 1.9.4 (build 12)</div></body></html>
+<div style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:99;pointer-events:none">LimeLite 1.9.5 (build 13)</div></body></html>
