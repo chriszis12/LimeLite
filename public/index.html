@@ -736,7 +736,7 @@ body.scoped #cross{display:none!important}
     <p id="lbjoined"></p></div></div>
 </div>
 <div id="rot">rotate your phone sideways ↻</div>
-<div class="loading" id="loading"><small id="ldver">Version 1.9.0, build 8</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
+<div class="loading" id="loading"><small id="ldver">Version 1.9.1, build 9</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
   <div id="menu"><div class="card">
     <header><h1>LimeLite</h1><p><span id="resumehint">Paused.</span> Click Play to jump in.</p><button id="play" type="button" disabled>Loading…</button></header>
     <div id="menubody"></div>
@@ -5778,6 +5778,7 @@ function holdFree(w,m){return false;if(!animLabel.startsWith('Sprint')||!hOff[w]
 function holdCal(w,m){return;if(animLabel!=='Idle'||hOff[w]||P.ads)return;const R=bones['hand_r'];if(!R)return;
   playerRoot.updateMatrixWorld(true);const hp=R.getWorldPosition(new THREE.Vector3()),iq=R.getWorldQuaternion(new THREE.Quaternion()).invert();
   hOff[w]={q:iq.clone().multiply(m.quaternion),p:m.position.clone().sub(hp).applyQuaternion(iq)}}
+let _sprK=0;
 function holdItemsOld(dt){
   let want=null;
   if(!P.dead&&P.mode==='weapon')want=P.cur;
@@ -5820,8 +5821,10 @@ function holdItemsOld(dt){
   }
   const g=weaponMeshes[want];
   const ads=P.ads;
-  const _ga=(!ads&&GA[want])?GA[want]:null;const ax=_ga?P.pos.x+rx*_ga.r+fx*_ga.f:P.pos.x+rx*(ads?.12:.22)+fx*(ads?.3:.1),ay=(_ga?P.visY+_ga.u:P.visY+(ads?1.42:1.27))+cd.y+Math.sin(pitch)*.05,az=_ga?P.pos.z+rz*_ga.r+fz*_ga.f:P.pos.z+rz*(ads?.12:.22)+fz*(ads?.3:.1);
-  _E.set(-pitch*.95,yaw,0);_Q.setFromEuler(_E);
+  const _sk=(P.sprinting&&P.grounded&&!ads&&!P.sliding)?1:0;_sprK+=(_sk-_sprK)*Math.min(1,dt*9);   // sprint: drop the gun low and to the right so its rear is not in the camera's face
+  const _ga=(!ads&&GA[want])?GA[want]:null;let ax=_ga?P.pos.x+rx*_ga.r+fx*_ga.f:P.pos.x+rx*(ads?.12:.22)+fx*(ads?.3:.1),ay=(_ga?P.visY+_ga.u:P.visY+(ads?1.42:1.27))+cd.y+Math.sin(pitch)*.05,az=_ga?P.pos.z+rz*_ga.r+fz*_ga.f:P.pos.z+rz*(ads?.12:.22)+fz*(ads?.3:.1);
+  ax+=rx*_sprK*.12;az+=rz*_sprK*.12;ay-=_sprK*.3;
+  _E.set(-pitch*.95-_sprK*.3,yaw,0);_Q.setFromEuler(_E);
   g.quaternion.copy(_Q);g.position.set(ax,ay,az);g.updateMatrixWorld(true);
   if(holdFree(want,g))return;
   setClav(want);
@@ -8134,4 +8137,4 @@ const loadBar=$('lp');
 })();
 })();
 </script>
-<div style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:99;pointer-events:none">LimeLite 1.9.0 (build 8)</div></body></html>
+<div style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:99;pointer-events:none">LimeLite 1.9.1 (build 9)</div></body></html>
