@@ -736,7 +736,7 @@ body.scoped #cross{display:none!important}
     <p id="lbjoined"></p></div></div>
 </div>
 <div id="rot">rotate your phone sideways ↻</div>
-<div class="loading" id="loading"><small id="ldver">Version 1.8.1, build 7</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
+<div class="loading" id="loading"><small id="ldver">Version 1.9.0, build 8</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
   <div id="menu"><div class="card">
     <header><h1>LimeLite</h1><p><span id="resumehint">Paused.</span> Click Play to jump in.</p><button id="play" type="button" disabled>Loading…</button></header>
     <div id="menubody"></div>
@@ -6685,23 +6685,14 @@ const SND=(()=>{
     o.connect(e);e.connect(bus);o.start(t);o.stop(t+dur+.05);
   }
   const click=(bus,t,f,g)=>{noise(bus,t,.035,'bandpass',f,f*.7,2.5,g);tone(bus,t,'square',f*.45,f*.2,.03,g*.25)};
+  const thud=(bus,t,f,dur,g)=>tone(bus,t,'sine',f,f*.35,dur,g,.001);
+  const ring=(bus,t,f,dur,g)=>{tone(bus,t,'triangle',f,f*.98,dur,g,.001);tone(bus,t,'sine',f*2.7,f*2.6,dur*.6,g*.4,.001)};
+  const _sc={};function sat(bus,a){let c=_sc[a];if(!c){c=new Float32Array(257);for(let i=0;i<257;i++){const x=i/128-1;c[i]=Math.tanh(x*a)/Math.tanh(a)}_sc[a]=c}
+    const w=ctx.createWaveShaper();w.curve=c;w.connect(bus);return w}
   // synthesized voices ----------------------------------------------
   const V={
-    scar_fire(b,t){const k=R(.92,1.08);
-      noise(b,t,.05,'bandpass',3400*k,1800,1.1,.9,.001);noise(b,t,.13,'lowpass',2600*k,650,.8,.85,.001);
-      tone(b,t,'sine',200*k,52,.12,1.0,.001);noise(b,t+.02,.4,'lowpass',950,260,.6,.3,.01);return .6},
-    pump_fire(b,t){const k=R(.95,1.05);
-      noise(b,t,.07,'bandpass',2600*k,900,1,1,.001);noise(b,t,.4,'lowpass',1500*k,190,.7,1.0,.001);
-      tone(b,t,'sine',125*k,30,.34,1.3,.001);noise(b,t+.03,.9,'lowpass',620,140,.6,.4,.01);
-      click(b,t+.5,1500,.35);click(b,t+.68,1100,.4);tone(b,t+.5,'triangle',260,120,.08,.25);return 1.1},
-    scar_reload(b,t){click(b,t+.15,900,.4);tone(b,t+.15,'sine',240,120,.08,.25);
-      noise(b,t+.95,.12,'lowpass',1200,300,.8,.55);tone(b,t+.95,'sine',150,70,.12,.5);click(b,t+1.0,1700,.3);
-      click(b,t+1.75,1300,.45);click(b,t+1.86,2100,.4);return 2.3},
     pump_reload(b,t){for(let i=0;i<5;i++){const tt=t+.35+i*.62;click(b,tt,1000+R(-80,80),.4);noise(b,tt+.04,.06,'lowpass',900,300,1,.3)}
       click(b,t+3.7,1500,.45);click(b,t+3.9,1100,.5);return 4.3},
-    sniper_fire(b,t){const k=R(.97,1.03);
-      noise(b,t,.04,'highpass',4200*k,4200,.8,1,.001);noise(b,t,.5,'lowpass',2200*k,160,.7,1.0,.001);
-      tone(b,t,'sine',95*k,24,.5,1.5,.001);noise(b,t+.03,1.4,'lowpass',520,110,.6,.45,.01);return 1.6},
     sniper_reload(b,t){click(b,t+.25,1100,.45);click(b,t+.4,700,.5);tone(b,t+.4,'triangle',180,110,.07,.3);
       click(b,t+.95,1500,.4);noise(b,t+1.5,.08,'lowpass',1000,300,.8,.5);click(b,t+1.62,1900,.4);click(b,t+2.1,900,.5);tone(b,t+2.1,'triangle',220,120,.08,.3);return 2.7},
     empty(b,t){click(b,t,2200,.35);return .1},
@@ -6709,24 +6700,40 @@ const SND=(()=>{
     pick_hit_wood(b,t){noise(b,t,.09,'lowpass',900,300,1,.9);tone(b,t,'sine',170,80,.12,.8);noise(b,t,.03,'highpass',2500,2500,.5,.3);return .2},
     pick_hit_brick(b,t){noise(b,t,.06,'bandpass',1700,900,1.5,.8);tone(b,t,'triangle',520,300,.12,.5);noise(b,t+.02,.1,'lowpass',1200,300,1,.5);return .2},
     pick_hit_metal(b,t){tone(b,t,'triangle',1180,1100,.4,.35);tone(b,t,'sine',1760,1700,.3,.22);noise(b,t,.04,'highpass',3000,3000,.5,.6);return .5},
-    hit_flesh(b,t){tone(b,t,'sine',150,60,.1,.7);noise(b,t,.08,'lowpass',700,250,1,.5);return .15},
-    hitmarker(b,t){tone(b,t,'sine',2300,2000,.055,.28,.001);return .1},
-    kill_confirm(b,t){tone(b,t,'sine',1500,1500,.09,.3,.001);tone(b,t+.08,'sine',2000,2000,.09,.3,.001);tone(b,t+.16,'sine',2600,2500,.18,.32,.001);return .4},
     heal_start(b,t){tone(b,t,'sine',420,640,.18,.2,.01);noise(b,t,.2,'bandpass',900,2200,1.2,.15,.02);return .25},
     heal_done(b,t){tone(b,t,'sine',660,660,.1,.25,.004);tone(b,t+.1,'sine',880,880,.1,.25,.004);tone(b,t+.2,'sine',1320,1300,.25,.25,.004);return .5},
     heal_cancel(b,t){tone(b,t,'triangle',500,180,.16,.3,.004);return .2},
     round_start(b,t){tone(b,t,'square',440,440,.1,.12,.004);tone(b,t+.12,'square',660,660,.18,.14,.004);return .35},
-    hitmarker_head(b,t){tone(b,t,'sine',2700,2500,.07,.3,.001);tone(b,t+.045,'sine',3500,3300,.09,.28,.001);return .15},
-    build_place(b,t){noise(b,t,.13,'bandpass',300,1800,1.2,.5,.03);tone(b,t,'sine',210,420,.1,.5);tone(b,t+.07,'sine',90,55,.12,.7);return .25},
     build_confirm(b,t){click(b,t,1900,.35);tone(b,t,'sine',620,880,.07,.2);return .1},
     build_select(b,t){click(b,t,2600,.18);return .05},
-    piece_break(b,t){noise(b,t,.5,'lowpass',2200,180,.8,.8,.002);tone(b,t,'sine',95,40,.35,.8);noise(b,t+.1,.25,'bandpass',900,500,1,.4);return .6},
-    step(b,t){noise(b,t,.07,'lowpass',520,260,.9,.2);tone(b,t,'sine',95,60,.06,.18);return .1},
     jump(b,t){noise(b,t,.1,'lowpass',700,300,.8,.12);return .1},
-    land(b,t){noise(b,t,.12,'lowpass',650,200,.8,.35);tone(b,t,'sine',100,50,.12,.35);return .15},
-    hurt(b,t){tone(b,t,'sawtooth',220,110,.18,.2);noise(b,t,.1,'lowpass',900,300,1,.4);return .2},
-    elim(b,t){tone(b,t,'sine',880,880,.12,.25);tone(b,t+.1,'sine',1320,1320,.25,.25);return .4},
     swap(b,t){click(b,t,1200,.2);noise(b,t,.08,'bandpass',800,1600,1,.15);return .1},
+    scar_fire(b,t){const k=R(.94,1.06),s=sat(b,3);
+      noise(b,t,.012,'highpass',5200,5200,.7,.8,.0005);noise(s,t,.07,'bandpass',2800*k,1100,.9,.9,.001);noise(s,t,.16,'lowpass',2200*k,500,.8,.7,.001);
+      thud(s,t,190*k,.14,1.0);noise(b,t+.025,.45,'lowpass',900,240,.6,.28,.012);click(b,t+.05,1400,.12);return .6},
+    pump_fire(b,t){const k=R(.95,1.05),s=sat(b,4);
+      noise(b,t,.015,'highpass',4000,4000,.7,.9,.0005);noise(s,t,.1,'bandpass',2000*k,700,.9,1,.001);noise(s,t,.45,'lowpass',1700*k,170,.7,1.1,.001);
+      thud(s,t,135*k,.4,1.4);noise(b,t+.04,1,'lowpass',650,130,.6,.45,.012);
+      ring(b,t+.5,720,.1,.12);click(b,t+.5,1500,.4);noise(b,t+.52,.05,'lowpass',900,300,1,.25);
+      ring(b,t+.68,520,.12,.12);click(b,t+.68,1100,.45);return 1.1},
+    sniper_fire(b,t){const k=R(.97,1.03),s=sat(b,4);
+      noise(b,t,.02,'highpass',5000,5000,.7,.9,.0005);noise(s,t,.12,'bandpass',3200*k,800,.8,1,.001);noise(s,t,.55,'lowpass',2400*k,150,.7,1.1,.001);
+      thud(s,t,100*k,.55,1.5);noise(b,t+.16,1.4,'lowpass',700,100,.6,.4,.05);ring(b,t+.02,2400,.25,.05);return 1.6},
+    scar_reload(b,t){click(b,t+.15,900,.4);ring(b,t+.15,380,.09,.12);thud(b,t+.15,200,.08,.25);
+      noise(b,t+.95,.14,'lowpass',1300,300,.8,.5);thud(b,t+.95,160,.12,.55);click(b,t+1.0,1700,.3);ring(b,t+.97,520,.1,.1);
+      click(b,t+1.75,1300,.45);ring(b,t+1.75,640,.08,.12);click(b,t+1.86,2100,.4);return 2.3},
+    hit_flesh(b,t){thud(b,t,160,.1,.8);noise(b,t,.08,'lowpass',700,250,1,.5);noise(b,t,.03,'bandpass',1800,1200,1,.25);return .15},
+    hitmarker(b,t){tone(b,t,'sine',2600,2200,.045,.26,.0005);noise(b,t,.02,'highpass',5000,5000,.5,.2,.0005);tone(b,t,'triangle',900,500,.04,.12,.001);return .1},
+    hitmarker_head(b,t){tone(b,t,'sine',3000,2800,.06,.3,.0005);tone(b,t+.04,'sine',4000,3800,.1,.26,.0005);ring(b,t,1800,.18,.12);thud(b,t,300,.06,.2);return .15},
+    kill_confirm(b,t){tone(b,t,'triangle',1175,1175,.1,.3,.001);tone(b,t+.07,'triangle',1568,1568,.1,.3,.001);tone(b,t+.14,'triangle',2093,2050,.22,.32,.001);
+      tone(b,t+.14,'sine',4186,4100,.2,.1,.001);thud(b,t,220,.12,.4);return .45},
+    build_place(b,t){noise(b,t,.13,'bandpass',300,1800,1.2,.45,.03);click(b,t+.01,2200,.2);thud(b,t,200,.1,.7);thud(b,t+.04,85,.14,.8);return .25},
+    piece_break(b,t){for(let i=0;i<5;i++)noise(b,t+i*.03+R(0,.02),.06,'bandpass',R(900,3500),500,1.5,.4,.001);
+      noise(b,t,.55,'lowpass',2400,160,.8,.8,.002);thud(b,t,90,.4,.9);for(let i=0;i<4;i++)click(b,t+.18+R(0,.3),R(1500,3000),.12);return .8},
+    step(b,t){const k=R(.85,1.15);noise(b,t,.07,'lowpass',560*k,240,.9,.22);thud(b,t,100*k,.06,.2);noise(b,t+.01,.03,'bandpass',2000*k,1400,1,.06);return .1},
+    land(b,t){noise(b,t,.16,'lowpass',700,180,.8,.4);thud(b,t,110,.14,.45);noise(b,t,.05,'bandpass',1800,900,1,.1);return .2},
+    hurt(b,t){thud(b,t,140,.12,.6);tone(b,t,'sawtooth',260,120,.14,.15);noise(b,t,.1,'lowpass',900,300,1,.4);return .2},
+    elim(b,t){tone(b,t,'triangle',900,900,.12,.22);tone(b,t+.1,'triangle',1350,1350,.25,.22);thud(b,t,160,.2,.5);return .4},
   };
   const WET={scar_fire:.5,pump_fire:.8,sniper_fire:1,pick_hit_metal:.3,piece_break:.4};
   function playCustom(name,bus,t){
@@ -8127,4 +8134,4 @@ const loadBar=$('lp');
 })();
 })();
 </script>
-<div style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:99;pointer-events:none">LimeLite 1.8.1 (build 7)</div></body></html>
+<div style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:99;pointer-events:none">LimeLite 1.9.0 (build 8)</div></body></html>
