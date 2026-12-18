@@ -740,7 +740,7 @@ body.scoped #cross{display:none!important}
     <p id="lbjoined"></p></div></div>
 </div>
 <div id="rot">rotate your phone sideways ↻</div>
-<div class="loading" id="loading"><small id="ldver">Version 1.9.3, build 11</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
+<div class="loading" id="loading"><small id="ldver">Version 1.9.4, build 12</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
   <div id="menu"><div class="card">
     <header><h1>LimeLite</h1><p><span id="resumehint">Paused.</span> Click Play to jump in.</p><button id="play" type="button" disabled>Loading…</button></header>
     <div id="menubody"></div>
@@ -5618,7 +5618,7 @@ function update(dt){
   let dx=sy*iz+(-cy)*ix,dz=cy*iz+sy*ix;const dl=Math.hypot(dx,dz);if(dl>0){dx/=dl;dz/=dl}
   // timers
   P.swapT=Math.max(0,P.swapT-dt);P.landT=Math.max(0,P.landT-dt);P.buildCd=Math.max(0,P.buildCd-dt);
-  for(const k of ['pump','scar','pick']){const s=P.weap[k];s.cd=Math.max(0,s.cd-dt);if(s.rel>0&&P.cur===k&&P.mode==='weapon'){s.rel-=dt;if(s.rel<=0){s.rel=0;finishReload(k)}}
+  for(const k of ['pump','scar','sniper','pick']){const s=P.weap[k];s.cd=Math.max(0,s.cd-dt);if(s.rel>0&&P.cur===k&&P.mode==='weapon'){s.rel-=dt;if(s.rel<=0){s.rel=0;finishReload(k)}}
     if(k==='scar')s.bloom=Math.max(0,s.bloom-WEAP.scar.bloomDecay*dt*.2)}
   // aim / sprint state
   const wantFire=btn[0]&&!editing&&started&&!menuOpen()&&!P.dead;
@@ -8146,4 +8146,4 @@ const loadBar=$('lp');
 })();
 })();
 </script>
-<div style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:99;pointer-events:none">LimeLite 1.9.3 (build 11)</div></body></html>
+<div style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:99;pointer-events:none">LimeLite 1.9.4 (build 12)</div></body></html>
