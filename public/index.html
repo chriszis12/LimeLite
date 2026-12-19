@@ -709,6 +709,24 @@ body.scoped #cross{display:none!important}
 #rlb i{display:block;height:100%;width:0;background:#b3ff6b}
 #rlb:before{content:"reloading";position:absolute;left:50%;top:-17px;transform:translateX(-50%);font:700 11px/1 system-ui,sans-serif;color:#fff;text-shadow:0 1px 2px #000;letter-spacing:.04em}
 #rlb{overflow:visible}#rlb i{border-radius:3px}
+/* ui v4: loading screen to match the lobby, small-phone lobby fit, quieter lobby code field */
+.loading{background:radial-gradient(ellipse 55% 45% at 50% 46%,rgba(179,255,107,.2),transparent 72%),linear-gradient(180deg,#0a110d,#101c14)!important;color:#eaf5e4!important;align-content:center}
+.loading:before{content:"LimeLite"!important;background:none!important;aspect-ratio:auto!important;transform:none!important;animation:none!important;width:auto!important;margin:0 0 .35em!important;font:italic 800 clamp(48px,10vw,92px)/1 var(--ll-f);letter-spacing:.01em;text-transform:none;color:var(--k-lime);text-shadow:0 6px 28px rgba(179,255,107,.3)}
+.loading>div{background:none!important;color:var(--k-lime)!important;padding:0!important;font:700 13px var(--ll-f)!important;letter-spacing:.32em!important;text-transform:uppercase;margin-bottom:2px}
+#ldbar{width:min(62vw,360px)!important;height:4px!important;margin-top:12px!important;border-radius:0!important;background:rgba(234,245,228,.14)!important}
+#ldi{background:var(--k-lime)!important;border-radius:0!important}
+.loading small{color:rgba(234,245,228,.72)!important;font:500 14px var(--ll-f)!important}
+#lp{color:#fff!important;font-weight:600!important;margin-top:14px!important}
+#ldtip{color:var(--k-lime)!important;opacity:.85}
+#ldver{color:rgba(234,245,228,.4)!important;font-size:12px!important}
+#ldslow{max-width:min(80vw,420px);margin-left:auto;margin-right:auto;font-size:12px!important}
+#lbcode{font:500 clamp(14px,2.2vh,18px) var(--ll-f)!important;color:var(--k-dim)!important;justify-content:flex-start!important;padding-left:.9em!important}
+#lbcode:focus,#lbcode:not(:placeholder-shown){color:var(--k-text)!important}
+#menu,#lbmodal,#lbwel,#lbrules,#lbfriends{z-index:100}
+@media(max-height:420px){#lbmodes{flex-wrap:wrap}#lbmodes .mchip{padding:.8vh .5vw!important;font-size:clamp(11px,3.4vh,14px)!important;min-width:0;white-space:nowrap}#lbpanel #lbfind{padding-left:.4em;padding-right:.4em}}
+#lobby:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 26% 7% at 52% 91%,rgba(179,255,107,.3),transparent 70%),radial-gradient(ellipse 75% 65% at 52% 52%,transparent 45%,rgba(5,12,8,.6)),linear-gradient(90deg,rgba(5,12,8,.45),transparent 36%),linear-gradient(0deg,rgba(5,12,8,.4),transparent 22%)}
+.lbslot:hover span{border-color:var(--k-lime);background:rgba(179,255,107,.12);color:var(--k-lime)}
+@media(max-height:420px){#lbmm{flex-wrap:wrap}#lbmm .mchip,#lbmm #lbfind{flex:1 1 auto;min-width:0}}
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&display=swap" rel="stylesheet"></noscript></head><body>
 <div id="stage">
   <div id="lbbg"><div id="lbscene"><div class="rays"></div><div id="lbwm"></div><div id="lbnb"></div>
@@ -740,7 +758,7 @@ body.scoped #cross{display:none!important}
     <p id="lbjoined"></p></div></div>
 </div>
 <div id="rot">rotate your phone sideways ↻</div>
-<div class="loading" id="loading"><small id="ldver">Version 1.9.5, build 13</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
+<div class="loading" id="loading"><small id="ldver">Version 1.9.6, build 14</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
   <div id="menu"><div class="card">
     <header><h1>LimeLite</h1><p><span id="resumehint">Paused.</span> Click Play to jump in.</p><button id="play" type="button" disabled>Loading…</button></header>
     <div id="menubody"></div>
@@ -8146,4 +8164,4 @@ const loadBar=$('lp');
 })();
 })();
 </script>
-<div style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:99;pointer-events:none">LimeLite 1.9.5 (build 13)</div></body></html>
+<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 1.9.6 (build 14)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
