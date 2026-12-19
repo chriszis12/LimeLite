@@ -907,6 +907,50 @@ body.scoped #cross{display:none!important}
  #lobby #lbmodes .mchip:before{left:8px!important;width:13px!important;height:13px!important}
  #lobby #lbpanel{box-shadow:5px 5px 0 var(--k-lime)!important}
 }
+/* UI v8: clean rebuild. one lime, one yellow, flat skewed shapes, no clutter */
+#lbbig{display:none!important}
+#lobby#lobby#lobby:before{-webkit-mask-image:none!important;background:radial-gradient(ellipse 34% 8% at 50% 91%,rgba(190,255,60,.7),transparent 72%),radial-gradient(ellipse 80% 75% at 46% 48%,transparent 50%,rgba(4,10,6,.55)),linear-gradient(270deg,rgba(4,10,6,.72),transparent 40%)!important}
+#lobby#lobby#lobby #lbnav{background:none!important;border:0!important;padding:0!important;gap:22px!important;clip-path:none!important;box-shadow:none!important}
+#lobby#lobby#lobby #lbnav .act,#lobby#lobby#lobby #lbnav button{background:none!important;border:0!important;border-bottom:4px solid transparent!important;border-radius:0!important;transform:none!important;box-shadow:none!important;padding:6px 2px!important;color:rgba(255,255,255,.72)!important;font:italic 800 clamp(17px,2.8vh,24px)/1 var(--ll-f)!important;letter-spacing:.07em!important;text-transform:uppercase!important}
+#lobby#lobby#lobby #lbnav button:hover{color:#fff!important;background:none!important}
+#lobby#lobby#lobby #lbnav .act,#lobby#lobby#lobby #lbnav #lbfr.on{color:var(--k-lime)!important;border-bottom-color:var(--k-lime)!important;background:none!important}
+#lobby#lobby#lobby #lbprof{background:none!important;border:0!important;transform:none!important;box-shadow:none!important;padding:0!important;color:#fff!important}
+#lobby#lobby#lobby #lbprof i{width:28px!important;height:28px!important;border-radius:3px!important;transform:skewX(-8deg)!important}
+#lobby#lobby#lobby #lbtag{background:rgba(6,14,8,.8)!important;border:0!important;border-radius:4px!important;box-shadow:none!important;transform:translate(-50%,-50%)!important;padding:8px 14px!important}
+#lobby#lobby#lobby .lbslot:not(.has) span{width:1.7em!important;height:1.7em!important;border:2px solid var(--k-lime)!important;border-radius:50%!important;background:rgba(6,14,8,.72)!important;color:var(--k-lime)!important;box-shadow:none!important;transform:none!important;font-size:1.1em!important}
+#lobby#lobby#lobby .lbslot:not(.has) span:after{display:none!important}
+#lobby#lobby#lobby .lbslot:not(.has):hover span{background:var(--k-lime)!important;color:#0a140d!important;transform:scale(1.1)!important}
+#lobby#lobby#lobby #lbpanel{display:flex!important;flex-direction:column!important;gap:8px!important;left:auto!important;top:auto!important;right:2.6vw!important;bottom:6vh!important;width:clamp(250px,max(23vw,38vh),460px)!important;padding:0!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;clip-path:none!important;animation:none!important}
+#lobby#lobby#lobby #lbpanel:before,#lobby#lobby#lobby #lbpanel:after,#lobby#lobby#lobby #lbmm:before,#lobby#lobby#lobby #lbmm:after,#lobby#lobby#lobby #lbmodes:before,#lobby#lobby#lobby #lbmodes:after{content:none!important;display:none!important}
+#lobby#lobby#lobby #lbmodes{display:flex!important;flex-direction:row!important;gap:6px!important;order:1!important;margin:0!important;padding:0!important}
+#lobby#lobby#lobby #lbmodes .mchip{flex:1 1 0!important;width:auto!important;position:relative!important;display:block!important;text-align:center!important;padding:10px 4px!important;background:rgba(6,14,8,.8)!important;color:#fff!important;border:0!important;border-radius:3px!important;box-shadow:none!important;transform:skewX(-8deg)!important;font:italic 800 clamp(15px,2.6vh,28px)/1 var(--ll-f)!important;letter-spacing:.06em!important;text-transform:uppercase!important}
+#lobby#lobby#lobby #lbmodes .mchip:before,#lobby#lobby#lobby #lbmodes .mchip:after{content:none!important;display:none!important}
+#lobby#lobby#lobby #lbmodes .mchip.on{background:var(--k-lime)!important;color:#0a140d!important}
+#lobby#lobby#lobby #lbmodes .mchip:not(.on):hover{background:rgba(24,44,28,.95)!important}
+#lobby#lobby#lobby #lbplay{order:2!important;width:100%!important;height:clamp(52px,9.5vh,100px)!important;padding:0!important;background:#ffe600!important;color:#0a140d!important;border:0!important;border-radius:3px!important;transform:skewX(-8deg)!important;box-shadow:inset 0 -6px 0 #c9a800!important;clip-path:none!important;animation:none!important}
+#lobby#lobby#lobby #lbplay span{font:italic 900 clamp(30px,5.6vh,64px)/1 var(--ll-f)!important;letter-spacing:.1em!important;text-transform:uppercase!important;color:#0a140d!important;transform:none!important}
+#lobby#lobby#lobby #lbplay:hover{transform:skewX(-8deg) translateY(-2px)!important;background:#fff04a!important}
+#lobby#lobby#lobby #lbmm{order:3!important;display:flex!important;flex-direction:row!important;gap:6px!important;margin:0!important;padding:0!important;border:0!important;background:none!important;position:static!important}
+#lobby#lobby#lobby #lbmm .mchip:not(#lbrl){flex:0 0 auto!important;min-height:0!important;padding:9px 14px!important;background:rgba(6,14,8,.8)!important;color:#fff!important;border:0!important;border-radius:3px!important;box-shadow:none!important;transform:skewX(-8deg)!important;font:italic 800 clamp(14px,2.4vh,26px)/1 var(--ll-f)!important;letter-spacing:.05em!important;text-transform:uppercase!important}
+#lobby#lobby#lobby #lbmm .mchip.on:not(#lbrl){background:var(--k-lime)!important;color:#0a140d!important}
+#lobby#lobby#lobby #lbmm #lbfind{flex:1 1 0!important;min-width:0!important;min-height:0!important;padding:9px 6px!important;background:rgba(6,14,8,.8)!important;color:var(--k-lime)!important;border:2px solid var(--k-lime)!important;border-radius:3px!important;box-shadow:none!important;transform:skewX(-8deg)!important;font:italic 800 clamp(14px,2.4vh,26px)/1 var(--ll-f)!important;letter-spacing:.05em!important;white-space:nowrap}
+#lobby#lobby#lobby #lbmm #lbfind span{text-transform:uppercase!important;font:inherit!important}
+#lobby#lobby#lobby #lbmm #lbfind:hover{background:var(--k-lime)!important;color:#0a140d!important}
+#lobby#lobby#lobby #lbmm #lbfind.q{background:#fff!important;color:#0a140d!important;border-color:#fff!important}
+#lobby#lobby#lobby #lbrl{position:absolute!important;right:2px!important;top:-30px!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;transform:none!important;color:var(--k-lime)!important;font:italic 800 clamp(14px,2.2vh,22px)/1 var(--ll-f)!important;letter-spacing:.08em!important;text-decoration:underline!important;text-transform:uppercase!important}
+#lobby#lobby#lobby #lbcode{order:4!important;align-self:center!important;padding:4px 8px!important;background:none!important;border:0!important;box-shadow:none!important;color:rgba(255,255,255,.8)!important;font:italic 800 clamp(14px,2.1vh,22px)/1 var(--ll-f)!important;letter-spacing:.08em!important;text-transform:uppercase!important}
+#lobby#lobby#lobby #lbcode:before{content:"+ "!important;color:var(--k-lime)}
+#lobby#lobby#lobby #lbcode:after{content:none!important}
+#lobby#lobby#lobby #lbcode:hover{color:var(--k-lime)!important}
+@media(max-height:470px){
+ #lobby#lobby#lobby #lbpanel{width:clamp(230px,36vw,300px)!important;bottom:3vh!important;gap:6px!important}
+ #lobby#lobby#lobby #lbplay{height:50px!important}
+ #lobby#lobby#lobby #lbplay span{font-size:30px!important}
+ #lobby#lobby#lobby #lbnav{gap:16px!important}
+ #lobby#lobby#lobby #lbnav .act,#lobby#lobby#lobby #lbnav button{font-size:15px!important}
+ #lobby#lobby#lobby #lbmodes .mchip{padding:8px 2px!important;font-size:15px!important}
+ #lobby#lobby#lobby #lbmm .mchip:not(#lbrl),#lobby#lobby#lobby #lbmm #lbfind{padding:7px 8px!important;font-size:14px!important}
+}
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&display=swap" rel="stylesheet"></noscript></head><body>
 <div id="stage">
   <div id="lbbg"><div id="lbscene"><div class="rays"></div><div id="lbwm"></div><div id="lbnb"></div>
@@ -938,7 +982,7 @@ body.scoped #cross{display:none!important}
     <p id="lbjoined"></p></div></div>
 </div>
 <div id="rot">rotate your phone sideways ↻</div>
-<div class="loading" id="loading"><small id="ldver">Version 2.2.0, build 17</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
+<div class="loading" id="loading"><small id="ldver">Version 2.3.0, build 18</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
   <div id="menu"><div class="card">
     <header><h1>LimeLite</h1><p><span id="resumehint">Paused.</span> Click Play to jump in.</p><button id="play" type="button" disabled>Loading…</button></header>
     <div id="menubody"></div>
@@ -8344,4 +8388,4 @@ const loadBar=$('lp');
 })();
 })();
 </script>
-<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.2.0 (build 17)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
+<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.3.0 (build 18)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
