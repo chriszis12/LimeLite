@@ -879,6 +879,34 @@ body.scoped #cross{display:none!important}
  #lobby #lbplay span{font-size:26px!important}
  #lobby #lbpanel{width:clamp(250px,40vw,330px)!important}
 }
+/* UI v7: more lime, more fortnite */
+#lobby:before{background:
+ radial-gradient(ellipse 34% 9% at 50% 91%,rgba(190,255,60,.75),transparent 72%),
+ radial-gradient(ellipse 36% 55% at 50% 58%,rgba(179,255,60,.26),transparent 70%),
+ linear-gradient(103deg,transparent 14%,rgba(160,255,40,.2) 27%,rgba(160,255,40,.05) 40%,transparent 41%),
+ repeating-linear-gradient(115deg,rgba(190,255,60,.13) 0 3px,transparent 3px 44px),
+ radial-gradient(ellipse 80% 70% at 46% 50%,transparent 44%,rgba(6,24,6,.6)),
+ linear-gradient(270deg,rgba(8,30,8,.78),transparent 46%),
+ linear-gradient(0deg,rgba(8,30,8,.5),transparent 26%)!important;
+ -webkit-mask-image:linear-gradient(90deg,#000 62%,#000)}
+#lbbig{position:absolute;left:2.4vw;top:15vh;z-index:0;pointer-events:none;font:italic 800 clamp(34px,8.5vh,92px)/.88 var(--ll-f);text-transform:uppercase;transform:skewX(-8deg);color:transparent;-webkit-text-stroke:2px rgba(190,255,60,.55);letter-spacing:.02em;text-shadow:5px 5px 0 rgba(0,0,0,.25)}
+#lbbig b{display:block;color:rgba(190,255,60,.9);-webkit-text-stroke:0;text-shadow:5px 5px 0 #0a140d}
+#lobby #lbpanel{box-shadow:7px 7px 0 var(--k-lime),0 0 40px rgba(190,255,60,.25)!important}
+#lobby #lbmm #lbfind{background:#b8ff2e!important;color:#0a140d!important;box-shadow:3px 3px 0 #000!important}
+#lobby #lbmm #lbfind:hover{background:#d2ff6e!important;filter:none!important;transform:skewX(-8deg) translateY(-2px)!important}
+#lobby #lbmm #lbfind.q{background:#fff!important}
+#lobby #lbmodes .mchip{padding-left:20px!important}
+#lobby #lbmodes .mchip.on:before{box-shadow:inset 0 0 0 4px var(--k-lime)}
+.lbslot span{width:2em!important;height:2em!important;border:2.5px dashed var(--k-lime)!important;background:rgba(10,24,10,.6)!important;box-shadow:0 0 18px rgba(190,255,60,.35)}
+.lbslot span:after{color:var(--k-lime)!important;font-weight:800!important;letter-spacing:.06em;text-transform:uppercase}
+#lbtag{box-shadow:5px 5px 0 var(--k-lime)!important}
+#lbnav .act{box-shadow:3px 3px 0 #000,0 0 22px rgba(190,255,60,.45)!important}
+@media(max-height:470px){
+ #lbbig{top:27vh;font-size:30px;-webkit-text-stroke:1.5px rgba(190,255,60,.5)}
+ #lobby #lbmodes .mchip{padding:8px 4px 8px 30px!important}
+ #lobby #lbmodes .mchip:before{left:8px!important;width:13px!important;height:13px!important}
+ #lobby #lbpanel{box-shadow:5px 5px 0 var(--k-lime)!important}
+}
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&display=swap" rel="stylesheet"></noscript></head><body>
 <div id="stage">
   <div id="lbbg"><div id="lbscene"><div class="rays"></div><div id="lbwm"></div><div id="lbnb"></div>
@@ -894,7 +922,7 @@ body.scoped #cross{display:none!important}
 <div id="lobby">
   <div id="lbnav"><span class="act">PLAY</span><button id="lbset" type="button">SETTINGS</button></div>
   <div id="lbprof"><span id="lbprofn"></span><i></i></div>
-  <div id="lbslots"></div>
+  <div id="lbslots"></div><div id="lbbig" aria-hidden="true">Squad up<b>drop in</b></div>
   <div id="lbpanel">
     <button id="lbcode" type="button">Invite friends</button>
     <div id="lbmm"><button id="lbm1" class="mchip" type="button">1V1</button><button id="lbm2" class="mchip" type="button">2V2</button><button id="lbfind" type="button"><span>FIND 1V1</span></button><button id="lbrl" class="mchip" type="button">RULES</button></div>
@@ -910,7 +938,7 @@ body.scoped #cross{display:none!important}
     <p id="lbjoined"></p></div></div>
 </div>
 <div id="rot">rotate your phone sideways ↻</div>
-<div class="loading" id="loading"><small id="ldver">Version 2.1.0, build 16</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
+<div class="loading" id="loading"><small id="ldver">Version 2.2.0, build 17</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
   <div id="menu"><div class="card">
     <header><h1>LimeLite</h1><p><span id="resumehint">Paused.</span> Click Play to jump in.</p><button id="play" type="button" disabled>Loading…</button></header>
     <div id="menubody"></div>
@@ -8316,4 +8344,4 @@ const loadBar=$('lp');
 })();
 })();
 </script>
-<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.1.0 (build 16)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
+<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.2.0 (build 17)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
