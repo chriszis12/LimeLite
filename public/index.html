@@ -981,6 +981,10 @@ body.scoped #cross{display:none!important}
 #lbscene .pad.main:after{border-color:#0a140d!important;box-shadow:none!important;opacity:.35}
 #lobby#lobby#lobby .lbslot:not(.has) span{border:3px solid #fff!important;background:#0e1c10!important;box-shadow:0 5px 0 rgba(10,30,10,.4),0 0 16px rgba(255,255,255,.5)!important}
 #lobby#lobby#lobby .lbslot:not(.has):after{content:"";position:absolute;left:50%;top:100%;width:3px;height:calc(var(--k-beam,3.2em));margin-left:-1.5px;background:linear-gradient(180deg,rgba(255,255,255,.75),transparent);pointer-events:none}
+body[data-net] #lbprofn:after{font-size:.55em;margin-left:.7em;letter-spacing:.1em;opacity:.85}
+body[data-net=on] #lbprofn:after{content:"\25CF ONLINE"}
+body[data-net=wait] #lbprofn:after{content:"\25CF CONNECTING"}
+body[data-net=off] #lbprofn:after{content:"\25CF OFFLINE"}
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&display=swap" rel="stylesheet"></noscript></head><body>
 <div id="stage">
   <div id="lbbg"><div id="lbscene"><div class="rays"></div><div id="lbwm"></div><div id="lbnb"></div>
@@ -1012,7 +1016,7 @@ body.scoped #cross{display:none!important}
     <p id="lbjoined"></p></div></div>
 </div>
 <div id="rot">rotate your phone sideways ↻</div>
-<div class="loading" id="loading"><small id="ldver">Version 2.4.1, build 20</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
+<div class="loading" id="loading"><small id="ldver">Version 2.5.0, build 21</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
   <div id="menu"><div class="card">
     <header><h1>LimeLite</h1><p><span id="resumehint">Paused.</span> Click Play to jump in.</p><button id="play" type="button" disabled>Loading…</button></header>
     <div id="menubody"></div>
@@ -6260,6 +6264,7 @@ window.__NEB='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgMCAgM
    v27 :: ONLINE (lobby codes), REMOTE PLAYERS, LOBBY
    ================================================================ */
 const S27={lobby:false,spawn:{x:0,z:24},lobYaw:Math.PI*.12,saved:null,lastSend:0};
+const NETTOK=(()=>{try{let t=sessionStorage.getItem('ll_tok');if(!t){t=Math.random().toString(36).slice(2,12)+Date.now().toString(36);sessionStorage.setItem('ll_tok',t)}return t}catch(e){return Math.random().toString(36).slice(2,12)}})();
 const NETP='limelite-yard-',CODE_CH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const RULE_DEFS=[
   ['infAmmo','Infinite ammo','Players can turn on unlimited ammo in settings'],
@@ -6301,23 +6306,24 @@ class BCPeer{
 }
 /* ---- real online transport: WebSocket switchboard (server.js) ---- */
 class WSPeer{
-  constructor(id){this.id=id;this.h={};this.conns=new Map();this.opened=false;this.dead=false;this._connect()}
+  constructor(id){this.id=id;this.h={};this.conns=new Map();this.opened=false;this.dead=false;this._connect();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!this.dead&&this.ws&&this.ws.readyState===1)this.ws.send('{"k":"p","n":'+Date.now()+'}')})}
   on(ev,f){this.h[ev]=f;return this}_emit(ev,a){this.h[ev]&&this.h[ev](a)}
   _post(m){if(this.ws&&this.ws.readyState===1)this.ws.send(JSON.stringify(m))}
   _connect(){
     let ws;try{ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws')}catch(e){this._emit('error',{type:'network'});return}
     this.ws=ws;
-    ws.onopen=()=>{ws.send(JSON.stringify({k:'reg',id:this.id}));clearInterval(this._pg);this._pg=setInterval(()=>{if(ws.readyState===1)ws.send('{"k":"p","n":'+Date.now()+'}')},3000)};
-    ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}if(m.k==='q'){window.__ping=Math.max(1,Date.now()-m.n);return}if(m.k==='o'){window.__onFriendsOnline&&window.__onFriendsOnline(m.on||[]);return}this._m(m)};
-    ws.onclose=()=>{clearInterval(this._pi);clearInterval(this._pg);for(const c of this.conns.values())c._close();this.conns.clear();if(this.dead)return;
+    ws.onopen=()=>{this.lastRx=Date.now();this._lt=Date.now();ws.send(JSON.stringify({k:'reg',id:this.id,tok:NETTOK}));clearInterval(this._pg);this._pg=setInterval(()=>{if(ws.readyState!==1)return;const n=Date.now();if(n-this._lt<6000&&n-this.lastRx>10000&&this.opened){this._stale(ws);return}this._lt=n;ws.send('{"k":"p","n":'+n+'}')},3000)};
+    ws.onmessage=e=>{this.lastRx=Date.now();let m;try{m=JSON.parse(e.data)}catch(_){return}if(m.k==='q'){window.__ping=Math.max(1,Date.now()-m.n);return}if(m.k==='o'){window.__onFriendsOnline&&window.__onFriendsOnline(m.on||[]);return}this._m(m)};
+    ws.onclose=this._oc=()=>{if(this._cl===ws)return;this._cl=ws;clearInterval(this._pi);clearInterval(this._pg);for(const c of this.conns.values())c._close();this.conns.clear();if(this.dead)return;
       if(!this.opened)this._emit('error',{type:'network'});else{this._emit('disconnected');setTimeout(()=>{if(!this.dead)this._connect()},1500)}};
     ws.onerror=()=>{};
     this._pi=setInterval(()=>{if(ws.readyState===1)ws.send('{"k":"p"}')},20000);
   }
+  _stale(ws){if(ws!==this.ws)return;try{ws.close()}catch(e){}this._oc&&this._oc()}
   connect(to){const cid=Math.random().toString(36).slice(2),c=new BCConn(this,to,cid);this.conns.set(cid,c);this._post({k:'c',to,cid});return c}
   _m(m){
-    if(m.k==='ok'){if(!this.opened){this.opened=true;this._emit('open',this.id)}else this._emit('reconnected');return}
-    if(m.k==='taken'){this.dead=true;try{this.ws.close()}catch(e){}this._emit('error',{type:'unavailable-id'});return}
+    if(m.k==='ok'){this._tk=0;if(!this.opened){this.opened=true;this._emit('open',this.id)}else this._emit('reconnected');return}
+    if(m.k==='taken'){if(this.opened&&(this._tk=(this._tk||0)+1)<=20){const w=this.ws;setTimeout(()=>{if(this.ws===w&&w.readyState===1)w.send(JSON.stringify({k:'reg',id:this.id,tok:NETTOK}))},2000);return}this.dead=true;try{this.ws.close()}catch(e){}this._emit('error',{type:'unavailable-id'});return}
     if(m.k==='m'||m.k==='qa'||m.k==='qn'||m.k==='qx'){this._emit('mm',m);return}
     if(m.k==='nf'){const c=this.conns.get(m.cid);if(c){this.conns.delete(m.cid);c._emit('error',{type:'peer-unavailable'})}return}
     if(m.k==='c'){const c=new BCConn(this,m.from,m.cid);this.conns.set(m.cid,c);this._post({k:'a',to:m.from,cid:m.cid});this._emit('connection',c);setTimeout(()=>c._open(),0)}
@@ -6334,7 +6340,7 @@ const Net={
   async start(){
     const useWS=/^https?:$/.test(location.protocol)&&!window.__forceBC;
     this.mode=useWS?'online':'local';
-    for(let tries=0;tries<8;tries++){
+    for(let tries=0;tries<(useWS?1e4:8);tries++){
       const ok=await new Promise(res=>{
         let p;try{p=useWS?new WSPeer(this.id):new BCPeer(this.id)}catch(e){return res(false)}
         let done=false;const fin=v=>{if(!done){done=true;res(v)}};
@@ -6342,11 +6348,11 @@ const Net={
         p.on('error',err=>{if(err&&err.type==='unavailable-id'){try{p.destroy()}catch(e){}this.code=genCode();fin(false)}else if(!this.peer){try{p.destroy()}catch(e){}fin(false)}});
         p.on('connection',c=>this._incoming(c));p.on('mm',m=>this._mm(m));
         p.on('disconnected',()=>{this.ready=false;UI.refresh()});
-        p.on('reconnected',()=>{this.ready=true;this._toSolo();UI.refresh()});
-        setTimeout(()=>fin(false),9000)});
+        p.on('reconnected',()=>{this.ready=true;const q=this.qmode;this._toSolo();UI.refresh();if(q){this.qmode=null;this.queue(q)}});
+        setTimeout(()=>{if(!done){try{p&&p.destroy()}catch(e){}}fin(false)},15000)});
       if(ok){this.ready=true;Store.set('ll_code',this.code);this._roster();UI.refresh();return}
-      if(useWS&&tries>=2&&!this.peer){this.mode='local';return this.startLocal()}
-      await new Promise(r=>setTimeout(r,600));
+      if(useWS&&tries>=2&&!this.peer){const up=await fetch('/healthz',{cache:'no-store'}).then(r=>r.ok).catch(()=>false);if(!up){this.mode='local';return this.startLocal()}}
+      await new Promise(r=>setTimeout(r,Math.min(600+tries*400,5000)));
     }
   },
   async startLocal(){const p=new BCPeer(this.id);p.on('open',()=>{this.peer=p;this.ready=true;this._roster();UI.refresh()});p.on('connection',c=>this._incoming(c))},
@@ -8413,9 +8419,9 @@ const loadBar=$('lp');
       setCam:(y,p)=>{camYaw=y;camPitch=p},get camYaw(){return camYaw},computeCandidate,candValid,get cand(){return cand},update,fireWeapon,swingPick,props,MV,hudInit,get HUD(){return HUDapi},bones,weaponMeshes,SET,
       setStarted:()=>{started=true;locked=true},get binds(){return binds},computeCandidate,candValid,get cand(){return cand},edgeMap,pieceEdges,standLevel,Net,S27,SND,beginMatch,showLobby,hideLobby,leaveMatch,hostStart,Q,worldGroup:()=>worldGroup,animLabel:()=>animLabel,clearAllPieces,integrityCheck};
     requestAnimationFrame(tick);
-    UI.init();showLobby();Net.start();
+    UI.init();showLobby();Net.start();setInterval(()=>{document.body.dataset.net=Net.mode==='online'?(Net.ready?'on':'wait'):'off'},700);
   }catch(err){console.error(err);setLoad('Error: '+(err&&err.message||err))}
 })();
 })();
 </script>
-<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.4.1 (build 20)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
+<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.5.0 (build 21)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>

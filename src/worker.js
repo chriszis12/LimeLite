@@ -83,9 +83,21 @@ export class Switchboard extends DurableObject {
       }
       const old = this.peer(message.id);
       if (old) {
-        this.send(ws, { k: "taken" });
-        return;
+        // Same client coming back after a network blip or phone sleep: its dead socket can linger for minutes,
+        // so a matching token lets the new socket take the id over instead of being refused.
+        const os = this.clientState(old);
+        if (typeof message.tok === "string" && message.tok && os.tok === message.tok) {
+          os.id = null;
+          os.queue = null;
+          old.serializeAttachment(os);
+          this.byId.delete(message.id);
+          try { old.close(1000, "replaced"); } catch {}
+        } else {
+          this.send(ws, { k: "taken" });
+          return;
+        }
       }
+      state.tok = typeof message.tok === "string" ? message.tok.slice(0, 32) : null;
       state.id = message.id;
       ws.serializeAttachment(state);
       this.byId.set(state.id, ws);
