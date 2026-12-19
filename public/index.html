@@ -1016,7 +1016,7 @@ body[data-net=off] #lbprofn:after{content:"\25CF OFFLINE"}
     <p id="lbjoined"></p></div></div>
 </div>
 <div id="rot">rotate your phone sideways ↻</div>
-<div class="loading" id="loading"><small id="ldver">Version 2.5.0, build 21</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
+<div class="loading" id="loading"><small id="ldver">Version 2.7.0, build 23</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
   <div id="menu"><div class="card">
     <header><h1>LimeLite</h1><p><span id="resumehint">Paused.</span> Click Play to jump in.</p><button id="play" type="button" disabled>Loading…</button></header>
     <div id="menubody"></div>
@@ -4993,7 +4993,8 @@ function staticGround(c){return false;
   if(c.type==='W')return c.o==='x'?(c.i>=-1&&c.i<=0&&c.j>=-1&&c.j<=1):(c.i>=-1&&c.i<=1&&c.j>=-1&&c.j<=0);
   return c.i>=-1&&c.i<=0&&c.j>=-1&&c.j<=0;
 }
-function grounded(p){return p.k===0||staticGround(p)}
+const STATIC_EDGES=new Set(['z:1,0,1','z:-1,-1,1']); // top edges of the two centre ramps: pieces built off them are grounded
+function grounded(p){return p.k===0||staticGround(p)||p.edges.some(e=>STATIC_EDGES.has(e))}
 // structural integrity: anything not connected (through shared edges) to a level-0 piece collapses
 function integrityCheck(){
   const ok=new Set(),stack=[];
@@ -5252,7 +5253,7 @@ function animate(dt,mv){
   if(air)airHold=.12;else airHold=Math.max(0,airHold-dt);
   if(P.dead){add('I_nowep',1);label='down'}
   else if(P.sliding>0){add(C+'idle',1);label='Slide'}
-  else if(air){add(ws==='pick'?'AirN':'Air',1);label=(P.jumped&&P.vy>0.3)?'Jump':'Fall'}
+  else if(air&&P.vy>0.3){add(ws==='pick'?'AirN':'Air',1);label='Jump'}
   else if(P.landT>0){add(C+'idle',1);label='Land'}
   else if(!moving){
     if(P.crouch){add(C+'idle',1);label='Crouch'}
@@ -5333,7 +5334,7 @@ function candValid(c){
   // connectivity: ground or shares an edge with an existing piece
   const edges=pieceEdges(c.type,c.i,c.j,c.k,c.o,c.dir);
   let ok=c.k===0||staticGround(c);
-  if(!ok)for(const e of edges)if(edgeMap.has(e)){ok=true;break}
+  if(!ok)for(const e of edges)if(edgeMap.has(e)||STATIC_EDGES.has(e)){ok=true;break}
   if(!ok)return false;
   // do not place a wall/roof through the player
   if(c.type==='W'||c.type==='R'){
@@ -5948,7 +5949,7 @@ function update(dt){
     get vy(){return P.vy},set vy(v){P.vy=v},get grounded(){return P.grounded},set grounded(v){P.grounded=v},get h(){return P.h}});
   const wasGround=P.grounded,prevVy=P.vy,prevY=P.pos.y;
   if(P.grounded&&P.vy<=0)P.vy=0;
-  {const n=Math.max(1,Math.ceil(dt/MV.SUBSTEP)),h=dt/n;for(let i=0;i<n;i++)moveBody(B,h,{})}
+  {const n=Math.max(1,Math.ceil(dt/MV.SUBSTEP)),h=dt/n;for(let i=0;i<n;i++)moveBody(B,h,{});unstickP(dt)}
   P.support=B.support||null;trackLevel();
   if(!P.grounded){P.airT+=dt;if(P.pos.y>P.fallStart||wasGround)P.fallStart=Math.max(P.fallStart,P.pos.y);if(wasGround&&prevVy<=0){P.fallStart=prevY;P.airT=0;P.jumped=false;P.airCap=Math.max(Math.hypot(P.vel.x,P.vel.z),MV.JOG)}}
   else if(!wasGround){ // landed
@@ -5985,7 +5986,7 @@ function update(dt){
       if(!wantFire)P._firedHeld=false;
     }else{
       if(wantFire&&!editing&&P.buildCd<=0&&P.swapT<=0){
-        if(!P._placedHeld||(SET.turbo&&RUL('turbo'))){if(tryPlace())P.buildCd=(SET.turbo&&RUL('turbo'))?.032:.1}
+        if(!P._placedHeld||(SET.turbo&&RUL('turbo'))){if(tryPlace(!!P._placedHeld))P.buildCd=(SET.turbo&&RUL('turbo'))?.11:.1}
         P._placedHeld=true;
       }
       if(!wantFire)P._placedHeld=false;
@@ -6313,7 +6314,7 @@ class WSPeer{
     let ws;try{ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws')}catch(e){this._emit('error',{type:'network'});return}
     this.ws=ws;
     ws.onopen=()=>{this.lastRx=Date.now();this._lt=Date.now();ws.send(JSON.stringify({k:'reg',id:this.id,tok:NETTOK}));clearInterval(this._pg);this._pg=setInterval(()=>{if(ws.readyState!==1)return;const n=Date.now();if(n-this._lt<6000&&n-this.lastRx>10000&&this.opened){this._stale(ws);return}this._lt=n;ws.send('{"k":"p","n":'+n+'}')},3000)};
-    ws.onmessage=e=>{this.lastRx=Date.now();let m;try{m=JSON.parse(e.data)}catch(_){return}if(m.k==='q'){window.__ping=Math.max(1,Date.now()-m.n);return}if(m.k==='o'){window.__onFriendsOnline&&window.__onFriendsOnline(m.on||[]);return}this._m(m)};
+    ws.onmessage=e=>{this.lastRx=Date.now();let m;try{m=JSON.parse(e.data)}catch(_){return}if(m.k==='q'){window.__ping=Math.max(1,Date.now()-m.n);return}if(m.k==='o'){window.__onFriendsOnline&&window.__onFriendsOnline(m.on||[],m.nm||{});return}this._m(m)};
     ws.onclose=this._oc=()=>{if(this._cl===ws)return;this._cl=ws;clearInterval(this._pi);clearInterval(this._pg);for(const c of this.conns.values())c._close();this.conns.clear();if(this.dead)return;
       if(!this.opened)this._emit('error',{type:'network'});else{this._emit('disconnected');setTimeout(()=>{if(!this.dead)this._connect()},1500)}};
     ws.onerror=()=>{};
@@ -6443,6 +6444,8 @@ const Net={
       case 'pc':if(this.inMatch)applyRemotePiece(m);break;
       case 'pe':if(this.inMatch)applyRemoteEdit(m);break;
       case 'pd':if(this.inMatch){const p=pieces.get(m.key);if(p){this.fromRemote=true;try{damagePiece(p,m.d)}finally{this.fromRemote=false}}}break;
+      case 'ph':if(this.inMatch&&f&&(m.n>pieces.size||(m.n===pieces.size&&m.h!==pieceHash()))){const nw=performance.now();this._pq=this._pq||{};if(nw-(this._pq[f]||0)>5000){this._pq[f]=nw;this.send({t:'pq'},f)}}break;
+      case 'pq':if(this.inMatch&&f)this.send({t:'snap',list:snapPieces()},f);break;
       case 'clr':if(this.inMatch){this.fromRemote=true;try{clearAllPieces()}finally{this.fromRemote=false}}break;
       case 'disband':this._toSolo('Party disbanded');break;
       case 'bye':this._removeRem(f);break;
@@ -6471,6 +6474,7 @@ const Net={
 };
 window.Net=Net;
 
+function pieceHash(){let h=pieces.size;for(const [k,p] of pieces){let x=0;for(let i=0;i<k.length;i++)x=(x*31+k.charCodeAt(i))|0;h=(h+x)|0}return h}
 function snapPieces(){return [...pieces.values()].map(p=>({type:p.type,i:p.i,j:p.j,k:p.k,o:p.o,dir:p.dir,mat:p.mat,cells:Array.from(p.cells)}))}
 function applyRemotePiece(d){
   const key=pieceKey(d.type,d.i,d.j,d.k,d.o);if(pieces.has(key))return;
@@ -6572,7 +6576,7 @@ function netSample(r,dt,now){
 function updateRemote(r,dt){
   if(!netSample(r,dt,performance.now())){const k=1-Math.exp(-dt*24);if(r.pos.distanceToSquared(r.tp)>16)r.pos.copy(r.tp);else r.pos.lerp(r.tp,k);let dy=r.yawT-r.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));r.yaw+=dy*(1-Math.exp(-dt*16))}
   if(r.style&&r.style!==r.appliedStyle&&window.LimeLiteApplyStyle){r.appliedStyle=r.style;try{window.LimeLiteApplyStyle(r.root,r.style)}catch(e){}}
-  const s=r.s;if(s.d)r.dT=(r.dT||0)+dt;else r.dT=0;r.root.visible=!s.d||r.dT<2.5;r.root.position.copy(r.pos);r.root.rotation.y=r.yaw;
+  const s=r.s;if(s.d)r.dT=(r.dT||0)+dt;else r.dT=0;r.root.visible=!s.d||r.dT<1;r.root.position.copy(r.pos);r.root.rotation.y=r.yaw;
   const nm=Net.nameOf(r.id),al=Net.sameTeam(r.id);if(nm!==r.named||al!==r.al){r.named=nm;r.al=al;const old=r.tag;r.tag=nameSprite(nm,al);scene.remove(old);scene.add(r.tag)}
   r.tag.visible=!s.d;r.tag.position.set(r.pos.x,r.pos.y+2.2,r.pos.z);
   // animation (mirrors the local animate())
@@ -6584,7 +6588,7 @@ function updateRemote(r,dt){
   let loco=false,rate=1,cyc=.6;
   if(s.d)add('I_nowep',1);
   else if(s.sl)add(C+'idle',1);
-  else if(s.ar!=null?s.ar:!s.g)add(ws==='pick'?'AirN':'Air',1);
+  else if((s.ar!=null?s.ar:!s.g)&&(s.vy||0)>.3)add(ws==='pick'?'AirN':'Air',1);
   else if(s.ln)add(C+'idle',1);
   else if(!moving)add(s.c?C+'idle':ID,1);
   else{loco=true;const a=Math.atan2(ix,iz),p=((a/(Math.PI/4))%8+8)%8,i0=Math.floor(p)%8,i1=(i0+1)%8,f=p-Math.floor(p);
@@ -6596,7 +6600,7 @@ function updateRemote(r,dt){
   // Keep the avatar root upright. The old extra pitch/bank layer rotated the
   // whole retargeted skeleton on top of its authored turn/lean animations.
   r.root.rotation.order='YXZ';r.root.rotation.y=r.yaw;r.root.rotation.x=0;r.root.rotation.z=0;
-  if(s.d){const t=Math.min(1,r.dT/.6),e=1-Math.pow(1-t,3)+Math.sin(t*Math.PI)*.04;r.root.rotation.x=-e*1.45;r.root.position.y+=e*.12}
+  if(s.d){fadeRoot(r.root,Math.max(0,1-r.dT/.9));r.fd=1}else if(r.fd){fadeRoot(r.root,1);r.fd=0}
   const kk=1-Math.exp(-dt*(loco?12:10));
   for(const n in A){const e=A[n],t=T[n]||0;e.W+=(t-e.W)*kk;if(t===0&&e.W<.003)e.W=0;
     if(e.W>0){const dur=e.a.getClip().duration;
@@ -6910,7 +6914,8 @@ const wallX=(i,j)=>solidAt(i*T,(i+1)*T,(j+.5)*T-.35,(j+.5)*T+.35,H);
 const wallZ=(i,j)=>solidAt((i+.5)*T-.35,(i+.5)*T+.35,j*T,(j+1)*T,H);
 function buildProps(){
   // centre: the two ramps meet low-end to low-end, a small valley on the midline
-  rampAt(0,0,0);rampAt(0,0,Math.PI);
+  // two grid-aligned ramps, point-symmetric around the exact map centre; their high edges are build anchors
+  rampAt(0,T/2,0);rampAt(0,-T/2,Math.PI);
 }
 function layoutWorld(){
   worldGroup=new THREE.Group();scene.add(worldGroup);
@@ -7276,7 +7281,7 @@ const PRESETS={
     crouch:['ControlLeft',''],sprint:['ShiftLeft',''],jump:['Space',''],
     fire:['Mouse0',''],ads:['Mouse2',''],reload:['AltLeft',''],
     buildMode:['KeyQ',''],wall:['KeyG','Mouse4'],floor:['KeyR',''],stairs:['KeyC','Mouse3'],roof:['KeyT',''],
-    edit:['KeyF',''],editConfirm:['KeyG',''],matCycle:['Mouse2',''],pickaxe:['Digit3','']}},
+    edit:['KeyF','Mouse1'],editConfirm:['KeyG',''],matCycle:['Mouse2',''],pickaxe:['Digit3','']}},
   // myPreset:{label:'My Preset',binds:{ wall:['Mouse3',''], ... }},
 };
 window.LimeLitePresets=PRESETS;
@@ -7297,11 +7302,11 @@ const curPreset=()=>{const c=normB(binds);for(const id in PRESETS)if(normB(prese
   if(editing&&['wall','floor','stairs','roof'].includes(a)&&(binds[a]||[]).some(c=>c&&(binds.editConfirm||[]).includes(c)))return;
   return _oa(a)}}
 {const _pk=prettyKey;
- prettyKey=function(c){if(!c)return '—';const m={Mouse3:'Mouse 4',Mouse4:'Mouse 5',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',AltLeft:'Alt L',AltRight:'Alt R',ControlRight:'Ctrl R',ShiftRight:'Shift R',Equal:'=',Minus:'-',Backquote:'`'};return m[c]||_pk(c)}}
+ prettyKey=function(c){if(!c)return '—';const m={Mouse1:'MMB',Mouse3:'Mouse 4',Mouse4:'Mouse 5',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',AltLeft:'Alt L',AltRight:'Alt R',ControlRight:'Ctrl R',ShiftRight:'Shift R',Equal:'=',Minus:'-',Backquote:'`'};return m[c]||_pk(c)}}
 // keep Alt and the side mouse buttons from triggering browser actions mid-game
 addEventListener('keydown',e=>{if(started&&!menuOpen()&&(e.code==='AltLeft'||e.code==='AltRight'))e.preventDefault()},true);
 addEventListener('keyup',e=>{if(started&&!menuOpen()&&(e.code==='AltLeft'||e.code==='AltRight'))e.preventDefault()},true);
-for(const ev of ['mouseup','auxclick'])addEventListener(ev,e=>{if(started&&!menuOpen()&&(e.button===3||e.button===4))e.preventDefault()},true);
+for(const ev of ['mouseup','auxclick'])addEventListener(ev,e=>{if(started&&!menuOpen()&&(e.button===1||e.button===3||e.button===4))e.preventDefault()},true);
 
 /* ---- apply settings that touch the engine ---- */
 const _sp=SND.play;
@@ -7372,6 +7377,7 @@ const TAB_FN={
     toggle(box,'Damage flash','hurtFx','Red screen edge when you get hit');
     toggle(box,'Elimination feed','killFeed');
     toggle(box,'FPS counter','showFps');
+    toggle(box,'Visualize sound effects','vizSound','Shows on screen where footsteps, gunfire, healing and building happen (accessibility)');
   },
   controls(box){
     sec(box,'Mouse');
@@ -7496,7 +7502,7 @@ const Body=(()=>{
     playerRoot.rotation.x+=B.lean;
     playerRoot.rotation.z=B.bank;
     // elimination: collapse backwards onto the floor
-    if(P.dead){B.dT=(B.dT||0)+dt;const t=Math.min(1,B.dT/.6),e=1-Math.pow(1-t,3)+Math.sin(t*Math.PI)*.04;playerRoot.rotation.x=-e*1.45;playerRoot.position.y+=e*.12}else B.dT=0;
+    if(P.dead){B.dT=(B.dT||0)+dt;fadeRoot(playerRoot,Math.max(0,1-B.dT/.9));B.fd=1}else{B.dT=0;if(B.fd){fadeRoot(playerRoot,1);B.fd=0}}
     _animate(dt,mv);
     // keep chest on aim: counter-twist the spine about world Y
     if(Math.abs(B.yo)>.01){
@@ -7518,7 +7524,9 @@ const Body=(()=>{
       const c=bones[cn],u=bones[an];if(!c||!u)continue;
       playerRoot.updateMatrixWorld(true);
       const from=c.getWorldPosition(new THREE.Vector3()),cur=u.getWorldPosition(new THREE.Vector3());
-      const want=cur.clone().addScaledVector(fw,.06).addScaledVector(rt,-sg*.035);
+      const ad=P.ads&&!P.dead;
+      // aiming: lift and open the shoulder a little so the clavicle doesn't sink into the raised arm
+      const want=cur.clone().addScaledVector(fw,ad?.095:.06).addScaledVector(rt,ad?sg*.02:-sg*.035);if(ad)want.y+=.045;
       rotateTo(c,from,cur,want);
     }
     playerRoot.updateMatrixWorld(true);
@@ -7554,7 +7562,7 @@ candValid=function(c){
   P.mats[P.mat]=999;
   if(!lenient&&(c.type==='S')&&pieces.has(stairLowWallKey(c)))return false;     // wall sitting on the stair's entry edge
   let ok=c.k===0||staticGround(c);
-  if(!ok){const edges=pieceEdges(c.type,c.i,c.j,c.k,c.o,c.dir);for(const e of edges)if(edgeMap.has(e)){ok=true;break}}
+  if(!ok){const edges=pieceEdges(c.type,c.i,c.j,c.k,c.o,c.dir);for(const e of edges)if(edgeMap.has(e)||STATIC_EDGES.has(e)){ok=true;break}}
   return ok;
 };
 function ownTileWalls(i,j,k){return pieces.has(pieceKey('W',i,j,k,'x'))||pieces.has(pieceKey('W',i,j+1,k,'x'))||pieces.has(pieceKey('W',i,j,k,'z'))||pieces.has(pieceKey('W',i+1,j,k,'z'))}
@@ -7645,6 +7653,8 @@ function applyCharStyle(){
 setInterval(()=>{try{if(!window.__stop)applyCharStyle()}catch(e){}},700);
 const _lbs=document.getElementById('lbstyle');
 if(_lbs)_lbs.onclick=()=>{const i=STYLES.findIndex(x=>x.id===SET.charStyle);SET.charStyle=STYLES[(i+1)%STYLES.length].id;saveSettings();applyCharStyle();try{SND.play('ui_click')}catch(e){}};
+function fadeRoot(root,a){if(!root)return;root.traverse(o=>{if(!(o.isMesh||o.isSkinnedMesh)||!o.material)return;if(!o.userData._fm){o.material=Array.isArray(o.material)?o.material.map(m=>m.clone()):o.material.clone();o.userData._fm=1}for(const m of (Array.isArray(o.material)?o.material:[o.material])){const t=a<.999;if(m.transparent!==t){m.transparent=t;m.depthWrite=!t;m.needsUpdate=true}m.opacity=a}})}
+window.__fadeRoot=fadeRoot;window.__pr=()=>playerRoot;
 /* ---- pickaxe hold: use the real Fortnite two-handed melee pose (I_pick / CI_pick) for the arms, pickaxe rides the right hand ---- */
 const PKH=(()=>{
   const H={pose:{},cal:null,on:true};
@@ -8116,8 +8126,8 @@ fb.onclick=()=>{draw();poll();w.classList.add('on')};
 const refreshNames=()=>{let ch=0;for(const m of Net.roster){if(m.id===Net.id||!String(m.id).startsWith(PRE))continue;const f=FR.find(x=>x.c===m.id.slice(PRE.length));const nn=clean(m.name);if(f&&nn&&f.n!==nn){f.n=nn;ch=1}}if(ch){saveF();if(w.classList.contains('on'))draw()}};
 {const _r=UI.refresh;UI.refresh=function(){_r.apply(this,arguments);refreshNames()}}
 // presence
-function poll(){if(Net.mode!=='online'||!Net.peer||!FR.length)return;try{Net.peer._post({k:'w',ids:FR.map(f=>PRE+f.c)})}catch(e){}}
-window.__onFriendsOnline=ids=>{on=new Set(ids);badge();if(w.classList.contains('on'))draw()};
+function poll(){if(Net.mode!=='online'||!Net.peer||!FR.length)return;try{Net.peer._post({k:'nm',n:Net.name});Net.peer._post({k:'w',ids:FR.map(f=>PRE+f.c)})}catch(e){}}
+window.__onFriendsOnline=(ids,nm)=>{on=new Set(ids);let ch=0;if(nm)for(const f of FR){const n=clean(nm[PRE+f.c]);if(n&&n!==f.n){f.n=n;ch=1}}if(ch)saveF();badge();if(w.classList.contains('on'))draw()};
 setInterval(()=>{if(S27.lobby||w.classList.contains('on'))poll()},7000);setTimeout(()=>{poll();badge()},4000);
 }
 /* p33: heals (shield potion / med kit), kill confirm sound, 1v1 score, mobile practice reset */
@@ -8381,17 +8391,81 @@ setInterval(()=>{try{
       const dir=ax?(fx>0?1:3):(fz>0?0:2);
       options=up?[own(L,{dir}),ahead(L,{dir})]:[ahead(L,{dir}),own(L,{dir})];
     }else options=up?[own(L+1),ahead(L),own(L)]:[ahead(L),own(L),own(L+1)];
-    for(const c of options)if(candValid(c))return c;
+    for(const c of options)if(candValid(c)){c._p0=c===options[0];return c}
     return options[0]||null;
   };
-  tryPlace=function(){
+  tryPlace=function(held){
     cand=computeCandidate(P.piece)||cand;
     if(!cand||!candValid(cand))return false;
+    // holding the button (turbo) only re-places the exact spot you aim at, never spreads pieces to neighbouring tiles
+    if(held&&!cand._p0)return false;
     return placeLegacy();
   };
   window.__buildingCore={version:2,grid:NGRID,place:()=>tryPlace(),edit:p=>startEdit(p),reset:p=>{if(!p||p.dead)return false;p.cells=new Uint8Array(cellCount(p.type)).fill(1);pieceRebuild(p);return true},validate:(p,mask)=>editValid(p,mask),colliders:p=>computeBoxes(p)};
 }
 
+/* p37: safety nets: never get stuck inside builds, builds always reach the other players */
+const _usT={t:0};
+function unstickP(dt){
+  if(P.dead||(typeof editing!=='undefined'&&false))return;
+  const r=MV.W/2;
+  if(!collides(P.pos.x,P.pos.y,P.pos.z,P.h,r)){_usT.t=0;return}
+  _usT.t+=dt;if(_usT.t<.45)return;
+  // overlapped for a while: find the nearest free spot (also on top of what we are inside of)
+  let best=null,bd=1e9;
+  for(let dy of [0,.25,.5,1,H*.5,H,H+.3]){
+    for(let ring=0;ring<=6;ring++){
+      const R=ring*.3,steps=ring?12:1;
+      for(let a=0;a<steps;a++){
+        const th=a/steps*Math.PI*2,x=P.pos.x+Math.cos(th)*R,z=P.pos.z+Math.sin(th)*R,y=P.pos.y+dy;
+        if(collides(x,y,z,P.h,r))continue;
+        const d=R*R+dy*dy*2;if(d<bd){bd=d;best={x,y,z}}
+      }
+    }
+    if(best)break;
+  }
+  if(best){P.pos.set(best.x,best.y+.01,best.z);P.vy=0;P.grounded=false}
+  else{P.pos.y+=H;P.vy=0}
+  _usT.t=0;
+}
+setInterval(()=>{try{if(Net.inMatch&&Net.ready&&Net.hasPeers)Net.send({t:'ph',n:pieces.size,h:pieceHash()})}catch(e){}},3000);
+
+/* p38: proximity footsteps, audible heals/builds for others, Fortnite-style "visualize sound effects" */
+{
+const KIND=[[/_fire$/,'gun','#ff5a4a','\u2739'],[/^step$|^land$|^jump$/,'foot','#ffd23a','\u2022\u2022'],[/^heal/,'heal','#4cff6a','\u271a'],[/^build|^piece_break/,'build','#6ec6ff','\u25a3'],[/^pick_/,'pick','#c9a0ff','\u25c6']];
+const st=document.createElement('style');
+st.textContent='#sviz{position:fixed;inset:0;pointer-events:none;z-index:30}#sviz .sv{position:absolute;left:50%;top:50%;width:0;height:0;animation:svf 1.1s ease-out forwards}#sviz .sv i{position:absolute;left:-17px;top:-17px;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:rgba(0,0,0,.55);border:2px solid var(--c);color:var(--c);font:800 15px/1 sans-serif;font-style:normal}#sviz .sv b{position:absolute;left:-8px;top:-30px;width:0;height:0;border:8px solid transparent;border-bottom:11px solid var(--c);border-top:0;transform-origin:8px 30px}@keyframes svf{0%{opacity:0}12%{opacity:1}100%{opacity:0}}';
+document.head.appendChild(st);
+const box=document.createElement('div');box.id='sviz';document.body.appendChild(box);
+const fw=new THREE.Vector3();
+function ping(name,p){
+  if(SET.vizSound!==true||!p||!started||P.dead)return;
+  const k=KIND.find(x=>x[0].test(name));if(!k)return;
+  const dx=p.x-camera.position.x,dz=p.z-camera.position.z,d=Math.hypot(dx,dz,p.y-camera.position.y);if(d>70)return;
+  camera.getWorldDirection(fw);const th=Math.atan2(dx*-fw.z+dz*fw.x,dx*fw.x+dz*fw.z);
+  const R=Math.min(innerWidth,innerHeight)*.27,x=Math.sin(th)*R,y=-Math.cos(th)*R,op=Math.max(.35,1-d/80);
+  while(box.children.length>14)box.firstChild.remove();
+  const e=document.createElement('div');e.className='sv';e.style.cssText='--c:'+k[2]+';transform:translate('+x.toFixed(0)+'px,'+y.toFixed(0)+'px);opacity:'+op;
+  const a=document.createElement('b');a.style.transform='rotate('+(th*57.2958).toFixed(0)+'deg) translateY(-14px)';
+  const i=document.createElement('i');i.textContent=k[3];e.appendChild(a);e.appendChild(i);box.appendChild(e);setTimeout(()=>e.remove(),1150)}
+window.__svPing=ping;window.__svOn=v=>{SET.vizSound=v};
+const _sp2=SND.play;
+SND.play=function(n,o){
+  if(o&&o.p)try{ping(n,o.p)}catch(e){}
+  else if(/^heal_(start|done|cancel)$/.test(n)&&Net.inMatch&&Net.hasPeers)try{Net.send({t:'fx',k:n})}catch(e){}
+  return _sp2.call(SND,n,o)};
+const _on=Net._on;
+Net._on=function(m){
+  if(m&&m.t==='fx'){const r=this.rem.get(m.from);if(this.inMatch&&r&&r.pos&&/^heal_(start|done|cancel)$/.test(m.k))SND.play(m.k,{p:r.pos.clone().setY(r.pos.y+1),v:1.3});return}
+  if(m&&m.t==='pc'&&this.inMatch&&m.from){const r=this.rem.get(m.from);if(r&&r.pos)SND.play('build_place',{p:r.pos.clone().setY(r.pos.y+1),v:1.2})}
+  return _on.call(this,m)};
+const _ur=updateRemote;
+updateRemote=function(r,dt){
+  _ur(r,dt);
+  const s=r.s;if(!s||s.d||!r.root||!r.root.visible)return;
+  const sp=Math.hypot(s.vx||0,s.vz||0);
+  if(s.g&&sp>1.2){r._sd=(r._sd||0)+sp*dt;const stride=s.c?1.6:(sp>5.2?2.5:2.1);if(r._sd>stride){r._sd=0;if(Math.hypot(r.pos.x-P.pos.x,r.pos.z-P.pos.z)<45)SND.play('step',{p:r.pos.clone().setY(r.pos.y+.2),v:s.c?.6:1.5})}}else r._sd=0};
+}
 const t0=performance.now();
 function resize(){const r=canvas.getBoundingClientRect(),w=r.width,h=r.height;if(!(w>8&&h>8))return;const pr=renderer.getPixelRatio();if(canvas.width!==Math.floor(w*pr)||canvas.height!==Math.floor(h*pr)||Math.abs(camera.aspect-w/h)>1e-3){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}}
 let last=performance.now(),fpsN=0,fpsT=0;
@@ -8424,4 +8498,4 @@ const loadBar=$('lp');
 })();
 })();
 </script>
-<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.5.0 (build 21)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
+<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.7.0 (build 23)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>

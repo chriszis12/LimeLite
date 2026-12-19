@@ -69,11 +69,28 @@ export class Switchboard extends DurableObject {
       if (typeof message.n === "number") this.send(ws, { k: "q", n: message.n });
       return;
     }
+    if (message.k === "nm") {
+      if (typeof message.n === "string") {
+        state.nm = message.n.replace(/[^\w \-.]/g, "").slice(0, 16);
+        ws.serializeAttachment(state);
+      }
+      return;
+    }
     if (message.k === "w") {
       if (!Array.isArray(message.ids)) return;
-      const online = new Set(this.ctx.getWebSockets().map((socket) => this.clientState(socket).id));
+      const names = {};
+      const online = new Set();
+      for (const socket of this.ctx.getWebSockets()) {
+        const st = this.clientState(socket);
+        if (st.id) {
+          online.add(st.id);
+          if (st.nm) names[st.id] = st.nm;
+        }
+      }
       const on = message.ids.slice(0, 60).filter((id) => typeof id === "string" && ID_RE.test(id) && online.has(id));
-      this.send(ws, { k: "o", on });
+      const nm = {};
+      for (const id of on) if (names[id]) nm[id] = names[id];
+      this.send(ws, { k: "o", on, nm });
       return;
     }
     if (message.k === "reg") {
