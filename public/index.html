@@ -1016,7 +1016,7 @@ body[data-net=off] #lbprofn:after{content:"\25CF OFFLINE"}
     <p id="lbjoined"></p></div></div>
 </div>
 <div id="rot">rotate your phone sideways ↻</div>
-<div class="loading" id="loading"><small id="ldver">Version 2.9.1, build 29</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
+<div class="loading" id="loading"><small id="ldver">Version 2.9.2, build 30</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
   <div id="menu"><div class="card">
     <header><h1>LimeLite</h1><p><span id="resumehint">Paused.</span> Click Play to jump in.</p><button id="play" type="button" disabled>Loading…</button></header>
     <div id="menubody"></div>
@@ -6950,7 +6950,7 @@ function qualityTick(dtms){
 /* ---------------- SOUND ---------------- */
 const SND=(()=>{
   let ctx=null,master=null,comp=null,verb=null,verbG=null,noiseB=null;const custom={},defs={};let db=null;
-  const DEFS={scar_fire:4,step:4,pump_fire:2,sniper_fire:3,pump_reload:1,scar_reload:1,swap:1};let defsLoaded=false;
+  const DEFS={scar_fire:4,pump_fire:2,sniper_fire:3,pump_reload:1,scar_reload:1,swap:1};let defsLoaded=false;
   async function loadDefs(){if(defsLoaded||!ctx)return;defsLoaded=true;for(const n in DEFS){const m=DEFS[n];for(let i=1;i<=m;i++){try{const r=await fetch('sfx/'+(m>1?n+'_'+i:n)+'.mp3');if(!r.ok)continue;const b=await ctx.decodeAudioData(await r.arrayBuffer());(defs[n]=defs[n]||[]).push(b)}catch(e){}}}}
   const R=(a,b)=>a+Math.random()*(b-a);
   function init(){
@@ -7518,13 +7518,14 @@ const Body=(()=>{
     _setClav(want);
     if(want==='pick')return;
     const y=camYaw,fw=new THREE.Vector3(Math.sin(y),0,Math.cos(y)),rt=new THREE.Vector3(-Math.cos(y),0,Math.sin(y));
+    const nowT=performance.now(),dtc=Math.min(.1,(nowT-(B._ct||nowT))/1000);B._ct=nowT;
+    B._ak=(B._ak||0)+((P.ads&&!P.dead?1:0)-(B._ak||0))*Math.min(1,dtc*12);const ak=B._ak; // eased so the shoulder never pops when aiming
     for(const [cn,an,sg] of [['clavicle_r','upperarm_r',1],['clavicle_l','upperarm_l',-1]]){
       const c=bones[cn],u=bones[an];if(!c||!u)continue;
       playerRoot.updateMatrixWorld(true);
       const from=c.getWorldPosition(new THREE.Vector3()),cur=u.getWorldPosition(new THREE.Vector3());
-      const ad=P.ads&&!P.dead;
       // aiming: lift and open the shoulder a little so the clavicle doesn't sink into the raised arm
-      const want=cur.clone().addScaledVector(fw,ad?.095:.06).addScaledVector(rt,ad?sg*.02:-sg*.035);if(ad)want.y+=.045;
+      const want=cur.clone().addScaledVector(fw,.06+.035*ak).addScaledVector(rt,-sg*.035+sg*.055*ak);want.y+=.035*ak;
       rotateTo(c,from,cur,want);
     }
     playerRoot.updateMatrixWorld(true);
@@ -8451,7 +8452,7 @@ function stairSync(){const e=editing;e.sel.fill(0);for(const c of e.path)e.sel[c
 /* p37: safety nets: never get stuck inside builds, builds always reach the other players */
 const _usT={t:0};
 function unstickP(dt){
-  if(P.dead||(typeof editing!=='undefined'&&false))return;
+  if(!started||P.dead||(typeof editing!=='undefined'&&false))return;
   const r=MV.W/2;
   if(!collides(P.pos.x,P.pos.y,P.pos.z,P.h,r)){_usT.t=0;return}
   _usT.t+=dt;if(_usT.t<.45)return;
@@ -8564,4 +8565,4 @@ const loadBar=$('lp');
 })();
 })();
 </script>
-<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.9.1 (build 29)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
+<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.9.2 (build 30)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
