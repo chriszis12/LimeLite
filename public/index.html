@@ -1016,7 +1016,7 @@ body[data-net=off] #lbprofn:after{content:"\25CF OFFLINE"}
     <p id="lbjoined"></p></div></div>
 </div>
 <div id="rot">rotate your phone sideways ↻</div>
-<div class="loading" id="loading"><small id="ldver">Version 2.7.0, build 23</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
+<div class="loading" id="loading"><small id="ldver">Version 2.7.1, build 24</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
   <div id="menu"><div class="card">
     <header><h1>LimeLite</h1><p><span id="resumehint">Paused.</span> Click Play to jump in.</p><button id="play" type="button" disabled>Loading…</button></header>
     <div id="menubody"></div>
@@ -6946,7 +6946,9 @@ function qualityTick(dtms){
 
 /* ---------------- SOUND ---------------- */
 const SND=(()=>{
-  let ctx=null,master=null,comp=null,verb=null,verbG=null,noiseB=null;const custom={};let db=null;
+  let ctx=null,master=null,comp=null,verb=null,verbG=null,noiseB=null;const custom={},defs={};let db=null;
+  const DEFS={scar_fire:4,step:4,pump_fire:2,sniper_fire:3,pump_reload:1,scar_reload:1,swap:1};let defsLoaded=false;
+  async function loadDefs(){if(defsLoaded||!ctx)return;defsLoaded=true;for(const n in DEFS){const m=DEFS[n];for(let i=1;i<=m;i++){try{const r=await fetch('sfx/'+(m>1?n+'_'+i:n)+'.mp3');if(!r.ok)continue;const b=await ctx.decodeAudioData(await r.arrayBuffer());(defs[n]=defs[n]||[]).push(b)}catch(e){}}}}
   const R=(a,b)=>a+Math.random()*(b-a);
   function init(){
     if(ctx){if(ctx.state==='suspended')ctx.resume();return true}
@@ -6956,7 +6958,7 @@ const SND=(()=>{
     for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.8)}
     verb=ctx.createConvolver();verb.buffer=ir;verbG=ctx.createGain();verbG.gain.value=.3;verb.connect(verbG);verbG.connect(master);
     noiseB=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate);{const d=noiseB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
-    loadCustom();return true;
+    loadCustom();loadDefs();return true;
   }
   function setVol(v){if(master)master.gain.value=v}
   // building blocks -------------------------------------------------
@@ -7024,7 +7026,7 @@ const SND=(()=>{
   };
   const WET={scar_fire:.5,pump_fire:.8,sniper_fire:1,pick_hit_metal:.3,piece_break:.4};
   function playCustom(name,bus,t){
-    const a=custom[name];if(!a||!a.length)return false;const s=ctx.createBufferSource();s.buffer=a[Math.random()*a.length|0];s.playbackRate.value=R(.97,1.03);s.connect(bus);s.start(t);return true;
+    const a=(custom[name]&&custom[name].length)?custom[name]:defs[name];if(!a||!a.length)return false;const s=ctx.createBufferSource();s.buffer=a[Math.random()*a.length|0];s.playbackRate.value=R(.97,1.03);s.connect(bus);s.start(t);return true;
   }
   function play(name,o){
     if(!init()||!ctx||ctx.state!=='running'&&ctx.state!=='suspended')return;
@@ -7055,7 +7057,7 @@ const SND=(()=>{
   }
   async function addFiles(files){init();const got=[];for(const f of files){const ab=await f.arrayBuffer();const b=await addBuf(f.name,ab,true);if(b)got.push(b)}return got}
   function clearCustom(){for(const k in custom)delete custom[k];if(db){try{db.transaction('s','readwrite').objectStore('s').clear()}catch(e){}}}
-  return {init,play,setVol,addFiles,clearCustom,names:()=>Object.keys(V),custom,get ctx(){return ctx}};
+  return {init,play,setVol,addFiles,clearCustom,names:()=>Object.keys(V),custom,defs,get ctx(){return ctx}};
 })();
 window.SND=SND;
 addEventListener('pointerdown',()=>SND.init(),{passive:true});
@@ -8498,4 +8500,4 @@ const loadBar=$('lp');
 })();
 })();
 </script>
-<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.7.0 (build 23)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
+<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.7.1 (build 24)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
