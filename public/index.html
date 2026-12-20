@@ -1016,7 +1016,7 @@ body[data-net=off] #lbprofn:after{content:"\25CF OFFLINE"}
     <p id="lbjoined"></p></div></div>
 </div>
 <div id="rot">rotate your phone sideways ↻</div>
-<div class="loading" id="loading"><small id="ldver">Version 2.8.1, build 27</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
+<div class="loading" id="loading"><small id="ldver">Version 2.9.0, build 28</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
   <div id="menu"><div class="card">
     <header><h1>LimeLite</h1><p><span id="resumehint">Paused.</span> Click Play to jump in.</p><button id="play" type="button" disabled>Loading…</button></header>
     <div id="menubody"></div>
@@ -5431,10 +5431,14 @@ function editValid(p,sel){const n=editDim(p),N=n*n;let st=-1,kept=0;for(let i=0;
   return c===kept}
 function refreshEditVisual(){
   if(!editing)return;
+  if(editing.path&&!editing.closing)editing.bad=editing.path.length>0&&!stairPathValid(editing.path);
   editing.quads.forEach((q,i)=>{q.material=editing.sel[i]?(editing.bad?editMatBad:editMatSel):(editing.hover===i?editMatHov:editMatBase)});
   const p=editing.piece,sig=editing.sel.join('');
   if(sig!==editing.sig){editing.sig=sig;
     if(editing.prev){editGroup.remove(editing.prev);editing.prev.geometry.dispose();editing.prev=null}
+    if(editing.path){const pa=editing.path,ok=stairPathValid(pa),show=ok||editing.reset;if(p.mesh)p.mesh.visible=!show;
+      if(show){const cells=new Uint8Array(9);if(ok)pa.forEach((c,k)=>{cells[c]=k+1});else cells.fill(1);
+        const m=new THREE.Mesh(geoFor({type:p.type,i:p.i,j:p.j,k:p.k,o:p.o,dir:p.dir,cells}),ghostMat.ok);m.renderOrder=18;editGroup.add(m);editing.prev=m}return}
     let any=0;for(const v of editing.sel)any+=v;
     if(p.mesh)p.mesh.visible=!any;
     if(any){const cells=new Uint8Array(editing.sel.length);let kept=0;for(let i=0;i<cells.length;i++){cells[i]=editing.sel[i]?0:1;kept+=cells[i]}
@@ -5449,6 +5453,7 @@ function confirmEdit(){
   if(!editing||editing.closing)return;const p=editing.piece;
   if(!p.dead){const nc=new Uint8Array(p.cells.length);let ch=false;
     for(let i=0;i<nc.length;i++){nc[i]=editing.sel[i]?0:1;if(nc[i]!==p.cells[i])ch=true}
+    if(editing.path){nc.fill(0);const pa=editing.path;if(pa.length){pa.forEach((c,k)=>{nc[c]=k+1});ch=true}else if(editing.reset){nc.fill(1);ch=nc.join()!==p.cells.join()}else ch=false}
     if(ch){
       if(!editValid(p,editing.sel)){const ed=editing;ed.closing=true;ed.bad=true;SND.play('empty');refreshEditVisual();setTimeout(()=>{if(editing===ed)cancelEdit()},300);return}
       p.cells=nc;SND.play('build_confirm');
@@ -5832,7 +5837,7 @@ function onAction(a){
     case 'edit':toggleEdit();break;
     case 'crouch':if(SET.toggleCrouch&&P.grounded&&P.sliding<=0)P.crouchTog=!P.crouchTog;
       break;
-    case 'ads':if(editing){for(let i=0;i<editing.sel.length;i++)editing.sel[i]=0;refreshEditVisual()}break;
+    case 'ads':if(editing){for(let i=0;i<editing.sel.length;i++)editing.sel[i]=0;if(editing.path){editing.path=[];editing.reset=true}refreshEditVisual()}break;
   }
 }
 function onActionUp(a){
@@ -5857,7 +5862,7 @@ canvas.addEventListener('mousedown',e=>{
   if(!locked)lockPointer();
   btn[e.button]=true;
   for(const a of actionsFor('Mouse'+e.button))onAction(a);
-  if(e.button===0&&editing&&!editing.closing){const h=editing.hover;if(h>=0){SND.play('build_select');editDrag={val:editing.sel[h]?0:1};editing.sel[h]=editDrag.val;refreshEditVisual()}}
+  if(e.button===0&&editing&&!editing.closing){const h=editing.hover;if(h>=0){if(editing.path){editDrag={val:1};stairDrag(h,true)}else{SND.play('build_select');editDrag={val:editing.sel[h]?0:1};editing.sel[h]=editDrag.val;refreshEditVisual()}}}
   e.preventDefault();
 });
 addEventListener('mouseup',e=>{btn[e.button]=false;if(e.button===0)editDrag=null});
@@ -8259,6 +8264,51 @@ setInterval(()=>{try{
 }catch(e){}},80);
 }
 
+/* stairs: Fortnite path editing. cells[i]=0 removed, cells[i]=k means the k-th tile of the climb path (all 1s = default ramp) */
+const STAIR_RING=[0,1,2,5,8,7,6,3];
+function stairPath(p){const c=p.cells;if(!c||c.length!==9)return null;let n=0,mx=0;for(const v of c)if(v){n++;if(v>mx)mx=v}
+  if(n<3||n>7||mx!==n)return null;const path=new Array(n).fill(-1);
+  for(let i=0;i<9;i++)if(c[i]){if(path[c[i]-1]!==-1)return null;path[c[i]-1]=i}
+  return path.includes(-1)?null:path}
+function stairPathValid(path){const n=path.length;if(n<3)return false;
+  if(n===3&&path[1]===4&&path[0]+path[2]===8&&(path[0]&1))return true;   // full-width ramp through the centre
+  const pos=STAIR_RING.indexOf(path[0]);if(pos<0||(pos&1)||!(n===3||n===5||n===7))return false; // half / L / U start on a corner and hug the edge
+  for(const dir of [1,-1]){let ok=true;for(let k=0;k<n;k++)if(path[k]!==STAIR_RING[((pos+dir*k)%8+8)%8]){ok=false;break}if(ok)return true}
+  return false}
+function stairModel(path){const n=path.length,rc=i=>[(i/3)|0,i%3],cl=[];
+  for(let k=0;k<n;k++){const a=rc(path[k]),nx=k<n-1?rc(path[k+1]):null,pv=k>0?rc(path[k-1]):null;
+    const dout=nx?[nx[0]-a[0],nx[1]-a[1]]:null,din=pv?[a[0]-pv[0],a[1]-pv[1]]:null,di=din||dout,dou=dout||din;
+    cl.push({r:a[0],c:a[1],d:di,corner:di[0]!==dou[0]||di[1]!==dou[1]})}
+  const m=cl.filter(x=>!x.corner).length||1;let h=0;for(const x of cl){x.h0=h;x.h1=x.corner?h:h+H/m;h=x.h1}return cl}
+function stairBoxes(p,path){const out=[],dir=p.dir||0,x0=p.i*T,z0=p.j*T,y0=p.k*H,t3=T/3;
+  for(const cl of stairModel(path)){const slope=cl.h1>cl.h0,S=slope?6:1,r0=cl.r*t3,c0=cl.c*t3;
+    for(let s=0;s<S;s++){let a0=r0,a1=r0+t3,b0=c0,b1=c0+t3;
+      if(slope){const f0=s/S,f1=(s+1)/S;
+        if(cl.d[0]){const q=cl.d[0]>0?[r0+f0*t3,r0+f1*t3]:[r0+t3-f1*t3,r0+t3-f0*t3];a0=q[0];a1=q[1]}
+        else{const q=cl.d[1]>0?[c0+f0*t3,c0+f1*t3]:[c0+t3-f1*t3,c0+t3-f0*t3];b0=q[0];b1=q[1]}}
+      const top=y0+cl.h0+(s+1)/S*(cl.h1-cl.h0),bot=slope?y0+cl.h0+s/S*(cl.h1-cl.h0):Math.max(y0,top-H/6);let b;
+      if(dir===0)b={x0:x0+b0,x1:x0+b1,z0:z0+a0,z1:z0+a1};
+      else if(dir===1)b={x0:x0+a0,x1:x0+a1,z0:z0+T-b1,z1:z0+T-b0};
+      else if(dir===2)b={x0:x0+T-b1,x1:x0+T-b0,z0:z0+T-a1,z1:z0+T-a0};
+      else b={x0:x0+T-a1,x1:x0+T-a0,z0:z0+b0,z1:z0+b1};
+      b.y0=bot;b.y1=top;out.push(b)}}
+  return out}
+function stairSurface(p,path){const pos=[],uv=[],idx=[],dir=p.dir||0,x=p.i*T,z=p.j*T,y=p.k*H,t3=T/3;
+  const Wp=(run,side,hh)=>{let X,Z;if(dir===0){X=x+side;Z=z+run}else if(dir===1){X=x+run;Z=z+T-side}else if(dir===2){X=x+T-side;Z=z+T-run}else{X=x+T-run;Z=z+side}return [X,y+hh,Z]};
+  const tri=(a,b,c)=>{const ux=b[0]-a[0],uz=b[2]-a[2],vx=c[0]-a[0],vz=c[2]-a[2];if(uz*vx-ux*vz<0){const t=b;b=c;c=t}
+    const n=pos.length/3;for(const q of [a,b,c]){pos.push(...q);uv.push(q[0]/T,q[2]/T)}idx.push(n,n+1,n+2)};
+  for(const cl of stairModel(path)){const r0=cl.r*t3,r1=r0+t3,c0=cl.c*t3,c1=c0+t3;
+    const hAt=(run,side)=>{const tr=(run-r0)/t3,tc=(side-c0)/t3,t=cl.d[0]?(cl.d[0]>0?tr:1-tr):(cl.d[1]>0?tc:1-tc);return cl.h0+t*(cl.h1-cl.h0)};
+    const q=[[r0,c0],[r0,c1],[r1,c1],[r1,c0]].map(v=>Wp(v[0],v[1],hAt(v[0],v[1])));tri(q[0],q[1],q[2]);tri(q[0],q[2],q[3])}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return g}
+function stairAdj(a,b){return Math.abs(((a/3)|0)-((b/3)|0))+Math.abs(a%3-b%3)===1}
+function stairDrag(idx,click){const e=editing;if(!e||!e.path||idx<0)return;const P_=e.path,last=P_[P_.length-1];e.reset=false;
+  if(click){if(!P_.length||(!stairAdj(last,idx)&&idx!==last)){if(idx!==4){e.path=[idx];stairSync();SND.play('build_select')}return}}
+  if(idx===last)return;
+  if(P_.length>=2&&idx===P_[P_.length-2]){P_.pop()}
+  else if(P_.length&&!P_.includes(idx)&&stairAdj(last,idx)){P_.push(idx)}else return;
+  stairSync();SND.play('build_select')}
+function stairSync(){const e=editing;e.sel.fill(0);for(const c of e.path)e.sel[c]=1;refreshEditVisual()}
 /* p36: unified competitive building core.
    Keep the existing renderer, movement controller, and network transport; route
    placement, edit masks, and collision through the same deterministic grid. */
@@ -8281,6 +8331,7 @@ setInterval(()=>{try{
     return {O,U,V,nU:n,nV:n};
   };
   computeBoxes=function(p){
+    if(p.type==='S'){const sp=stairPath(p);if(sp)return stairBoxes(p,sp)}
     const out=[],m=p.cells||new Uint8Array(cellCount(p.type)).fill(1),x0=p.i*T,z0=p.j*T,y0=p.k*H;
     if(p.type==='W'){
       const r=wallRect(p),n=3;
@@ -8325,6 +8376,7 @@ setInterval(()=>{try{
     return -1;
   };
   const rampSurface=(p)=>{
+    {const sp=stairPath(p);if(sp)return stairSurface(p,sp)}
     const pos=[],uv=[],idx=[],dir=p.dir||0,x=p.i*T,z=p.j*T,y=p.k*H,m=p.cells||new Uint8Array(9).fill(1);
     const point=(run,side,drop=0)=>{
       let X,Z;if(dir===0){X=x+side;Z=z+run}else if(dir===1){X=x+run;Z=z+T-side}else if(dir===2){X=x+T-side;Z=z+T-run}else{X=x+T-run;Z=z+side}
@@ -8347,6 +8399,7 @@ setInterval(()=>{try{
   startEdit=function(p){
     editGroup.visible=true;cancelEdit();editing={piece:p,sel:new Uint8Array(p.cells.length),hover:-1,plane:editPlane(p),quads:[]};
     for(let i=0;i<p.cells.length;i++)editing.sel[i]=p.cells[i]?0:1;
+    if(p.type==='S'){editing.path=[];editing.sel.fill(0)}
     const pl=editing.plane;
     for(let row=0;row<pl.nV;row++)for(let col=0;col<pl.nU;col++){
       let g;
@@ -8370,7 +8423,7 @@ setInterval(()=>{try{
     if(editing.piece.type==='R'){O=new THREE.Vector3(editing.piece.i*T,editing.piece.k*H+H*.5,editing.piece.j*T);U.set(T,0,0);V.set(0,0,T);n.set(0,1,0)}
     const den=rc.ray.direction.dot(n);let idx=-1;
     if(Math.abs(den)>1e-5){const t=O.clone().sub(rc.ray.origin).dot(n)/den;if(t>0){const pt=rc.ray.origin.clone().addScaledVector(rc.ray.direction,t).sub(O),u=pt.dot(U)/U.lengthSq(),v=pt.dot(V)/V.lengthSq();if(u>=0&&u<1&&v>=0&&v<1)idx=Math.floor(v*pl.nV)*pl.nU+Math.floor(u*pl.nU)}}
-    if(idx!==editing.hover){editing.hover=idx;if(editDrag&&idx>=0&&!editing.closing){if(editing.sel[idx]!==editDrag.val)SND.play('build_select');editing.sel[idx]=editDrag.val}refreshEditVisual()}
+    if(idx!==editing.hover){editing.hover=idx;if(editDrag&&idx>=0&&!editing.closing){if(editing.path)stairDrag(idx,false);else{if(editing.sel[idx]!==editDrag.val)SND.play('build_select');editing.sel[idx]=editDrag.val}}refreshEditVisual()}
   };
   computeCandidate=function(type){
     const L=standLevel(),pi=Math.floor(P.pos.x/T),pj=Math.floor(P.pos.z/T),fx=Math.sin(camYaw),fz=Math.cos(camYaw),ax=Math.abs(fx)>Math.abs(fz);
@@ -8464,6 +8517,7 @@ updateRemote=function(r,dt){
 {
 const _ev=editValid;
 editValid=function(p,sel){
+  if(p.type==='S'&&editing&&editing.path)return !editing.path.length||stairPathValid(editing.path);
   if(!_ev(p,sel))return false;
   if(p.type!=='S')return true;
   const n=editDim(p),N=n*N0(n);let st=-1,cnt=0;
@@ -8509,4 +8563,4 @@ const loadBar=$('lp');
 })();
 })();
 </script>
-<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.8.1 (build 27)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
+<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.9.0 (build 28)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
