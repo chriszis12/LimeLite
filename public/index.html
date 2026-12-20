@@ -1016,7 +1016,7 @@ body[data-net=off] #lbprofn:after{content:"\25CF OFFLINE"}
     <p id="lbjoined"></p></div></div>
 </div>
 <div id="rot">rotate your phone sideways ↻</div>
-<div class="loading" id="loading"><small id="ldver">Version 2.7.1, build 24</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
+<div class="loading" id="loading"><small id="ldver">Version 2.7.2, build 25</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
   <div id="menu"><div class="card">
     <header><h1>LimeLite</h1><p><span id="resumehint">Paused.</span> Click Play to jump in.</p><button id="play" type="button" disabled>Loading…</button></header>
     <div id="menubody"></div>
@@ -6785,14 +6785,6 @@ function extraMenu(box){
   const vs=document.createElement('input');vs.type='range';vs.min=0;vs.max=1;vs.step=.01;vs.value=SET.volume??.8;vs.oninput=()=>{SET.volume=+vs.value;SND.setVol(SET.volume);saveSettings()};
   row('Master volume',vs).querySelector('input').style.flex='0 0 260px';
   const sh=document.createElement('input');sh.type='checkbox';sh.checked=SET.shadows!==false;sh.onchange=()=>{SET.shadows=sh.checked;Q.level=0;saveSettings();applyQuality()};row('Shadows',sh);
-  sec('Sound pack');
-  const d=document.createElement('div');d.className='help';d.innerHTML='Load your own sounds. Name files like <b>scar_fire.wav</b>, <b>pump_fire.wav</b>, <b>scar_reload.wav</b>, <b>pump_reload.wav</b>, <b>pick_swing.wav</b>, <b>pick_hit_wood.wav</b>, <b>hit_flesh.wav</b>, <b>hitmarker.wav</b>, <b>empty.wav</b>, <b>step.wav</b>, <b>build_place.wav</b> (add <b>_2</b>, <b>_3</b> for random variations). They are saved in your browser.';box.appendChild(d);
-  const fi=document.createElement('input');fi.type='file';fi.multiple=true;fi.accept='audio/*';fi.style.display='none';
-  fi.onchange=async()=>{const got=await SND.addFiles(fi.files);UI.toast(got.length?'Loaded: '+[...new Set(got)].join(', '):'No usable audio files')};
-  const btns=document.createElement('div');btns.className='btns';
-  const b1=document.createElement('button');b1.textContent='Load sound files…';b1.onclick=()=>fi.click();
-  const b2=document.createElement('button');b2.textContent='Reset to built-in sounds';b2.onclick=()=>{SND.clearCustom();UI.toast('Built-in sounds restored')};
-  btns.append(b1,b2,fi);box.appendChild(btns);
   sec('Online');
   const o=document.createElement('div');o.className='help';o.innerHTML=`Your lobby code: <b>${Net.code}</b> &nbsp;·&nbsp; players in party: <b>${Net.roster.length||1}</b> &nbsp;·&nbsp; ${Net.mode==='local'?'offline (same browser only)':Net.ready?'online':'connecting…'}`;box.appendChild(o);
   if(started){const b=document.createElement('div');b.className='btns';const lb=document.createElement('button');lb.textContent='Leave match → lobby';lb.onclick=()=>leaveMatch();b.appendChild(lb);box.appendChild(b)}
@@ -7363,8 +7355,6 @@ const TAB_FN={
     seg(box,'Character style','charStyle',(window.LimeLiteStyles||[]).map(x=>[x.id,x.name]),'Outfit colours for your character');
     sec(box,'Camera');
     slider(box,'Field of view','fov',60,110,1,{fmt:v=>v+'°',on:()=>{camFov=SET.fov;camera.fov=SET.fov;camera.updateProjectionMatrix()}});
-    slider(box,'Camera distance','camDist',.7,1.5,.05,{fmt:v=>(+v).toFixed(2)+'×',hint:'How far the camera sits behind you'});
-    slider(box,'Shoulder offset','camShoulder',0,1.6,.05,{fmt:v=>(+v).toFixed(2)+'×',hint:'Press H in game to swap shoulders'});
     sec(box,'Gameplay');
     toggle(box,'Toggle crouch','toggleCrouch');
     toggle(box,'Auto sprint','autoSprint','Sprint automatically while moving');
@@ -7453,11 +7443,6 @@ const TAB_FN={
     btnRow(box,...bs);
   },
   extras(box){
-    sec(box,'Sound pack');
-    box.appendChild(el('div','kbhint','Load your own sounds. Name files like <b>scar_fire.wav</b>, <b>pump_fire.wav</b>, <b>scar_reload.wav</b>, <b>pump_reload.wav</b>, <b>pick_swing.wav</b>, <b>pick_hit_wood.wav</b>, <b>hit_flesh.wav</b>, <b>hitmarker.wav</b>, <b>empty.wav</b>, <b>step.wav</b>, <b>build_place.wav</b> (add <b>_2</b>, <b>_3</b> for random variations). Saved in this browser.'));
-    const fi=el('input');fi.type='file';fi.multiple=true;fi.accept='audio/*';fi.style.display='none';
-    fi.onchange=async()=>{const got=await SND.addFiles(fi.files);note(got.length?'Loaded: '+[...new Set(got)].join(', '):'No usable audio files')};
-    btnRow(box,mbtn('Load sound files…',()=>fi.click(),true),mbtn('Use built-in sounds',()=>{SND.clearCustom();note('Built-in sounds restored')}),fi);
     sec(box,'Practice');
     btnRow(box,mbtn('Clear all builds',()=>{if(!RUL('dev'))return note('Off in this lobby');clearAllPieces();note('Builds cleared')}),mbtn('Refill materials',()=>{if(!RUL('dev'))return note('Off in this lobby');P.mats.wood=P.mats.brick=P.mats.metal=999;note('Materials refilled')}),
       mbtn('Spawn practice bot',()=>{if(!RUL('dev'))return note('Off in this lobby');const fx=Math.sin(camYaw),fz=Math.cos(camYaw);spawnBot(clamp(P.pos.x+fx*14,-90,90),clamp(P.pos.z+fz*14,-90,90));note('Bot spawned')}));
@@ -8500,4 +8485,4 @@ const loadBar=$('lp');
 })();
 })();
 </script>
-<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.7.1 (build 24)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
+<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.7.2 (build 25)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
