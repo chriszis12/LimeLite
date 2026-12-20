@@ -1016,7 +1016,7 @@ body[data-net=off] #lbprofn:after{content:"\25CF OFFLINE"}
     <p id="lbjoined"></p></div></div>
 </div>
 <div id="rot">rotate your phone sideways ↻</div>
-<div class="loading" id="loading"><small id="ldver">Version 2.7.2, build 25</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
+<div class="loading" id="loading"><small id="ldver">Version 2.8.0, build 26</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
   <div id="menu"><div class="card">
     <header><h1>LimeLite</h1><p><span id="resumehint">Paused.</span> Click Play to jump in.</p><button id="play" type="button" disabled>Loading…</button></header>
     <div id="menubody"></div>
@@ -5389,6 +5389,7 @@ const editGroup=new THREE.Group();scene.add(editGroup);
 const editMatBase=new THREE.MeshBasicMaterial({color:0x1d5cff,transparent:true,opacity:.34,depthTest:false,side:THREE.DoubleSide});
 const editMatSel=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.8,depthTest:false,side:THREE.DoubleSide});
 const editMatBad=new THREE.MeshBasicMaterial({color:0xff3b3b,transparent:true,opacity:.75,depthTest:false,side:THREE.DoubleSide});
+const editLineMat=new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.95,depthTest:false});const editLineGeo=new THREE.EdgesGeometry(new THREE.PlaneGeometry(1,1));
 const editMatHov=new THREE.MeshBasicMaterial({color:0x7fb2ff,transparent:true,opacity:.6,depthTest:false,side:THREE.DoubleSide});
 function editPlane(p){ // returns {origin,u,v,nU,nV,normal} world frame for the grid
   const O=new THREE.Vector3(),U=new THREE.Vector3(),V=new THREE.Vector3();let nU=3,nV=3;
@@ -5449,8 +5450,8 @@ function confirmEdit(){
   if(!p.dead){const nc=new Uint8Array(p.cells.length);let ch=false;
     for(let i=0;i<nc.length;i++){nc[i]=editing.sel[i]?0:1;if(nc[i]!==p.cells[i])ch=true}
     if(ch){
-      if(!editValid(p,editing.sel)){const ed=editing;ed.closing=true;ed.bad=true;refreshEditVisual();setTimeout(()=>{if(editing===ed)cancelEdit()},300);return}
-      p.cells=nc;
+      if(!editValid(p,editing.sel)){const ed=editing;ed.closing=true;ed.bad=true;SND.play('empty');refreshEditVisual();setTimeout(()=>{if(editing===ed)cancelEdit()},300);return}
+      p.cells=nc;SND.play('build_confirm');
       for(const e of p.edges){const q=edgeMap.get(e);if(q){q.delete(p);if(!q.size)edgeMap.delete(e)}}
       p.edges=pieceEdgesP(p);for(const e of p.edges){let q=edgeMap.get(e);if(!q){q=new Set();edgeMap.set(e,q)}q.add(p)}
       pieceRebuild(p);p._mm=null;integrityCheck();
@@ -5481,10 +5482,15 @@ function lookedPiece(maxD){
       best=t;bp=p}}
   return bp;
 }
+function nearestPiece(maxD){ // forgiving pick: closest piece to the aim line when nothing is exactly under the crosshair
+  const o=camera.position.clone(),d=new THREE.Vector3();camera.getWorldDirection(d);let best=3.2,bp=null;const c=new THREE.Vector3();
+  for(const p of pieces.values()){if(!(p.prog>0))continue;const bb=pieceBounds(p);c.set((bb.x0+bb.x1)/2,(bb.y0+bb.y1)/2,(bb.z0+bb.z1)/2);
+    const v=c.clone().sub(o),t=v.dot(d);if(t<0||t>maxD+4)continue;const dist=v.addScaledVector(d,-t).length();if(dist<best){best=dist;bp=p}}
+  return bp}
 function toggleEdit(){
   if(editing){confirmEdit();return}
   if(P.mode!=='build'){/* switching into build mode to edit is allowed */ setMode('build')}
-  const p=lookedPiece(14);if(p&&p.prog>0)startEdit(p);
+  let p=lookedPiece(14);if(!p)p=nearestPiece(10);if(p&&p.prog>0)startEdit(p);
 }
 
 /* =====================================================================
@@ -5851,7 +5857,7 @@ canvas.addEventListener('mousedown',e=>{
   if(!locked)lockPointer();
   btn[e.button]=true;
   for(const a of actionsFor('Mouse'+e.button))onAction(a);
-  if(e.button===0&&editing&&!editing.closing){const h=editing.hover;if(h>=0){editDrag={val:editing.sel[h]?0:1};editing.sel[h]=editDrag.val;refreshEditVisual()}}
+  if(e.button===0&&editing&&!editing.closing){const h=editing.hover;if(h>=0){SND.play('build_select');editDrag={val:editing.sel[h]?0:1};editing.sel[h]=editDrag.val;refreshEditVisual()}}
   e.preventDefault();
 });
 addEventListener('mouseup',e=>{btn[e.button]=false;if(e.button===0)editDrag=null});
@@ -8339,7 +8345,7 @@ setInterval(()=>{try{
   };
   geoFor=function(p,bs){if(p.type==='S')return rampSurface(p);if(p.type==='R')return coneSurface(p);return boxesGeometry(bs||computeBoxes(p))};
   startEdit=function(p){
-    cancelEdit();editing={piece:p,sel:new Uint8Array(p.cells.length),hover:-1,plane:editPlane(p),quads:[]};
+    editGroup.visible=true;cancelEdit();editing={piece:p,sel:new Uint8Array(p.cells.length),hover:-1,plane:editPlane(p),quads:[]};
     for(let i=0;i<p.cells.length;i++)editing.sel[i]=p.cells[i]?0:1;
     const pl=editing.plane;
     for(let row=0;row<pl.nV;row++)for(let col=0;col<pl.nU;col++){
@@ -8353,6 +8359,7 @@ setInterval(()=>{try{
       const q=new THREE.Mesh(g,editMatBase),cu=(col+.5)/pl.nU,cv=(row+.5)/pl.nV;
       if(p.type==='R'){q.renderOrder=20;q.material=editMatBase}
       else{q.position.copy(pl.O).addScaledVector(pl.U,cu).addScaledVector(pl.V,cv);const ux=pl.U.clone().normalize(),vx=pl.V.clone().normalize(),nx=new THREE.Vector3().crossVectors(ux,vx);q.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(ux,vx,nx));q.scale.set(pl.U.length()/pl.nU*.94,pl.V.length()/pl.nV*.94,1);q.renderOrder=20}
+      {const ln=new THREE.LineSegments(p.type==='R'?new THREE.EdgesGeometry(g):editLineGeo,editLineMat);ln.renderOrder=21;q.add(ln)}
       editGroup.add(q);editing.quads.push(q);
     }
     $('editcur').style.display='block';editCursor.x=innerWidth/2;editCursor.y=innerHeight/2;lockCamPose={yaw:camYaw,pitch:camPitch};refreshEditVisual();
@@ -8363,7 +8370,7 @@ setInterval(()=>{try{
     if(editing.piece.type==='R'){O=new THREE.Vector3(editing.piece.i*T,editing.piece.k*H+H*.5,editing.piece.j*T);U.set(T,0,0);V.set(0,0,T);n.set(0,1,0)}
     const den=rc.ray.direction.dot(n);let idx=-1;
     if(Math.abs(den)>1e-5){const t=O.clone().sub(rc.ray.origin).dot(n)/den;if(t>0){const pt=rc.ray.origin.clone().addScaledVector(rc.ray.direction,t).sub(O),u=pt.dot(U)/U.lengthSq(),v=pt.dot(V)/V.lengthSq();if(u>=0&&u<1&&v>=0&&v<1)idx=Math.floor(v*pl.nV)*pl.nU+Math.floor(u*pl.nU)}}
-    if(idx!==editing.hover){editing.hover=idx;if(editDrag&&idx>=0&&!editing.closing)editing.sel[idx]=editDrag.val;refreshEditVisual()}
+    if(idx!==editing.hover){editing.hover=idx;if(editDrag&&idx>=0&&!editing.closing){if(editing.sel[idx]!==editDrag.val)SND.play('build_select');editing.sel[idx]=editDrag.val}refreshEditVisual()}
   };
   computeCandidate=function(type){
     const L=standLevel(),pi=Math.floor(P.pos.x/T),pj=Math.floor(P.pos.z/T),fx=Math.sin(camYaw),fz=Math.cos(camYaw),ax=Math.abs(fx)>Math.abs(fz);
@@ -8485,4 +8492,4 @@ const loadBar=$('lp');
 })();
 })();
 </script>
-<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.7.2 (build 25)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
+<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.8.0 (build 26)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
