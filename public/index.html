@@ -1004,6 +1004,20 @@ body[data-net=off] #lbprofn:after{content:"\25CF OFFLINE"}
 #tc .tb.big{background:rgba(3,15,50,.55)}
 #tres .r,#tres .r.sel{background:none!important;padding:0!important;width:auto!important;min-width:0!important;border:0!important;box-shadow:none!important;flex:none!important}
 #tres .r.sel{text-decoration:underline;text-underline-offset:.5vh;text-decoration-thickness:2px}
+/* mobile controls: same navy / white / HUD-font language as the PC HUD */
+#tjoy,#tjoy.act{border:2px solid rgba(255,255,255,.55);background:radial-gradient(circle,rgba(94,170,245,.12),rgba(3,15,50,.4));box-shadow:none}
+#tjoy.act{border-color:#fff;background:radial-gradient(circle,rgba(94,170,245,.25),rgba(3,15,50,.5))}
+#tjk{background:radial-gradient(circle at 35% 30%,#fff,#5eaaf5 75%);box-shadow:0 2px 6px rgba(0,0,0,.5);opacity:.95}
+#tfire{border-color:#fff!important;box-shadow:0 2px 12px rgba(0,0,0,.4)!important;background:rgba(3,15,50,.5)!important}
+#tspr.on,#tc button.on{background:rgba(94,170,245,.5)!important;border-color:#fff}
+#itemchips{left:calc(2.5vw + var(--sl,0px));bottom:60vh;gap:4px}
+#itemchips button{border-radius:3px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.4);backdrop-filter:none}
+#itemchips span{font:700 12px 'HUDFont','Open Sans',system-ui,sans-serif;text-shadow:0 1px 2px #000}
+#itemchips em{color:#fff;font:700 15px 'HUDFont','Open Sans',system-ui,sans-serif;text-shadow:0 1px 2px #000}
+#mhud{font-family:'HUDFont','Open Sans',system-ui,sans-serif;font-style:normal;font-weight:700;top:calc(58px + env(safe-area-inset-top))}
+#mhud b{background:rgba(3,15,50,.8);color:#fff;transform:none;box-shadow:none;letter-spacing:.12em;padding:.2em .9em}
+#mhud span{display:inline-block;background:rgba(3,15,50,.55);padding:.25em .8em;font-weight:600;font-size:.8em;letter-spacing:.03em}
+#prreset{top:calc(112px + env(safe-area-inset-top))!important;font:700 13px 'HUDFont','Open Sans',system-ui,sans-serif;font-style:normal;background:rgba(3,15,50,.8);color:#fff;border:1px solid rgba(255,255,255,.6);transform:none;letter-spacing:.1em}
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&display=swap" rel="stylesheet"></noscript></head><body>
 <div id="stage">
   <div id="lbbg"><div id="lbscene"><div class="rays"></div><div id="lbwm"></div><div id="lbnb"></div>
@@ -1035,7 +1049,7 @@ body[data-net=off] #lbprofn:after{content:"\25CF OFFLINE"}
     <p id="lbjoined"></p></div></div>
 </div>
 <div id="rot">rotate your phone sideways ↻</div>
-<div class="loading" id="loading"><small id="ldver">Version 2.10.0, build 32</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
+<div class="loading" id="loading"><small id="ldver">Version 2.10.2, build 34</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
   <div id="menu"><div class="card">
     <header><h1>LimeLite</h1><p><span id="resumehint">Paused.</span> Click Play to jump in.</p><button id="play" type="button" disabled>Loading…</button></header>
     <div id="menubody"></div>
@@ -8584,4 +8598,4 @@ const loadBar=$('lp');
 })();
 })();
 </script>
-<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.10.0 (build 32)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
+<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.10.2 (build 34)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
