@@ -1049,7 +1049,7 @@ body[data-net=off] #lbprofn:after{content:"\25CF OFFLINE"}
     <p id="lbjoined"></p></div></div>
 </div>
 <div id="rot">rotate your phone sideways ↻</div>
-<div class="loading" id="loading"><small id="ldver">Version 2.10.3, build 35</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
+<div class="loading" id="loading"><small id="ldver">Version 2.10.4, build 36</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
   <div id="menu"><div class="card">
     <header><h1>LimeLite</h1><p><span id="resumehint">Paused.</span> Click Play to jump in.</p><button id="play" type="button" disabled>Loading…</button></header>
     <div id="menubody"></div>
@@ -6091,7 +6091,7 @@ function ik2(A,B,C,target,pole){
 }
 let swingAnim=0;
 // pickaxe pose (player-relative: right, up, forward)
-const PK={g:[.2,1.22,.5],d:[.6,.7,.15],roll:Math.PI/2,tw:.08,l:[-.3,1.0,.12]};window.__PK=PK;
+const PK={g:[.17,1.0,.4],d:[.22,.8,.56],roll:Math.PI/2,rz:-.5,lz:-.1,tw:.04,l:[.2,1.25,.56]};window.__PK=PK;window.__pickMesh=()=>pickMesh;
 const pickMesh=(()=>{const g=new THREE.Group();
   const h=new THREE.Mesh(new THREE.CylinderGeometry(.022,.026,.85,8),new THREE.MeshStandardMaterial({color:0x7a4f26,roughness:.8}));h.rotation.x=Math.PI/2;h.position.z=.38;g.add(h);
   const hd=new THREE.Mesh(new THREE.BoxGeometry(.5,.05,.07),new THREE.MeshStandardMaterial({color:0xc4ccd6,metalness:.6,roughness:.35}));hd.position.z=.8;g.add(hd);return g})();
@@ -6119,25 +6119,26 @@ function holdItemsOld(dt){
   const hr=bones['hand_r'];
   if(want==='pick'){
     if(P.swingT>0)P.swingT-=dt;
-    if(!(P.swingT>0)&&window.__PKH&&__PKH.holding()&&__PKH.place())return;
     if(holdFree('pick',pickMesh))return;
     setClav('pick');
     const k=P.swingT>0?1-P.swingT/.25:0;const sw=P.swingT>0?Math.sin(k*Math.PI)*1.9:0;
     const right=new THREE.Vector3(rx,0,rz),fw=new THREE.Vector3(fx,0,fz),up=new THREE.Vector3(0,1,0);
-    const grip=new THREE.Vector3(P.pos.x,P.visY+PK.g[1],P.pos.z).add(cd).addScaledVector(right,PK.g[0]).addScaledVector(fw,PK.g[2]);
+    const tb=performance.now()/1000,run=/Run|Sprint|Walk|Jog/.test(animLabel)?Math.abs(Math.sin(tb*9))*.016:0,bobR=Math.sin(tb*2.4)*.012+run,bobL=Math.sin(tb*2.4-.7)*.012+run*.8; // Fortnite-style: hands just bob gently, no run swing
+    const grip=new THREE.Vector3(P.pos.x,P.visY+PK.g[1]+bobR,P.pos.z).add(cd).addScaledVector(right,PK.g[0]).addScaledVector(fw,PK.g[2]);
     const d=new THREE.Vector3().addScaledVector(right,PK.d[0]).addScaledVector(up,PK.d[1]).addScaledVector(fw,PK.d[2]).normalize();
     if(sw){const ax=up.clone().cross(fw).normalize();d.applyAxisAngle(ax,sw)}
     _Q.setFromUnitVectors(new THREE.Vector3(0,0,1),d);
     const roll=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),PK.roll);
-    _Q.multiply(roll);
-    pickMesh.quaternion.copy(_Q);pickMesh.position.copy(grip);pickMesh.scale.setScalar(1.1);pickMesh.updateMatrixWorld(true);
+    _Q.multiply(roll);_Q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),Math.PI*(PK.flip??0)));
+    pickMesh.quaternion.copy(_Q);pickMesh.position.copy(grip).addScaledVector(d,(PK.off??.5)*1.1);pickMesh.scale.setScalar(1.1);pickMesh.updateMatrixWorld(true);
     // torso: slight twist toward the tool hand, only upper body
     for(const n of ['spine_02','spine_03','spine_04','spine_05']){const bn=bones[n];if(bn)bn.rotation.y+=PK.tw}
     playerRoot.updateMatrixWorld(true);
     const R=bones['hand_r'],L=bones['hand_l'];
     if(R&&L&&bones['upperarm_r']){
       ik2(bones['upperarm_r'],bones['lowerarm_r'],R,grip,right.clone().multiplyScalar(.9).add(new THREE.Vector3(0,-.5,0)).addScaledVector(fw,-.3));
-      const lt=new THREE.Vector3(P.pos.x,P.visY+PK.l[1],P.pos.z).add(cd).addScaledVector(right,PK.l[0]).addScaledVector(fw,PK.l[2]);
+      {playerRoot.updateMatrixWorld(true);const hp=R.getWorldPosition(new THREE.Vector3());pickMesh.position.copy(hp).sub(new THREE.Vector3(0,-.077,PK.rz*1.1).applyQuaternion(pickMesh.quaternion));pickMesh.updateMatrixWorld(true)}
+      const lt=new THREE.Vector3(0,-.077,PK.lz*1.1).applyQuaternion(pickMesh.quaternion).add(pickMesh.position).addScaledVector(up,bobL-bobR);
       ik2(bones['upperarm_l'],bones['lowerarm_l'],L,lt,right.clone().multiplyScalar(-.9).add(new THREE.Vector3(0,-.4,0)).addScaledVector(fw,-.2));
     }
     fixHands('pick',pickMesh);
@@ -8600,4 +8601,4 @@ const loadBar=$('lp');
 })();
 })();
 </script>
-<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.10.3 (build 35)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
+<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.10.4 (build 36)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
