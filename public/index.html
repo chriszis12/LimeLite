@@ -985,6 +985,25 @@ body[data-net] #lbprofn:after{font-size:.55em;margin-left:.7em;letter-spacing:.1
 body[data-net=on] #lbprofn:after{content:"\25CF ONLINE"}
 body[data-net=wait] #lbprofn:after{content:"\25CF CONNECTING"}
 body[data-net=off] #lbprofn:after{content:"\25CF OFFLINE"}
+/* mobile HUD restyled to match the PC HUD (same bars, slots and palette); placements stay thumb-friendly */
+#tbars .bar{height:3vh;background:rgba(3,15,50,.8);border:0;transform:none;margin-bottom:.6vh}
+#tbars .bar b{transform:none;left:1.2vh;font:700 2.3vh/3vh 'HUDFont','Open Sans',system-ui,sans-serif;font-style:normal;letter-spacing:.02em;text-shadow:0 1px 2px rgba(0,0,0,.7)}
+#tbars .bar b::after{content:' | 100';opacity:.55;font-weight:600}
+#tbars .s i{background:linear-gradient(90deg,#4c89f1,#5eaaf5 57%,#65bff3)}
+#tbars .h i{background:linear-gradient(90deg,#61c547,#79d959 57%,#83e262)}
+.hot button{border-radius:3px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.18);backdrop-filter:none}
+.hot button[data-w=scar],.hot button[data-w=pump],.hot button[data-w=sniper]{background:linear-gradient(160deg,#e8903a,#b4561a);border-color:rgba(255,200,120,.45)}
+.hot button.on,.hot button.on[data-w]{border:3px solid #f2f2f2;box-shadow:none;background-blend-mode:normal}
+.hot button.on[data-w=pick]{background:rgba(255,255,255,.18)}
+.hot.bl button{background:rgba(20,60,140,.55);border-color:rgba(160,210,255,.6)}
+.hot.bl button.on{border:3px solid #f2f2f2;box-shadow:none;background:rgba(80,150,240,.75)}
+.hot em{font-family:'HUDFont','Open Sans',system-ui,sans-serif;opacity:1;text-shadow:0 1px 2px #000}
+.hot s{font-family:'HUDFont','Open Sans',system-ui,sans-serif;font-style:normal}
+#tc button{border-color:rgba(255,255,255,.7);background:rgba(3,15,50,.5);box-shadow:none}
+#tc button.dn{background:rgba(94,170,245,.55);border-color:#fff}
+#tc .tb.big{background:rgba(3,15,50,.55)}
+#tres .r,#tres .r.sel{background:none!important;padding:0!important;width:auto!important;min-width:0!important;border:0!important;box-shadow:none!important;flex:none!important}
+#tres .r.sel{text-decoration:underline;text-underline-offset:.5vh;text-decoration-thickness:2px}
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&display=swap" rel="stylesheet"></noscript></head><body>
 <div id="stage">
   <div id="lbbg"><div id="lbscene"><div class="rays"></div><div id="lbwm"></div><div id="lbnb"></div>
@@ -1016,7 +1035,7 @@ body[data-net=off] #lbprofn:after{content:"\25CF OFFLINE"}
     <p id="lbjoined"></p></div></div>
 </div>
 <div id="rot">rotate your phone sideways ↻</div>
-<div class="loading" id="loading"><small id="ldver">Version 2.9.3, build 31</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
+<div class="loading" id="loading"><small id="ldver">Version 2.10.0, build 32</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
   <div id="menu"><div class="card">
     <header><h1>LimeLite</h1><p><span id="resumehint">Paused.</span> Click Play to jump in.</p><button id="play" type="button" disabled>Loading…</button></header>
     <div id="menubody"></div>
@@ -8565,4 +8584,4 @@ const loadBar=$('lp');
 })();
 })();
 </script>
-<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.9.3 (build 31)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
+<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.10.0 (build 32)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
