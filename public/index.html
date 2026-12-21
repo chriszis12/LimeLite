@@ -1018,6 +1018,10 @@ body[data-net=off] #lbprofn:after{content:"\25CF OFFLINE"}
 #mhud b{background:rgba(3,15,50,.8);color:#fff;transform:none;box-shadow:none;letter-spacing:.12em;padding:.2em .9em}
 #mhud span{display:inline-block;background:rgba(3,15,50,.55);padding:.25em .8em;font-weight:600;font-size:.8em;letter-spacing:.03em}
 #prreset{top:calc(112px + env(safe-area-inset-top))!important;font:700 13px 'HUDFont','Open Sans',system-ui,sans-serif;font-style:normal;background:rgba(3,15,50,.8);color:#fff;border:1px solid rgba(255,255,255,.6);transform:none;letter-spacing:.1em}
+/* ranked chip: mode row wraps, FIND gets its own full row */
+#lobby#lobby#lobby #lbmm{flex-wrap:wrap!important;justify-content:flex-end!important;row-gap:6px}
+#lobby#lobby#lobby #lbmm #lbfind{flex:1 1 100%!important;order:5;text-align:center;white-space:nowrap}
+#lobby#lobby#lobby #lbmm #lbrl{order:4}
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&display=swap" rel="stylesheet"></noscript></head><body>
 <div id="stage">
   <div id="lbbg"><div id="lbscene"><div class="rays"></div><div id="lbwm"></div><div id="lbnb"></div>
@@ -1036,7 +1040,7 @@ body[data-net=off] #lbprofn:after{content:"\25CF OFFLINE"}
   <div id="lbslots"></div><div id="lbbig" aria-hidden="true">Squad up<b>drop in</b></div>
   <div id="lbpanel">
     <button id="lbcode" type="button">Invite friends</button>
-    <div id="lbmm"><button id="lbm1" class="mchip" type="button">1V1</button><button id="lbm2" class="mchip" type="button">2V2</button><button id="lbfind" type="button"><span>FIND 1V1</span></button><button id="lbrl" class="mchip" type="button">RULES</button></div>
+    <div id="lbmm"><button id="lbm1" class="mchip" type="button">1V1</button><button id="lbm2" class="mchip" type="button">2V2</button><button id="lbm3" class="mchip" type="button">RANKED</button><button id="lbfind" type="button"><span>FIND 1V1</span></button><button id="lbrl" class="mchip" type="button">RULES</button></div>
     <button id="lbplay" type="button"><span>PLAY</span></button></div>
   <div id="lbstatus"></div>
   <div id="lbtag"><svg viewBox="0 0 24 16" width="1.4em" height="1em"><path d="M1 14 L3 3 L8 8 L12 1 L16 8 L21 3 L23 14 Z" fill="#ffd84a" stroke="#000" stroke-width="1.2" stroke-linejoin="round"/></svg><div><input id="lbnameIn" maxlength="16" spellcheck="false" autocomplete="off"><small id="lbrole">Ready</small></div><button id="lbstyle" type="button" title="Change outfit style">Default</button></div>
@@ -1049,7 +1053,7 @@ body[data-net=off] #lbprofn:after{content:"\25CF OFFLINE"}
     <p id="lbjoined"></p></div></div>
 </div>
 <div id="rot">rotate your phone sideways ↻</div>
-<div class="loading" id="loading"><small id="ldver">Version 2.10.4, build 36</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
+<div class="loading" id="loading"><small id="ldver">Version 2.11.0, build 37</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
   <div id="menu"><div class="card">
     <header><h1>LimeLite</h1><p><span id="resumehint">Paused.</span> Click Play to jump in.</p><button id="play" type="button" disabled>Loading…</button></header>
     <div id="menubody"></div>
@@ -5026,7 +5030,7 @@ function staticGround(c){return false;
   if(c.type==='W')return c.o==='x'?(c.i>=-1&&c.i<=0&&c.j>=-1&&c.j<=1):(c.i>=-1&&c.i<=1&&c.j>=-1&&c.j<=0);
   return c.i>=-1&&c.i<=0&&c.j>=-1&&c.j<=0;
 }
-const STATIC_EDGES=new Set(['z:1,0,1','z:-1,-1,1']); // top edges of the two centre ramps: pieces built off them are grounded
+const STATIC_EDGES=new Set(['z:1,0,1','z:0,-1,1']); // top edges of the two centre ramps: pieces built off them are grounded
 function grounded(p){return p.k===0||staticGround(p)||p.edges.some(e=>STATIC_EDGES.has(e))}
 // structural integrity: anything not connected (through shared edges) to a level-0 piece collapses
 function integrityCheck(){
@@ -6439,8 +6443,9 @@ const Net={
   queue(mode){
     if(this.mode!=='online'||!this.ready){UI.toast('Matchmaking needs an online connection');return false}
     if(!this.isHost){UI.toast('Only the party leader can queue');return false}
-    const size=this.members.size+1;if(size>2||(mode==='1v1'&&size>1)){UI.toast(mode==='1v1'?'1v1 is solo only':'2v2 queue takes parties of up to 2');return false}
-    this.qmode=mode;this.grp=this.id;this.peer._post({k:'q',mode,size});UI.refresh();return true},
+    if(mode==='ranked')mode='1v1r';
+    const size=this.members.size+1;if(size>2||((mode==='1v1'||mode==='1v1r')&&size>1)){UI.toast(mode==='2v2'?'2v2 queue takes parties of up to 2':(mode==='1v1r'?'Ranked is solo only':'1v1 is solo only'));return false}
+    this.qmode=mode;this.grp=this.id;this.peer._post({k:'q',mode,size,rt:mode==='1v1r'&&window.__rp?__rp():0});UI.refresh();return true},
   unqueue(quiet){if(!this.qmode)return;this.qmode=null;this.mm=null;clearTimeout(this._mmT);try{this.peer._post({k:'qc'})}catch(e){}UI.refresh();if(!quiet)UI.toast('Search cancelled')},
   _mm(m){
     if(m.k==='qn'){this.qmode=null;UI.toast('1v1 is solo only');UI.refresh();return}
@@ -6448,11 +6453,11 @@ const Net={
     if(m.k!=='m'||!this.qmode||this.inMatch)return;
     const mode=m.mode;this.qmode=null;clearTimeout(this._mmT);
     if(m.role==='host'){
-      this.mm={mode,need:m.need};UI.toast('Match found! Waiting for players…');UI.refresh();
+      this.mm={mode,need:m.need};this.oppRp=m.opp;UI.toast('Match found! Waiting for players…');UI.refresh();
       this._mmT=setTimeout(()=>{if(this.mm){this.mm=null;UI.toast('Match failed — opponent never joined');UI.refresh()}},20000);
       this._mmCheck()}
     else{
-      UI.toast('Match found! Joining…');
+      UI.toast('Match found! Joining…');this.oppRp=m.opp;
       const code=m.host,me=this.id;
       for(const x of this.members.values())try{x.conn.send({t:'goto',code,grp:me})}catch(e){}
       this.grp=me;
@@ -6473,7 +6478,7 @@ const Net={
   _on(m){
     const f=m.from;
     switch(m.t){
-      case 'start':if(!this.inMatch||MODES.over){this.order=m.order||[];this.team=m.teams||{};this.rules=m.rules||defRules();this.mode=m.mode||'classic';beginMatch(this.order,true)}break;
+      case 'start':if(!this.inMatch||MODES.over){this.ranked=!!m.rk;this.order=m.order||[];this.team=m.teams||{};this.rules=m.rules||defRules();this.mode=m.mode||'classic';beginMatch(this.order,true)}break;
       case 'goto':{const c=this.hc;this.hc=null;try{c&&c.close()}catch(e){}this._toSolo();this.grp=m.grp||null;this.join(m.code);break}
       case 'snap':this.fromRemote=true;try{for(const d of m.list)applyRemotePiece(d)}finally{this.fromRemote=false}break;
       case 's':if(this.inMatch)this._state(f,m);break;
@@ -6717,12 +6722,15 @@ function beginMatch(order,remote){Net.rdy=false;try{applyGameSettings();rulesNot
   Net.qmode=null;try{MODES.begin(Net.mode||'classic')}catch(e){console.warn(e)}hideLobby();started=true;
   if(window.__TOUCH){closeMenu()}else if(!remote)lockPointer();else{locked=false;openMenu(true)}}
 function leaveMatch(){
+  if(Net.ranked&&Net.inMatch&&started&&!MODES.over){try{__rankEnd(false,true)}catch(e){}}
   Net.rdy=false;
   started=false;Net.inMatch=false;Net.team={};try{applyGameSettings()}catch(e){}try{Net.send({t:'bye'})}catch(e){}
   for(const id of [...Net.rem.keys()])Net._removeRem(id);
   clearAllPieces();closeMenu();try{document.exitPointerLock()}catch(e){}
-  try{MODES.end()}catch(e){}resetLoadout();showLobby()}
+  try{MODES.end()}catch(e){}Net.ranked=false;resetLoadout();showLobby()}
+window.__hostStart=m=>hostStart(m);
 function hostStart(mode){
+  if(mode==='1v1r'){Net.ranked=true;mode='1v1'}else Net.ranked=false;
   const order=[Net.id,...Net.members.keys()];let teams=null;
   for(const m of Net.members.values())m.rd=false;
   const gm=(mode==='1v1'||mode==='2v2')?'classic':(Net.gmode||'classic');Net.mode=gm;
@@ -6734,7 +6742,7 @@ function hostStart(mode){
     const T=[[],[]];for(const grp of [...g.values()].sort((a,b)=>b.length-a.length)){const t=T[0].length+grp.length<=cap?0:T[1].length+grp.length<=cap?1:T[0].length<=T[1].length?0:1;T[t].push(...grp)}
     teams={};T.forEach((arr,i)=>arr.forEach(id=>teams[id]=i))}
   Net.team=teams||{};
-  if(Net.hasPeers)Net.send({t:'start',order,teams,rules:Net.rules,mode:gm});beginMatch(order,false)}
+  if(Net.hasPeers)Net.send({t:'start',order,teams,rules:Net.rules,mode:gm,rk:Net.ranked?1:0});beginMatch(order,false)}
 
 /* ---- lobby ---- */
 let lobBlob=null;
@@ -6795,9 +6803,9 @@ const UI={
       const list=Net.roster.length?Net.roster:[{id:Net.id,name:Net.name,h:1,st:SET.charStyle}];const others=list.filter(m=>m.id!==Net.id);
       document.querySelectorAll('.lbslot').forEach((el,i)=>{const m=others[i];el.classList.toggle('has',!!m);el.innerHTML=m?`<b>${String(m.name).replace(/</g,'&lt;')}</b><i>${m.h?'Party leader':m.rd?'READY ✓':'Not ready'}</i>`:'<span>+</span>'});
       $('lbrole').textContent=Net.isHost?(list.length>1?'Party leader':'Ready'):'Member';
-      const st=$('lbstatus');st.textContent=Net.qmode?'searching for '+Net.qmode+' players…':Net.mm?'match found — loading':!Net.ready?'connecting…':Net.mode==='local'?'offline mode — same browser tabs only':(Net.isHost?(list.length>1?'you are the party leader':'solo — share your lobby code'):'waiting for the party leader to start');
-      const fb=$('lbfind');if(fb){const q=Net.qmode,mm=Net.mm;fb.classList.toggle('q',!!q||!!mm);fb.firstChild.textContent=mm?'STARTING…':q?'SEARCHING… TAP TO CANCEL':'FIND '+Net.gm.toUpperCase();fb.disabled=!Net.isHost&&!Net.qmode;
-        $('lbm1').classList.toggle('on',Net.gm==='1v1');$('lbm2').classList.toggle('on',Net.gm==='2v2')}
+      const st=$('lbstatus');st.textContent=Net.qmode?'searching for '+(Net.qmode==='1v1r'?'ranked':Net.qmode)+' players…':Net.mm?'match found — loading':!Net.ready?'connecting…':Net.mode==='local'?'offline mode — same browser tabs only':(Net.isHost?(list.length>1?'you are the party leader':'solo — share your lobby code'):'waiting for the party leader to start');
+      const fb=$('lbfind');if(fb){const q=Net.qmode,mm=Net.mm;fb.classList.toggle('q',!!q||!!mm);fb.firstChild.textContent=mm?'STARTING…':q?'SEARCHING… TAP TO CANCEL':'FIND '+(Net.gm==='ranked'?'RANKED 1V1':Net.gm.toUpperCase());fb.disabled=!Net.isHost&&!Net.qmode;
+        $('lbm1').classList.toggle('on',Net.gm==='1v1');$('lbm2').classList.toggle('on',Net.gm==='2v2');$('lbm3').classList.toggle('on',Net.gm==='ranked')}
       const cd=$('lbmycode');if(cd)cd.textContent=Net.code;const hc=$('lbjoined');if(hc)hc.textContent=Net.isHost?'':'In lobby '+Net.hostCode;
       const lv=$('lbleave');if(lv)lv.style.display=(Net.isHost&&!Net.members.size)?'none':'inline-block';const pf=$('lbprofn');if(pf)pf.textContent=Net.name
     }catch(e){}},
@@ -6817,6 +6825,7 @@ const UI={
     $('lbset').onclick=()=>{openMenu()};
     $('lbm1').onclick=()=>{Net.gm='1v1';if(Net.qmode)Net.queue('1v1');UI.refresh()};
     $('lbm2').onclick=()=>{Net.gm='2v2';if(Net.qmode)Net.queue('2v2');UI.refresh()};
+    $('lbm3').onclick=()=>{Net.gm='ranked';if(Net.qmode)Net.queue('ranked');UI.refresh()};
     $('lbfind').onclick=()=>{SND.init();if(Net.mm)return;if(Net.qmode)Net.unqueue();else Net.queue(Net.gm)};
     const slots=$('lbslots');for(let i=0;i<3;i++){const d=document.createElement('div');d.className='lbslot';d.onclick=()=>$('lbcode').click();slots.appendChild(d)}
     addEventListener('resize',layoutLobby);layoutLobby();UI.refresh();
@@ -6952,9 +6961,9 @@ const cubeAt=(i,j,n)=>solidAt(i*T,(i+1)*T,j*T,(j+1)*T,(n||1)*H);
 const wallX=(i,j)=>solidAt(i*T,(i+1)*T,(j+.5)*T-.35,(j+.5)*T+.35,H);
 const wallZ=(i,j)=>solidAt((i+.5)*T-.35,(i+.5)*T+.35,j*T,(j+1)*T,H);
 function buildProps(){
-  // centre: the two ramps meet low-end to low-end, a small valley on the midline
+  // centre: two ramps side by side (sharing a long edge), climbing in opposite directions
   // two grid-aligned ramps, point-symmetric around the exact map centre; their high edges are build anchors
-  rampAt(0,T/2,0);rampAt(0,-T/2,Math.PI);
+  rampAt(0,T/2,0);rampAt(T,-T/2,Math.PI);
 }
 function layoutWorld(){
   worldGroup=new THREE.Group();scene.add(worldGroup);
@@ -7986,13 +7995,15 @@ const hud=document.createElement('div');hud.id='mhud';hud.innerHTML='<b id="mh1"
 const mend=document.createElement('div');mend.id='mend';mend.innerHTML='<div class="mc"><h1 id="mendt"></h1><p id="mendp"></p><div><button id="mre" type="button">REMATCH</button><button id="mlb" class="alt" type="button">LOBBY</button></div></div>';document.body.appendChild(mend);
 $('mlb').onclick=()=>{mend.style.display='none';leaveMatch()};
 $('mre').onclick=()=>{if(Net.isHost||!Net.hasPeers){mend.style.display='none';hostStart(Net.mode==='classic'?undefined:Net.mode)}else UI.toast('Waiting for the party leader to start the rematch')};
-function finish(win,sub){if(MODES.over)return;MODES.over=true;const h=$('mendt');h.textContent=win?'VICTORY':'DEFEAT';h.className=win?'':'lose';$('mendp').textContent=sub||'';
+window.__finish=(w,t)=>finish(w,t);
+function finish(win,sub){if(MODES.over)return;MODES.over=true;if(Net.ranked&&window.__rankEnd){try{sub=(sub?sub+' · ':'')+__rankEnd(win)}catch(e){console.warn(e)}}
+  $('mre').style.display=Net.ranked?'none':'';const h=$('mendt');h.textContent=win?'VICTORY':'DEFEAT';h.className=win?'':'lose';$('mendp').textContent=sub||'';
   $('mre').textContent=(Net.isHost||!Net.hasPeers)?'REMATCH':'WAITING FOR LEADER';mend.style.display='flex';try{document.exitPointerLock()}catch(e){}}
 // ------- match lifecycle -------
 const rd=document.createElement('div');rd.id='mrd';document.body.appendChild(rd);
 function banner(t,sub){try{SND.play('round_start')}catch(e){}rd.innerHTML='<b></b><small></small>';rd.firstChild.textContent=t;rd.lastChild.textContent=sub||'';rd.classList.remove('on');void rd.offsetWidth;rd.classList.add('on')}
 MODES.begin=function(mode){
-  MODES.id=mode;MODES.over=false;MODES.t=0;MODES.t0=performance.now();MODES.lt=MODES.t0;MODES.stormT=0;MODES.chk=0;MODES.noResp=mode==='zonewar';
+  MODES.id=mode;MODES.over=false;MODES._rk=0;MODES.t=0;MODES.t0=performance.now();MODES.lt=MODES.t0;MODES.stormT=0;MODES.chk=0;MODES.noResp=mode==='zonewar';
   MODES.si=null;MODES.rt0=MODES.t0;MODES.hudTime=null;MODES.alive=null;mend.style.display='none';rd.classList.remove('on');
   buildMap(mode);storm=zring=zband=null;clearCourse();stormFx(false);
   if(mode==='practice'){practiceBots();editCourse()}
@@ -8117,7 +8128,7 @@ for(const k of ['xhCol','xhSize','battery','mute'])if(SET[k]===undefined)SET[k]=
 // lobby stats: kills / wins
 const ST=(()=>{try{return JSON.parse(Store.get('ll_stats')||'{}')}catch(e){return{}}})();ST.k=ST.k|0;ST.w=ST.w|0;ST.m=ST.m|0;
 const sb=document.createElement('div');sb.id='lbstats';document.body.appendChild(sb);
-const showStats=()=>{sb.innerHTML='<b>'+ST.k+'</b> elims <b>'+ST.w+'</b> wins <b>'+ST.m+'</b> matches'};showStats();
+const showStats=()=>{sb.innerHTML='<b>'+ST.k+'</b> elims <b>'+ST.w+'</b> wins <b>'+ST.m+'</b> matches'+(window.__rankTxt?' <b>'+__rankTxt()+'</b>':'')};showStats();window.__refreshStats=showStats;
 const save=()=>{Store.set('ll_stats',JSON.stringify(ST));showStats()};
 let lk=0;setInterval(()=>{sb.style.visibility=menuOpen()?'hidden':'';if(P.kills>lk){ST.k+=P.kills-lk;save()}lk=P.kills},500);
 {const _b=MODES.begin;MODES.begin=function(m){_b.apply(this,arguments);if(m!=='practice'){ST.m++;save()}}}
@@ -8219,7 +8230,7 @@ setInterval(()=>{
   const s=(P.items?P.items.shield+'/'+P.items.med:'')+(HUDapi?1:0);if(s!==sig){sig=s;refresh()}
   // 1v1 box-fight score
   if(MODES.id==='classic'&&started&&Net.inMatch&&Net.hasPeers&&Net.roster&&Net.roster.length===2){
-    const h=document.getElementById('mhud');h.style.display='block';document.getElementById('mh1').textContent='YOU '+P.kills+' – '+deaths+' THEM';document.getElementById('mh2').textContent='1v1 build fight'}
+    const h=document.getElementById('mhud');h.style.display='block';document.getElementById('mh1').textContent='YOU '+P.kills+' – '+deaths+' THEM';document.getElementById('mh2').textContent=Net.ranked?'ranked 1v1 · first to 5':'1v1 build fight'}
 },120);
 {const _b=MODES.begin;MODES.begin=function(m){_b.apply(this,arguments);deaths=0;lk=0;use=null;bar.classList.remove('on');if(m==='practice')P.items={shield:99,med:99};sig=''}}
 // mobile: reset button for practice
@@ -8569,6 +8580,35 @@ editValid=function(p,sel){
 };
 function N0(n){return n}
 }
+/* p40: ranked 1v1 (rank points, tiers, first to 5, rating-based matchmaking on the server) */
+{
+const TIERS=[['Bronze',0,'#cd7f32'],['Silver',300,'#c0c8d4'],['Gold',600,'#ffd84a'],['Platinum',900,'#5fe3d0'],['Diamond',1250,'#5aa9ff'],['Elite',1650,'#b06bff'],['Champion',2100,'#ff6b4a'],['Unreal',2600,'#ff3df0']];
+const TARGET=5,DIV=['III','II','I'];
+let RK=(()=>{try{const o=JSON.parse(Store.get('ll_rank')||'{}');return{rp:Math.max(0,o.rp|0),w:o.w|0,l:o.l|0}}catch(e){return{rp:0,w:0,l:0}}})();
+const saveRk=()=>{Store.set('ll_rank',JSON.stringify(RK));try{__refreshStats&&__refreshStats()}catch(e){}};
+function tierOf(rp){let i=0;for(let k=0;k<TIERS.length;k++)if(rp>=TIERS[k][1])i=k;const t=TIERS[i],nx=TIERS[i+1];
+  let div='';if(nx){const w=(nx[1]-t[1])/3;div=DIV[Math.min(2,Math.floor((rp-t[1])/w))]}return{i,name:t[0],div,col:t[2],label:(t[0]+(div?' '+div:'')).toUpperCase()}}
+window.__rp=()=>RK.rp;
+window.__rankTxt=()=>tierOf(RK.rp).label+' · '+RK.rp+' RP';
+window.__rankEnd=(win,forfeit)=>{
+  if(MODES._rk)return '';MODES._rk=1;
+  const me=RK.rp,opp=typeof Net.oppRp==='number'?Net.oppRp:me,E=1/(1+Math.pow(10,(opp-me)/400));
+  const d=win?Math.max(8,Math.round(32*(1-E))):-Math.max(8,Math.round(32*E));
+  const before=tierOf(me);RK.rp=Math.max(0,me+d);if(win)RK.w++;else RK.l++;saveRk();
+  const after=tierOf(RK.rp);
+  return (d>=0?'+':'')+(RK.rp-me)+' RP · '+after.label+(after.i>before.i?' ▲ promoted':after.i<before.i?' ▼ demoted':'')+(forfeit?' · left the match':'')};
+// who wins: first to TARGET eliminations. Deaths are counted locally, like the score line does.
+let dths=0,wasDead=false;
+{const _b=MODES.begin;MODES.begin=function(m){_b.apply(this,arguments);dths=0;wasDead=false}}
+setInterval(()=>{
+  if(P.dead&&!wasDead)dths++;wasDead=P.dead;
+  if(!(Net.ranked&&started&&Net.inMatch&&!MODES.over))return;
+  if(P.kills>=TARGET)__finish(true,'first to '+TARGET+' · '+P.kills+'–'+dths);
+  else if(dths>=TARGET)__finish(false,'first to '+TARGET+' · '+P.kills+'–'+dths)},150);
+// opponent quits mid-match: you win
+{const _r=Net._removeRem;Net._removeRem=function(id){const r=_r.apply(this,arguments);try{if(Net.ranked&&started&&Net.inMatch&&!MODES.over)__finish(true,'opponent left')}catch(e){}return r}}
+setTimeout(()=>{try{__refreshStats()}catch(e){}},300);
+}
 const t0=performance.now();
 function resize(){const r=canvas.getBoundingClientRect(),w=r.width,h=r.height;if(!(w>8&&h>8))return;const pr=renderer.getPixelRatio();if(canvas.width!==Math.floor(w*pr)||canvas.height!==Math.floor(h*pr)||Math.abs(camera.aspect-w/h)>1e-3){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}}
 let last=performance.now(),fpsN=0,fpsT=0;
@@ -8601,4 +8641,4 @@ const loadBar=$('lp');
 })();
 })();
 </script>
-<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.10.4 (build 36)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
+<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.11.0 (build 37)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>

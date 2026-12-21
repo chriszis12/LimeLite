@@ -3,7 +3,8 @@
 import { DurableObject } from "cloudflare:workers";
 
 const ID_RE = /^limelite-yard-[A-Z0-9]{4,10}$/;
-const NEED = { "1v1": 2, "2v2": 4 };
+const NEED = { "1v1": 2, "2v2": 4, "1v1r": 2 };
+const RANK_TICK = 2500;
 
 export default {
   async fetch(request, env) {
@@ -126,15 +127,20 @@ export class Switchboard extends DurableObject {
       this.unqueue(ws, state);
       if (!NEED[message.mode]) return;
       const size = message.size === 2 ? 2 : 1;
-      if (message.mode === "1v1" && size > 1) {
+      if ((message.mode === "1v1" || message.mode === "1v1r") && size > 1) {
         this.send(ws, { k: "qn", why: "party" });
         return;
       }
-      state.queue = { mode: message.mode, size };
+      const rt = Math.max(0, Math.min(9999, Math.round(Number(message.rt) || 0)));
+      state.queue = { mode: message.mode, size, rt, t: Date.now() };
       ws.serializeAttachment(state);
       const queued = this.queued(message.mode);
       this.send(ws, { k: "qa", mode: message.mode, n: queued.reduce((sum, item) => sum + item.state.queue.size, 0) });
-      this.tryMatch(message.mode, queued);
+      if (message.mode === "1v1r") {
+        // ranked: pair by rating; the allowed gap widens the longer someone waits (see alarm)
+        while (this.tryRanked(this.queued("1v1r")));
+        if (this.queued("1v1r").length && (await this.ctx.storage.getAlarm()) == null) await this.ctx.storage.setAlarm(Date.now() + RANK_TICK);
+      } else this.tryMatch(message.mode, queued);
       return;
     }
     if (message.k === "qc") {
@@ -204,6 +210,29 @@ export class Switchboard extends DurableObject {
   }
   queued(mode) {
     return this.ctx.getWebSockets().map((ws) => ({ ws, state: this.clientState(ws) })).filter((item) => item.ws.readyState === WebSocket.OPEN && item.state.id && item.state.queue?.mode === mode);
+  }
+  async alarm() {
+    while (this.tryRanked(this.queued("1v1r")));
+    if (this.queued("1v1r").length) await this.ctx.storage.setAlarm(Date.now() + RANK_TICK);
+  }
+  tryRanked(queued) {
+    const now = Date.now();
+    const list = queued.map((item) => ({ item, rt: item.state.queue.rt || 0, w: (now - (item.state.queue.t || now)) / 1000 }));
+    let best = null;
+    for (let a = 0; a < list.length; a++) {
+      for (let b = a + 1; b < list.length; b++) {
+        const d = Math.abs(list[a].rt - list[b].rt);
+        const win = 100 + 40 * Math.max(list[a].w, list[b].w);
+        if (d <= win && (!best || d < best.d)) best = { a: list[a], b: list[b], d };
+      }
+    }
+    if (!best) return false;
+    const host = best.a.w >= best.b.w ? best.a : best.b, guest = host === best.a ? best.b : best.a;
+    this.unqueue(host.item.ws, host.item.state);
+    this.unqueue(guest.item.ws, guest.item.state);
+    this.send(host.item.ws, { k: "m", role: "host", mode: "1v1r", need: 2, opp: guest.rt });
+    this.send(guest.item.ws, { k: "m", role: "join", mode: "1v1r", host: host.item.state.id.replace("limelite-yard-", ""), opp: host.rt });
+    return true;
   }
   tryMatch(mode, queued) {
     const need = NEED[mode];
