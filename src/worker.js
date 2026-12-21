@@ -1,5 +1,4 @@
-// LimeLite Cloudflare Worker: static assets + WebSocket switchboard (Durable Object).
-// Reconstructed from the bundle currently deployed as the "limelite" Worker.
+// LimeLite worker: serves the static game and runs the WebSocket switchboard (lobbies, matchmaking, friends).
 import { DurableObject } from "cloudflare:workers";
 
 const ID_RE = /^limelite-yard-[A-Z0-9]{4,10}$/;

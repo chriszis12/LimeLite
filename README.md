@@ -26,7 +26,7 @@ The build system uses grid-aligned wall, floor, ramp, and cone pieces. Wall, ram
 Touch controls turn on automatically on phones/tablets (add `?touch=1` to force them on). Left thumb = move (drag far = sprint), right side = look; use the fire button to shoot (optional tap-to-shoot is in Settings), plus jump/crouch/aim/reload/build buttons. Shadows start off and pixel ratio is capped on touch for speed. Landscape only.
 
 ## keybind presets
-Add presets in the `PRESETS` object at the top of the settings section (search `KEYBIND PRESETS` in `public/index.html`) — or send them to me and I'll add them. They show up in Settings → Keybinds.
+Presets live in the `PRESETS` object at the top of the settings section (search `KEYBIND PRESETS` in `public/index.html`). They show up under Settings > Keybinds.
 
 ## notes
 - Server only relays messages by lobby code. Damage/hits are client-side (no anti-cheat).
