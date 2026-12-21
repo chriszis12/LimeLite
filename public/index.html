@@ -1025,6 +1025,20 @@ body[data-net=off] #lbprofn:after{content:"\25CF OFFLINE"}
 #lbfriends .freqh{font:italic 800 14px var(--ll-f);letter-spacing:.08em;margin:.4em 0 .4em;opacity:.8;text-transform:uppercase}
 #lbfriends .fres:empty{display:none}
 #lbfriends .fadd input{text-transform:none!important}#lbfriends #lbfc{text-transform:uppercase!important}
+/* p41: menus are full-screen pages (top tabs, centred content) instead of floating windows */
+#menu{align-items:stretch!important;justify-content:stretch!important;background:rgba(4,8,6,.93)!important;backdrop-filter:blur(10px)!important}
+#menu .card{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto minmax(0,1fr)!important}
+#menu header{grid-column:1!important;grid-row:1!important;padding:18px max(24px,5vw) 14px!important;border-bottom:0!important}
+#mtabs{grid-column:1!important;grid-row:2!important;flex-direction:row!important;gap:2px!important;padding:0 max(16px,5vw)!important;border:0!important;border-bottom:1px solid var(--k-edge,#2c4a34)!important;background:none!important;overflow-x:auto;overflow-y:hidden}
+#mtabs button{transform:none!important;box-shadow:none!important;background:none!important;color:var(--k-dim,#a8c9b0)!important;font:700 17px var(--ll-f)!important;font-style:normal!important;text-transform:uppercase!important;letter-spacing:.08em!important;padding:12px 20px!important;border-radius:0!important;border:0!important;border-bottom:3px solid transparent!important;white-space:nowrap;flex:none}
+#mtabs button:before,#mtabs button:after{display:none!important}
+#mtabs button:hover{color:#fff!important;background:rgba(255,255,255,.05)!important}
+#mtabs button.on{color:#ffe600!important;border-bottom-color:#ffe600!important;background:rgba(255,255,255,.04)!important}
+#menubody{grid-column:1!important;grid-row:3!important;padding:6px max(20px,calc((100% - 980px)/2)) 48px!important}
+#lbfriends,#lbrules{place-items:stretch!important;background:rgba(4,8,6,.94)!important;backdrop-filter:blur(10px)}
+#lbfriends .box,#lbrules .box{width:100%!important;max-width:none!important;height:100%!important;max-height:none!important;border-radius:0!important;border:0!important;box-shadow:none!important;background:transparent!important;padding:0 0 48px!important;overflow:auto;zoom:1}
+#lbfriends .box>*,#lbrules .box>*{width:min(760px,calc(100% - 40px))!important;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box}
+#lbfriends .box>h2,#lbrules .box>h2{width:100%!important;margin:0 0 18px!important;padding:20px max(20px,5vw)!important;border-bottom:1px solid var(--k-edge,#2c4a34);font:700 28px var(--ll-f)!important;font-style:normal!important;text-transform:none!important;letter-spacing:.01em!important;text-shadow:none!important;color:#fff!important}
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&display=swap" rel="stylesheet"></noscript></head><body>
 <div id="stage">
   <div id="lbbg"><div id="lbscene"><div class="rays"></div><div id="lbwm"></div><div id="lbnb"></div>
@@ -1056,7 +1070,7 @@ body[data-net=off] #lbprofn:after{content:"\25CF OFFLINE"}
     <p id="lbjoined"></p></div></div>
 </div>
 <div id="rot">rotate your phone sideways ↻</div>
-<div class="loading" id="loading"><small id="ldver">Version 2.12.0, build 40</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
+<div class="loading" id="loading"><small id="ldver">Version 2.13.0, build 41</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
   <div id="menu"><div class="card">
     <header><h1>LimeLite</h1><p><span id="resumehint">Paused.</span> Click Play to jump in.</p><button id="play" type="button" disabled>Loading…</button></header>
     <div id="menubody"></div>
@@ -5033,7 +5047,7 @@ function staticGround(c){return false;
   if(c.type==='W')return c.o==='x'?(c.i>=-1&&c.i<=0&&c.j>=-1&&c.j<=1):(c.i>=-1&&c.i<=1&&c.j>=-1&&c.j<=0);
   return c.i>=-1&&c.i<=0&&c.j>=-1&&c.j<=0;
 }
-const STATIC_EDGES=new Set(['z:1,0,1','z:0,-1,1']); // top edges of the two centre ramps: pieces built off them are grounded
+const STATIC_EDGES=new Set(['z:1,0,1','z:-1,0,1']); // top edges of the two centre ramps: pieces built off them are grounded
 function grounded(p){return p.k===0||staticGround(p)||p.edges.some(e=>STATIC_EDGES.has(e))}
 // structural integrity: anything not connected (through shared edges) to a level-0 piece collapses
 function integrityCheck(){
@@ -6718,7 +6732,7 @@ function beginMatch(order,remote){Net.rdy=false;try{applyGameSettings();rulesNot
   let a=n===1?0:idx*TAU/n,px=Math.sin(a)*26,pz=n===1?24:Math.cos(a)*26;
   const tm=Net.team,mt=tm&&tm[Net.id];
   if(mt!=null&&n>1){const mates=order.filter(i=>tm[i]===mt),mi=Math.max(0,mates.indexOf(Net.id));px=(mi-(mates.length-1)/2)*7;pz=mt===0?26:-26}
-  S27.spawn={x:n===1?0:px,z:pz};
+  S27.spawn={x:n===1?0:px,z:n===1?pz:pz+T/2};
   P.pos.set(S27.spawn.x,0,S27.spawn.z);P.vel.set(0,0,0);P.vy=0;resetLoadout();P.visY=0;P.kills=0;
   camYaw=Math.atan2(-S27.spawn.x,-S27.spawn.z);camPitch=.12;P.yaw=camYaw;
   P.mode='weapon';if(P.cur==='pick'&&S27.saved&&S27.saved.cur)P.cur=S27.saved.cur;
@@ -6964,9 +6978,9 @@ const cubeAt=(i,j,n)=>solidAt(i*T,(i+1)*T,j*T,(j+1)*T,(n||1)*H);
 const wallX=(i,j)=>solidAt(i*T,(i+1)*T,(j+.5)*T-.35,(j+.5)*T+.35,H);
 const wallZ=(i,j)=>solidAt((i+.5)*T-.35,(i+.5)*T+.35,j*T,(j+1)*T,H);
 function buildProps(){
-  // centre: two ramps side by side (sharing a long edge), climbing in opposite directions
+  // centre: a V of two ramps in one row, low ends meeting in the middle, climbing outward left and right
   // two grid-aligned ramps, point-symmetric around the exact map centre; their high edges are build anchors
-  rampAt(0,T/2,0);rampAt(T,-T/2,Math.PI);
+  rampAt(0,T/2,0);rampAt(0,T/2,Math.PI);
 }
 function layoutWorld(){
   worldGroup=new THREE.Group();scene.add(worldGroup);
@@ -8675,4 +8689,4 @@ const loadBar=$('lp');
 })();
 })();
 </script>
-<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.12.0 (build 40)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
+<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.13.0 (build 41)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
