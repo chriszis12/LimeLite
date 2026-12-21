@@ -1053,7 +1053,7 @@ body[data-net=off] #lbprofn:after{content:"\25CF OFFLINE"}
     <p id="lbjoined"></p></div></div>
 </div>
 <div id="rot">rotate your phone sideways ↻</div>
-<div class="loading" id="loading"><small id="ldver">Version 2.11.1, build 38</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
+<div class="loading" id="loading"><small id="ldver">Version 2.11.2, build 39</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
   <div id="menu"><div class="card">
     <header><h1>LimeLite</h1><p><span id="resumehint">Paused.</span> Click Play to jump in.</p><button id="play" type="button" disabled>Loading…</button></header>
     <div id="menubody"></div>
@@ -7668,7 +7668,7 @@ function liftAfterPlace(p){
   const wn=w.querySelector('#lbwn'),ws=w.querySelector('#lbws');
   wn.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')go()};wn.onkeyup=e=>e.stopPropagation();
   wn.oninput=()=>{const q=wn.value.replace(/[^\w \-.]/g,'');if(q!==wn.value)wn.value=q};
-  const chip=st=>{let col='#b3ff6b';try{const im=TEX[st.tex].image,c=document.createElement('canvas');c.width=c.height=1;const x=c.getContext('2d');x.drawImage(im,0,0,1,1);const d=x.getImageData(0,0,1,1).data;col=`rgb(${d[0]},${d[1]},${d[2]})`}catch(e){if(st.id==='red')col='#e0323c';if(st.id==='denim')col='#3f6fae'}return col};
+  const chip=st=>{let col='#b3ff6b';try{const im=TEX[st.tex].image,c=document.createElement('canvas');c.width=c.height=1;const x=c.getContext('2d');x.drawImage(im,0,0,1,1);const d=x.getImageData(0,0,1,1).data;col=`rgb(${d[0]},${d[1]},${d[2]})`}catch(e){if(st.id==='red')col='#e0323c';if(st.id==='denim')col='#3f6fae';if(st.id==='biker')col='#2a2a2e'}return col};
   const paint=()=>ws.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.id===(SET.charStyle||'default')));
   function build(){for(const st of (window.LimeLiteStyles||[])){const b=document.createElement('button');b.type='button';b.dataset.id=st.id;b.innerHTML='<i></i>'+st.name;b.firstChild.style.background=chip(st);
     b.onclick=()=>{SET.charStyle=st.id;saveSettings();try{applyCharStyle()}catch(e){}paint();try{SND.play('ui_click')}catch(e){}};ws.appendChild(b)}}
@@ -7681,7 +7681,7 @@ function liftAfterPlace(p){
   show();
 })();
 /* ---- v28 character styles (alt textures) ---- */
-const STYLES=[{id:'default',name:'Default',tex:'skin',face:'face2'},{id:'red',name:'Default Red',tex:'skin_red',face:'face2'},{id:'denim',name:'Denim',tex:'skin_denim',face:'face2',url:'tex/skin_denim.webp'}];
+const STYLES=[{id:'default',name:'Default',tex:'skin',face:'face2'},{id:'red',name:'Default Red',tex:'skin_red',face:'face2'},{id:'denim',name:'Denim',tex:'skin_denim',face:'face2',url:'tex/skin_denim.webp'},{id:'biker',name:'Biker',tex:'skin_biker',face:'face2',url:'tex/skin_biker.webp'}];
 window.LimeLiteStyles=STYLES;
 function applyStyleTo(root,id){
   const st=STYLES.find(x=>x.id===id)||STYLES[0];
@@ -8643,4 +8643,4 @@ const loadBar=$('lp');
 })();
 })();
 </script>
-<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.11.1 (build 38)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
+<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.11.2 (build 39)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
