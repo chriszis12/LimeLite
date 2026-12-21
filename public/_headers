@@ -1,2 +1,4 @@
 /game-data.json
   Cache-Control: public, max-age=31536000, immutable
+/tex/*
+  Cache-Control: public, max-age=31536000, immutable
