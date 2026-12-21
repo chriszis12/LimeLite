@@ -1022,6 +1022,9 @@ body[data-net=off] #lbprofn:after{content:"\25CF OFFLINE"}
 #lobby#lobby#lobby #lbmm{flex-wrap:wrap!important;justify-content:flex-end!important;row-gap:6px}
 #lobby#lobby#lobby #lbmm #lbfind{flex:1 1 100%!important;order:5;text-align:center;white-space:nowrap}
 #lobby#lobby#lobby #lbmm #lbrl{order:4}
+#lbfriends .freqh{font:italic 800 14px var(--ll-f);letter-spacing:.08em;margin:.4em 0 .4em;opacity:.8;text-transform:uppercase}
+#lbfriends .fres:empty{display:none}
+#lbfriends .fadd input{text-transform:none!important}#lbfriends #lbfc{text-transform:uppercase!important}
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&display=swap" rel="stylesheet"></noscript></head><body>
 <div id="stage">
   <div id="lbbg"><div id="lbscene"><div class="rays"></div><div id="lbwm"></div><div id="lbnb"></div>
@@ -1053,7 +1056,7 @@ body[data-net=off] #lbprofn:after{content:"\25CF OFFLINE"}
     <p id="lbjoined"></p></div></div>
 </div>
 <div id="rot">rotate your phone sideways ↻</div>
-<div class="loading" id="loading"><small id="ldver">Version 2.11.2, build 39</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
+<div class="loading" id="loading"><small id="ldver">Version 2.12.0, build 40</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
   <div id="menu"><div class="card">
     <header><h1>LimeLite</h1><p><span id="resumehint">Paused.</span> Click Play to jump in.</p><button id="play" type="button" disabled>Loading…</button></header>
     <div id="menubody"></div>
@@ -6364,7 +6367,7 @@ class WSPeer{
     let ws;try{ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws')}catch(e){this._emit('error',{type:'network'});return}
     this.ws=ws;
     ws.onopen=()=>{this.lastRx=Date.now();this._lt=Date.now();ws.send(JSON.stringify({k:'reg',id:this.id,tok:NETTOK}));clearInterval(this._pg);this._pg=setInterval(()=>{if(ws.readyState!==1)return;const n=Date.now();if(n-this._lt<6000&&n-this.lastRx>10000&&this.opened){this._stale(ws);return}this._lt=n;ws.send('{"k":"p","n":'+n+'}')},3000)};
-    ws.onmessage=e=>{this.lastRx=Date.now();let m;try{m=JSON.parse(e.data)}catch(_){return}if(m.k==='q'){window.__ping=Math.max(1,Date.now()-m.n);return}if(m.k==='o'){window.__onFriendsOnline&&window.__onFriendsOnline(m.on||[],m.nm||{});return}this._m(m)};
+    ws.onmessage=e=>{this.lastRx=Date.now();let m;try{m=JSON.parse(e.data)}catch(_){return}if(m.k==='q'){window.__ping=Math.max(1,Date.now()-m.n);return}if(m.k==='o'){window.__onFriendsOnline&&window.__onFriendsOnline(m.on||[],m.nm||{});return}if(m.k==='fsr'||m.k==='fri'||m.k==='frl'||m.k==='fra'||m.k==='frs'){window.__onFriendMsg&&window.__onFriendMsg(m);return}this._m(m)};
     ws.onclose=this._oc=()=>{if(this._cl===ws)return;this._cl=ws;clearInterval(this._pi);clearInterval(this._pg);for(const c of this.conns.values())c._close();this.conns.clear();if(this.dead)return;
       if(!this.opened)this._emit('error',{type:'network'});else{this._emit('disconnected');setTimeout(()=>{if(!this.dead)this._connect()},1500)}};
     ws.onerror=()=>{};
@@ -8144,14 +8147,14 @@ const load=()=>{try{const a=JSON.parse(Store.get(KEY)||'[]');return Array.isArra
 let FR=load();const saveF=()=>Store.set(KEY,JSON.stringify(FR));
 const clean=v=>String(v||'').replace(/[^\w \-.]/g,'').slice(0,16);
 const w=document.createElement('div');w.id='lbfriends';
-w.innerHTML='<div class="box"><h2>Friends</h2><p class="sub">Friends are saved on this device. Share your code so they can add you.</p><div class="fme"></div><div class="fadd"><input id="lbfc" maxlength="10" placeholder="FRIEND CODE" autocomplete="off"><input id="lbfn" maxlength="16" placeholder="Name (optional)" autocomplete="off"><button type="button" id="lbfaddb">ADD</button></div><div class="frl"></div><div class="rb"><button type="button" id="lbfparty">ADD PARTY MEMBERS</button><button type="button" id="lbfdone">DONE</button></div></div>';
+w.innerHTML='<div class="box"><h2>Friends</h2><p class="sub">Search a player by display name, or add by code. They have to accept your request.</p><div class="fme"></div><div class="fadd"><input id="lbfn" maxlength="16" placeholder="Search by name" autocomplete="off"><button type="button" id="lbfsb">SEARCH</button></div><div class="fres"></div><div class="fadd"><input id="lbfc" maxlength="10" placeholder="Friend code" autocomplete="off"><button type="button" id="lbfaddb">ADD</button></div><div class="freqh">Friend requests</div><div class="freq"></div><div class="frl"></div><div class="rb"><button type="button" id="lbfparty">ADD PARTY MEMBERS</button><button type="button" id="lbfdone">DONE</button></div></div>';
 document.body.appendChild(w);w.addEventListener('keydown',e=>e.stopPropagation());
 const list=w.querySelector('.frl'),me=w.querySelector('.fme');
 let on=new Set();
 const draw=()=>{
-  me.innerHTML='Your code: <b></b>';me.querySelector('b').textContent=Net.code;
+  me.innerHTML='You: <b></b> #<b></b>';me.querySelectorAll('b')[0].textContent=Net.name;me.querySelectorAll('b')[1].textContent=Net.code;drawExtra();
   list.innerHTML='';
-  if(!FR.length){list.innerHTML='<div class="fe">No friends yet — add a code above.</div>';return}
+  if(!FR.length){list.innerHTML='<div class="fe">No friends yet — search a name above.</div>';return}
   const sorted=[...FR].sort((a,b)=>(on.has(PRE+b.c)-on.has(PRE+a.c))||a.n.localeCompare(b.n));
   for(const f of sorted){const o=on.has(PRE+f.c),r=document.createElement('div');r.className='fri'+(o?' on':'');
     r.innerHTML='<i></i><div><b></b><small></small></div><button type="button" class="j">JOIN</button><button type="button" class="x">✕</button>';
@@ -8159,13 +8162,42 @@ const draw=()=>{
     const j=r.querySelector('.j');j.disabled=!o;
     j.onclick=async()=>{const s=await Net.join(f.c);if(s==='ok'){w.classList.remove('on');UI.toast('Joined '+(f.n||f.c))}else UI.toast(s==='self'?'That is you':s==='notfound'?'Not in a lobby right now':'Could not join ('+s+')')};
     r.querySelector('.x').onclick=()=>{FR=FR.filter(x=>x.c!==f.c);saveF();draw();badge()};list.appendChild(r)}};
-const badge=()=>{const b=$('lbfr');if(!b)return;const n=FR.filter(f=>on.has(PRE+f.c)).length;b.textContent=n?'FRIENDS · '+n:'FRIENDS';b.classList.toggle('on',n>0)};
-const add=(c,n)=>{c=String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length<3)return UI.toast('Enter a friend code');if(c===Net.code)return UI.toast('That is your own code');
-  const f=FR.find(x=>x.c===c);if(f){if(n)f.n=clean(n)||f.n;saveF();draw();return}
-  if(FR.length>=60)return UI.toast('Friend list is full');FR.push({c,n:clean(n)||c});saveF();poll();draw();badge()};
-$('lbfaddb').onclick=()=>{add($('lbfc').value,$('lbfn').value);$('lbfc').value='';$('lbfn').value=''};
-$('lbfc').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')$('lbfaddb').click()};$('lbfn').onkeydown=$('lbfc').onkeydown;
-$('lbfparty').onclick=()=>{let n=0;for(const m of Net.roster)if(m.id!==Net.id&&String(m.id).startsWith(PRE)){const c=m.id.slice(PRE.length);if(!FR.some(f=>f.c===c)){FR.push({c,n:clean(m.name)||c});n++}}saveF();draw();poll();UI.toast(n?n+' added':'Nobody new in your party')};
+const badge=()=>{const b=$('lbfr');if(!b)return;const n=FR.filter(f=>on.has(PRE+f.c)).length;b.textContent=reqs.length?'FRIENDS · '+reqs.length+' NEW':n?'FRIENDS · '+n:'FRIENDS';b.classList.toggle('on',n>0||reqs.length>0)};
+const fres=w.querySelector('.fres'),freq=w.querySelector('.freq'),freqh=w.querySelector('.freqh');
+let sent=new Set(),reqs=[],sres=[];
+const codeOf=id=>String(id).slice(PRE.length);
+const addFriend=(c,n)=>{if(!c||FR.some(f=>f.c===c)||FR.length>=60)return false;FR.push({c,n:clean(n)||c});saveF();return true};
+const request=c=>{c=String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length<3)return UI.toast('Enter a friend code');if(c===Net.code)return UI.toast('That is your own code');
+  if(FR.some(f=>f.c===c))return UI.toast('Already friends');if(Net.mode!=='online'||!Net.peer)return UI.toast('Go online to add friends');
+  if(FR.length>=60)return UI.toast('Friend list is full');
+  const inc=reqs.find(r=>codeOf(r.from)===c);if(inc){accept(inc);return}
+  Net.peer._post({k:'fr',to:PRE+c});sent.add(c);UI.toast('Friend request sent');drawExtra()};
+const accept=r=>{reqs=reqs.filter(x=>x.from!==r.from);if(addFriend(codeOf(r.from),r.nm)){try{Net.peer._post({k:'fy',from:r.from})}catch(e){}UI.toast('You and '+(clean(r.nm)||codeOf(r.from))+' are friends now');poll()}else{try{Net.peer._post({k:'fn',from:r.from})}catch(e){}}draw();badge()};
+const decline=r=>{reqs=reqs.filter(x=>x.from!==r.from);try{Net.peer._post({k:'fn',from:r.from})}catch(e){}draw();badge()};
+function drawExtra(){
+  fres.innerHTML='';
+  for(const r of sres){const c=codeOf(r.id),row=document.createElement('div');row.className='fri on';
+    row.innerHTML='<i></i><div><b></b><small></small></div><button type="button" class="j"></button>';
+    row.querySelector('b').textContent=r.nm;row.querySelector('small').textContent='#'+c;
+    const b=row.querySelector('.j'),isF=FR.some(f=>f.c===c),isS=sent.has(c);b.textContent=isF?'FRIENDS':isS?'SENT':'ADD';b.disabled=isF||isS;b.onclick=()=>request(c);fres.appendChild(row)}
+  freq.innerHTML='';freqh.style.display=reqs.length?'':'none';
+  for(const r of reqs){const row=document.createElement('div');row.className='fri on';
+    row.innerHTML='<i></i><div><b></b><small></small></div><button type="button" class="j">ACCEPT</button><button type="button" class="x">✕</button>';
+    row.querySelector('b').textContent=clean(r.nm)||codeOf(r.from);row.querySelector('small').textContent='wants to be friends · #'+codeOf(r.from);
+    row.querySelector('.j').onclick=()=>accept(r);row.querySelector('.x').onclick=()=>decline(r);freq.appendChild(row)}}
+const search=()=>{const q=clean($('lbfn').value).trim();if(q.length<2)return UI.toast('Type at least 2 letters');if(Net.mode!=='online'||!Net.peer)return UI.toast('Go online to search players');
+  try{Net.peer._post({k:'nm',n:Net.name});Net.peer._post({k:'fs',q})}catch(e){}};
+window.__onFriendMsg=m=>{
+  if(m.k==='fsr'){sres=(m.res||[]).filter(r=>r&&typeof r.id==='string'&&String(r.id).startsWith(PRE)).map(r=>({id:r.id,nm:clean(r.nm)}));if(!sres.length)UI.toast('No online players with that name');drawExtra()}
+  else if(m.k==='fri'||m.k==='frl'){const l=m.k==='fri'?[m]:(m.list||[]);let n=0;for(const r of l){if(!r||typeof r.from!=='string'||!r.from.startsWith(PRE))continue;const c=codeOf(r.from);
+      if(FR.some(f=>f.c===c)){try{Net.peer._post({k:'fy',from:r.from})}catch(e){}continue}
+      if(!reqs.some(x=>x.from===r.from)){reqs.push({from:r.from,nm:clean(r.nm)});n++}}
+    if(n)UI.toast(m.k==='fri'?(clean(m.nm)||'Someone')+' sent you a friend request':n+' friend request'+(n>1?'s':'')); drawExtra();badge()}
+  else if(m.k==='fra'){for(const r of (m.list||[])){if(!r||typeof r.id!=='string'||!r.id.startsWith(PRE))continue;const c=codeOf(r.id);sent.delete(c);if(addFriend(c,r.nm))UI.toast((clean(r.nm)||c)+' accepted your friend request')}poll();draw();badge()}
+  else if(m.k==='frs'&&m.ok===false)UI.toast('Their request list is full')};
+$('lbfaddb').onclick=()=>{request($('lbfc').value);$('lbfc').value=''};$('lbfsb').onclick=search;$('lbfn').addEventListener('keydown',e=>{if(e.key==='Enter')search()});
+$('lbfc').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')$('lbfaddb').click()};
+$('lbfparty').onclick=()=>{let n=0;for(const m of Net.roster)if(m.id!==Net.id&&String(m.id).startsWith(PRE)){const c=m.id.slice(PRE.length);if(!FR.some(f=>f.c===c)&&!sent.has(c)){request(c);n++}}UI.toast(n?n+' request'+(n>1?'s':'')+' sent':'Nobody new in your party')};
 $('lbfdone').onclick=()=>w.classList.remove('on');
 // button in the lobby nav
 const fb=document.createElement('button');fb.id='lbfr';fb.type='button';fb.textContent='FRIENDS';$('lbset').after(fb);
@@ -8174,7 +8206,7 @@ fb.onclick=()=>{draw();poll();w.classList.add('on')};
 const refreshNames=()=>{let ch=0;for(const m of Net.roster){if(m.id===Net.id||!String(m.id).startsWith(PRE))continue;const f=FR.find(x=>x.c===m.id.slice(PRE.length));const nn=clean(m.name);if(f&&nn&&f.n!==nn){f.n=nn;ch=1}}if(ch){saveF();if(w.classList.contains('on'))draw()}};
 {const _r=UI.refresh;UI.refresh=function(){_r.apply(this,arguments);refreshNames()}}
 // presence
-function poll(){if(Net.mode!=='online'||!Net.peer||!FR.length)return;try{Net.peer._post({k:'nm',n:Net.name});Net.peer._post({k:'w',ids:FR.map(f=>PRE+f.c)})}catch(e){}}
+function poll(){if(Net.mode!=='online'||!Net.peer)return;try{Net.peer._post({k:'nm',n:Net.name});if(FR.length)Net.peer._post({k:'w',ids:FR.map(f=>PRE+f.c)})}catch(e){}}
 window.__onFriendsOnline=(ids,nm)=>{on=new Set(ids);let ch=0;if(nm)for(const f of FR){const n=clean(nm[PRE+f.c]);if(n&&n!==f.n){f.n=n;ch=1}}if(ch)saveF();badge();if(w.classList.contains('on'))draw()};
 setInterval(()=>{if(S27.lobby||w.classList.contains('on'))poll()},7000);setTimeout(()=>{poll();badge()},4000);
 }
@@ -8643,4 +8675,4 @@ const loadBar=$('lp');
 })();
 })();
 </script>
-<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.11.2 (build 39)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
+<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.12.0 (build 40)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>

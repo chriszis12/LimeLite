@@ -5,6 +5,9 @@ import { DurableObject } from "cloudflare:workers";
 const ID_RE = /^limelite-yard-[A-Z0-9]{4,10}$/;
 const NEED = { "1v1": 2, "2v2": 4, "1v1r": 2 };
 const RANK_TICK = 2500;
+const FR_TTL = 14 * 24 * 3600 * 1000; // pending friend requests expire after two weeks
+const FR_MAX = 25;
+const cleanName = (n) => String(n || "").replace(/[^\w \-.]/g, "").slice(0, 16);
 
 export default {
   async fetch(request, env) {
@@ -120,9 +123,67 @@ export class Switchboard extends DurableObject {
       ws.serializeAttachment(state);
       this.byId.set(state.id, ws);
       this.send(ws, { k: "ok" });
+      await this.deliverFriends(ws, state.id);
       return;
     }
     if (!state.id) return;
+    if (message.k === "fs") {
+      // search online players by display name; the code tells same-named players apart
+      const q = cleanName(message.q).toLowerCase().trim();
+      const res = [];
+      if (q.length >= 2) {
+        for (const socket of this.ctx.getWebSockets()) {
+          const st = this.clientState(socket);
+          if (!st.id || st.id === state.id || !st.nm) continue;
+          if (st.nm.toLowerCase().includes(q)) res.push({ id: st.id, nm: st.nm });
+          if (res.length >= 12) break;
+        }
+      }
+      this.send(ws, { k: "fsr", q, res });
+      return;
+    }
+    if (message.k === "fr") {
+      const to = message.to;
+      if (typeof to !== "string" || !ID_RE.test(to) || to === state.id) return;
+      const key = "fr:" + to;
+      const now = Date.now();
+      let list = ((await this.ctx.storage.get(key)) || []).filter((r) => now - r.t < FR_TTL);
+      if (!list.some((r) => r.from === state.id)) {
+        if (list.length >= FR_MAX) {
+          this.send(ws, { k: "frs", to, ok: false, why: "full" });
+          return;
+        }
+        list.push({ from: state.id, nm: cleanName(state.nm), t: now });
+        await this.ctx.storage.put(key, list);
+      }
+      const target = this.peer(to);
+      if (target) this.send(target, { k: "fri", from: state.id, nm: cleanName(state.nm) });
+      this.send(ws, { k: "frs", to, ok: true });
+      return;
+    }
+    if (message.k === "fy" || message.k === "fn") {
+      // accept (fy) or decline (fn) a request from `from`
+      const from = message.from;
+      if (typeof from !== "string" || !ID_RE.test(from)) return;
+      const key = "fr:" + state.id;
+      const list = (await this.ctx.storage.get(key)) || [];
+      if (!list.some((r) => r.from === from)) return;
+      const left = list.filter((r) => r.from !== from);
+      if (left.length) await this.ctx.storage.put(key, left);
+      else await this.ctx.storage.delete(key);
+      if (message.k === "fy") {
+        const note = { id: state.id, nm: cleanName(state.nm) };
+        const target = this.peer(from);
+        if (target) this.send(target, { k: "fra", list: [note] });
+        else {
+          const ak = "fa:" + from;
+          const acc = ((await this.ctx.storage.get(ak)) || []).filter((r) => r.id !== state.id).slice(-30);
+          acc.push(note);
+          await this.ctx.storage.put(ak, acc);
+        }
+      }
+      return;
+    }
     if (message.k === "q") {
       this.unqueue(ws, state);
       if (!NEED[message.mode]) return;
@@ -188,6 +249,17 @@ export class Switchboard extends DurableObject {
   }
   webSocketError(ws) {
     ws.close(1011, "WebSocket error");
+  }
+  async deliverFriends(ws, id) {
+    // requests waiting for this player, and accepts of requests they sent while offline
+    const now = Date.now();
+    const reqs = ((await this.ctx.storage.get("fr:" + id)) || []).filter((r) => now - r.t < FR_TTL);
+    if (reqs.length) this.send(ws, { k: "frl", list: reqs.map((r) => ({ from: r.from, nm: r.nm })) });
+    const acc = (await this.ctx.storage.get("fa:" + id)) || [];
+    if (acc.length) {
+      this.send(ws, { k: "fra", list: acc });
+      await this.ctx.storage.delete("fa:" + id);
+    }
   }
   clientState(ws) {
     return ws.deserializeAttachment() || { id: null, tokens: 200, last: Date.now(), queue: null };
