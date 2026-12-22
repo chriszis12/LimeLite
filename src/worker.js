@@ -6,7 +6,26 @@ const NEED = { "1v1": 2, "2v2": 4, "1v1r": 2 };
 const RANK_TICK = 2500;
 const FR_TTL = 14 * 24 * 3600 * 1000; // pending friend requests expire after two weeks
 const FR_MAX = 25;
-const cleanName = (n) => String(n || "").replace(/[^\w \-.]/g, "").slice(0, 16);
+// word filter for names and chat: undoes leet spelling, repeated letters and spacing tricks
+const BAD_ANY=['nigger','nigga','faggot','retard','kike','chink','tranny','fuck','shit','bitch','cunt','whore','slut','asshole','pussy','penis','vagina','rapist','hitler','nazi','malaka','poutana','muie','pizda','dickhead','bigdick'];
+const BAD_WORD=['ass','cum','cock','dick','fag','rape','tit','tits','porn','sex','kys','pula','futu','gamo','mouni','putsos','spic','coon'];
+const unleet=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[0134578@$!|]/g,c=>({0:'o',1:'i',3:'e',4:'a',5:'s',7:'t',8:'b','@':'a','$':'s','!':'i','|':'i'}[c]));
+// each letter may be stretched (fuuuck) but doubled letters must stay doubled, so Niger is fine
+const BAD_RE=BAD_ANY.map(w=>new RegExp(w.replace(/(.)\1*/g,(r,c)=>r.length>1?c+'{'+r.length+',}':c+'+')));
+function isBadName(text){
+  const t=unleet(text).replace(/scunthorpe/g,''),words=t.split(/[^a-z]+/).filter(Boolean),joined=words.join('');
+  if(BAD_RE.some(r=>r.test(joined)))return true;
+  return words.some(w=>BAD_WORD.includes(w))||BAD_WORD.includes(joined);
+}
+function censor(text){
+  const out=String(text||'').split(/(\s+)/).map(w=>w.trim()&&isBadName(w)?'*'.repeat(Math.min(w.length,6)):w).join('');
+  // words spelled out with spaces slip past the per-word check
+  return isBadName(out.replace(/\*/g,' ').replace(/(?<=\b\w)\s+(?=\w\b)/g,''))?'***':out;
+}
+const cleanName = (n) => {
+  const v = String(n || "").replace(/[^\w \-.]/g, "").slice(0, 16);
+  return isBadName(v) ? "Player" : v;
+};
 
 export default {
   async fetch(request, env) {
