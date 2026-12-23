@@ -5,6 +5,7 @@
     "options": ["Bots that fill empty queues", "More outfits", "A second map", "Weekend tournaments"]
   },
   "updates": [
+    { "v": "2.24", "date": "Dec 23", "items": ["8 emotes: hold B, or tap the dance button on phones", "The last elimination of a ranked match is replayed in slow motion", "The winner dances on the result screen", "Pick how players go out in the locker: limes, pixels, lightning and three to unlock"] },
     { "v": "2.23", "date": "Dec 23", "items": ["New lobby and menus", "The locker is its own page: drag to spin your character", "Today's challenges on the play page"] },
     { "v": "2.21", "date": "Dec 23", "items": ["Weapons are pulled off your back when you switch"] },
     { "v": "2.20", "date": "Dec 23", "items": ["New pickaxe hold with two real swings, and the hit lands when the pick does", "Guns are held at the chest instead of next to your face"] },
