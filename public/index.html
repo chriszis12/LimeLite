@@ -1111,7 +1111,7 @@ body.cmty #cmty{display:grid}
 #cmty .up ul{margin:4px 0 0;padding-left:16px}#cmty .up li{margin:2px 0;font-weight:500}
 #cmty .em{color:rgba(255,255,255,.6);font-weight:500}
 #locker button.lock i{opacity:.35}#locker button.lock span::after{content:' \1F512'}
-body.cmty #lobby#lobby#lobby #lbpanel,body.cmty #lobby#lobby#lobby #lbslots,body.cmty #lobby#lobby#lobby #lbbig,body.cmty #lobby#lobby#lobby #lbtip,body.cmty #lobby#lobby#lobby #lbstatus,body.cmty #lobby#lobby#lobby #lbtag,body.cmty #lobby#lobby#lobby #locker,body.cmty #lbstats{display:none!important}
+body.cmty #lobby#lobby#lobby #lbpanel,body.cmty #lobby#lobby#lobby #lbslots,body.cmty #lobby#lobby#lobby #lbbig,body.cmty #lobby#lobby#lobby #lbtip,body.cmty #lobby#lobby#lobby #lbstatus,body.cmty #lobby#lobby#lobby #lbtag,body.cmty #lobby#lobby#lobby #locker,body.cmty #lobby#lobby#lobby#lobby #lbday,body.cmty #lbstats{display:none!important}
 
 /* ---- lobby and menus: one set of panels, tabs and buttons ---- */
 :root{--p-bg:linear-gradient(180deg,rgba(14,28,18,.95),rgba(7,16,10,.95));--p-cell:rgba(255,255,255,.08);--p-line:rgba(255,255,255,.12);--p-sh:0 14px 34px rgba(16,44,8,.34)}
@@ -1200,13 +1200,68 @@ body.paused #mhud,body.paused #prreset,body.paused #feed,body.paused #usep,body.
  #lobby#lobby#lobby#lobby #lbfind{padding:8px 4px!important;font-size:17px!important}#lobby#lobby#lobby#lobby #lbpanel .row{margin-top:3px}
  #lbfriends .rb button:last-child,#lbrules #lbrdone{top:10px!important;padding:8px 22px!important}
  #lbfriends .box>h2,#lbrules .box>h2{font-size:24px!important;padding:12px max(20px,5vw)!important;margin-bottom:12px!important}
- #locker{top:72px!important;max-height:calc(100% - 82px)!important;width:min(350px,37vw)!important}
 }
 @media (max-width:1100px) and (min-height:521px){#lobby#lobby#lobby#lobby #lbnav{gap:9px!important}#lobby#lobby#lobby#lobby #lbnav button{font-size:15px!important}}
 @media (prefers-reduced-motion:reduce){#cmty,#locker,#mend h1{animation:none}#lobby#lobby#lobby#lobby #lbplay::before{display:none!important}}
+
+/* build pieces drifting behind the lobby */
+#lbscene .bp{position:absolute;overflow:visible;fill:rgba(255,255,255,.16);stroke:rgba(255,255,255,.85);stroke-width:1.6;stroke-linejoin:round;vector-effect:non-scaling-stroke;transform:rotate(var(--r));animation:bpF var(--t) ease-in-out infinite alternate}
+@keyframes bpF{from{transform:translateY(-8px) rotate(var(--r))}to{transform:translateY(16px) rotate(calc(var(--r) + 5deg))}}
+/* left side: today's challenges, party state, tip */
+#lobby#lobby#lobby#lobby #lbday{position:absolute;left:2.4vw;top:clamp(90px,15vh,150px);width:clamp(210px,17.5vw,300px);padding:11px 14px 12px;background:var(--p-bg);border:0;border-top:4px solid var(--k-lime);border-radius:6px;box-shadow:var(--p-sh);color:#fff;text-align:left;cursor:pointer;pointer-events:auto;font:600 clamp(14px,1.75vh,17px)/1.25 var(--ll-f);transition:translate .12s}
+#lobby#lobby#lobby#lobby #lbday:hover{translate:0 -2px}#lobby#lobby#lobby#lobby #lbday:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#lbday .dh{display:block;margin-bottom:7px;font:italic 800 clamp(16px,2.2vh,21px)/1.1 var(--ll-f);letter-spacing:.02em}
+#lbday .dr{position:relative;display:flex;justify-content:space-between;gap:10px;padding:5px 0 9px}
+#lbday .dr b{white-space:nowrap;font-weight:700;color:rgba(255,255,255,.72)}#lbday .dr.ok b{color:var(--k-lime)}
+#lbday .dr i{position:absolute;left:0;right:0;bottom:3px;height:3px;border-radius:2px;background:linear-gradient(var(--k-lime),var(--k-lime)) 0 0/var(--w) 100% no-repeat,rgba(255,255,255,.14)}
+#lobby#lobby#lobby#lobby #lbstatus{left:2.4vw!important;bottom:calc(5vh + 42px)!important;padding:6px 14px!important;background:rgba(10,24,13,.86)!important;color:#fff!important;border-radius:4px!important;font:600 clamp(13px,1.8vh,17px)/1.2 var(--ll-f)!important}
+#lobby#lobby#lobby#lobby #lbstatus:empty{display:none!important}
+#lobby#lobby#lobby#lobby #lbtip{left:2.4vw!important;bottom:5vh!important;clip-path:none!important}
+/* party members: a card above each head */
+#lobby#lobby#lobby#lobby .lbslot.has{align-items:flex-start!important;min-height:0!important;padding:8px 16px 7px 13px!important;background:var(--p-bg)!important;border-left:4px solid var(--k-lime)!important;border-radius:5px!important;box-shadow:var(--p-sh);transform:translate(-64%,-50%)!important}
+#lobby#lobby#lobby#lobby .lbslot.has b{font:italic 800 .46em/1.1 var(--ll-f)!important;text-transform:uppercase!important;color:#fff!important}
+#lobby#lobby#lobby#lobby .lbslot.has i{font:600 .34em/1.2 var(--ll-f)!important;font-style:normal!important;color:#b9c9b6!important}
+body.inlobby #cvb{top:auto;bottom:calc(5vh + 92px);left:2.4vw;flex-direction:row}
+body.inlobby #cvb button{border:0;border-radius:4px;background:rgba(10,24,13,.86);font:600 15px var(--ll-f,sans-serif);padding:0 14px}
+body.inlobby #cvb button.on{background:#b3ff6b;color:#0a140d}
+body.inlobby #chat{left:2.4vw;top:auto;bottom:calc(5vh + 144px)}
+body.touch.inlobby #cvb button{font-size:0;padding:0}
+body.touch.inlobby #cvb{right:auto;left:14px;bottom:26px;top:auto}
+/* locker page */
+#lkbg{position:absolute;inset:0;z-index:2;display:none;background:radial-gradient(ellipse 34% 62% at 28% 46%,rgba(179,255,107,.5),rgba(110,190,50,.2) 52%,transparent 76%),repeating-linear-gradient(112deg,rgba(255,255,255,.022) 0 46px,transparent 46px 92px),linear-gradient(180deg,#12261a,#07100b)}
+#lkbg i{position:absolute;left:28%;top:94%;width:min(26vw,46vh);aspect-ratio:4/1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(ellipse,#25481f,#0c1a10 70%);border:3px solid var(--k-lime);box-shadow:0 0 44px rgba(179,255,107,.4);box-sizing:border-box}
+body.locker #lkbg{display:block}
+body.locker #lobby#lobby#lobby#lobby >*:not(#locker):not(#lbtoast):not(#lbmodal){display:none!important}
+body.locker #lobby#lobby#lobby#lobby::after{display:none!important}
+body.locker #lbstats,body.locker #cvb,body.locker #vst{visibility:hidden!important}
+#lobby#lobby#lobby#lobby #locker{inset:0!important;width:auto!important;max-height:none!important;padding:0!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:hidden!important;touch-action:none;cursor:grab;user-select:none}
+#lobby#lobby#lobby#lobby #locker:active{cursor:grabbing}
+#locker header{position:absolute;inset:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:18px max(24px,5vw) 14px;pointer-events:none}
+#locker h2{margin:0;font:italic 800 34px/1.1 var(--ll-f);letter-spacing:.03em;text-transform:uppercase;color:var(--k-lime)}
+#lobby#lobby#lobby#lobby #locker #lkdone{pointer-events:auto;padding:10px 26px;border:0;border-radius:4px;background:#ffe600;color:#0a140d;font:700 18px/1.1 var(--ll-f)}
+#lobby#lobby#lobby#lobby #locker #lkdone:hover{background:#fff04d;translate:none}
+#locker .lkn{position:absolute;left:max(24px,5vw);bottom:5vh;pointer-events:none;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+#locker .lkn b{display:block;font:italic 800 clamp(30px,6.4vh,64px)/1 var(--ll-f);text-transform:uppercase}
+#locker .lkn span{font:600 clamp(15px,2.3vh,22px)/1.3 var(--ll-f)}#locker .lkn small{display:block;font:600 clamp(12px,1.7vh,15px)/1.4 var(--ll-f);color:rgba(255,255,255,.62)}
+#locker .lkp{position:absolute;right:max(20px,5vw);top:88px;max-height:calc(95vh - 88px);width:min(720px,50vw);box-sizing:border-box;padding:18px 20px;overflow:auto;background:rgba(5,12,8,.62);border-top:4px solid var(--k-lime);border-radius:6px;cursor:default;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#3b5a40 transparent}
+#locker .lkp h3{font:italic 800 clamp(17px,2.4vh,23px)/1.1 var(--ll-f);text-transform:none;letter-spacing:.02em;margin:0 0 10px}
+#locker #lkout{grid-template-columns:repeat(auto-fill,minmax(min(140px,22%),1fr));gap:10px;margin-bottom:20px}
+#locker #lkout button i{height:auto;aspect-ratio:4/5}#locker #lkout button i canvas{object-position:50% 0}
+#locker .lkg.hr{grid-template-columns:repeat(6,1fr);gap:10px}#locker .hr button i{height:clamp(30px,8vh,70px)}
+#locker .lkp button{overflow:hidden;font:600 clamp(13px,1.9vh,17px)/1.2 var(--ll-f);cursor:pointer}#locker .lkp button span{padding:6px 3px 7px}
+#locker .lkp button.on{background:#fff;color:#0a140d;border-color:#fff}
+@media (max-height:520px){
+ #lobby#lobby#lobby#lobby .lbslot.has{transform:translate(-96%,-30%)!important;padding:5px 10px 4px 8px!important}
+ #lobby#lobby#lobby#lobby #lbday{display:none!important}#lobby#lobby#lobby#lobby #lbstatus,#lobby#lobby#lobby#lobby #lbtip{display:none!important}
+ #locker header{padding:10px max(16px,3vw)}#locker h2{font-size:24px}#lobby#lobby#lobby#lobby #locker #lkdone{padding:8px 22px}
+ #locker .lkp{top:58px;max-height:calc(100% - 70px);right:max(12px,2.5vw);width:52vw;padding:11px 13px}#locker .lkn{left:max(16px,3vw);bottom:10px}
+ #locker .lkp h3{margin-bottom:6px}#locker #lkout{margin-bottom:10px;gap:8px}#locker #lkout button i{aspect-ratio:1/1}#locker .lkg.hr{gap:8px}#locker .hr button i{height:30px}
+}
+@media (max-width:1150px) and (min-height:521px){#lobby#lobby#lobby#lobby #lbday{width:200px;font-size:13px}}
+@media (prefers-reduced-motion:reduce){#lbscene .bp{animation:none}}
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&display=swap" rel="stylesheet"></noscript></head><body>
 <div id="stage">
-  <div id="lbbg"><div id="lbscene"><div class="rays"></div><div id="lbwm"></div><div id="lbnb"></div>
+  <div id="lbbg"><div id="lkbg"><i></i></div><div id="lbscene"><div class="rays"></div><svg class="bp" viewBox="0 0 100 100" style="left:-8%;top:20%;width:15%;--r:-9deg;--t:19s;opacity:0.5"><path d="M4 4h92v92H4zM4 34.7h92M4 65.3h92M34.7 4v92M65.3 4v92"/></svg><svg class="bp" viewBox="0 0 100 100" style="left:9%;top:2%;width:11%;--r:7deg;--t:23s;opacity:0.38"><path d="M4 96 96 4v92zM27 73v23M50 50v46M73 27v69"/></svg><svg class="bp" viewBox="0 0 100 100" style="left:24%;top:20%;width:8%;--r:-12deg;--t:17s;opacity:0.3"><path d="M4 88 50 8l46 80zM50 8v80M4 88h92M27 48h46"/></svg><svg class="bp" viewBox="0 0 100 100" style="left:66%;top:16%;width:10%;--r:-8deg;--t:21s;opacity:0.32"><path d="M4 96 96 4v92zM27 73v23M50 50v46M73 27v69"/></svg><svg class="bp" viewBox="0 0 100 100" style="left:86%;top:-6%;width:17%;--r:10deg;--t:25s;opacity:0.45"><path d="M4 4h92v92H4zM4 34.7h92M4 65.3h92M34.7 4v92M65.3 4v92"/></svg><svg class="bp" viewBox="0 0 100 100" style="left:92%;top:30%;width:12%;--r:0deg;--t:18s;opacity:0.42"><path d="M50 20 96 50 50 80 4 50zM27 35l46 30M73 35 27 65"/></svg><svg class="bp" viewBox="0 0 100 100" style="left:60%;top:2%;width:7%;--r:14deg;--t:16s;opacity:0.28"><path d="M4 88 50 8l46 80zM50 8v80M4 88h92M27 48h46"/></svg><div id="lbwm"></div><div id="lbnb"></div>
 <i class="pad" style="left:37%;top:83.7%;width:13%;height:4.6%"></i><i class="pad" style="left:61%;top:83.1%;width:13%;height:4.6%"></i><i class="pad" style="left:72.3%;top:80%;width:11%;height:4%"></i><i class="pad main" style="left:50%;top:91.4%;width:18%;height:6.5%"></i>
 <i class="spk" data-f="6" style="left:20%;top:30%">✦</i><i class="spk" data-f="9" style="left:82%;top:22%">✦</i><i class="spk" data-f="4" style="left:30%;top:62%">✦</i><i class="spk" data-f="5" style="left:88%;top:58%">✦</i><i class="spk" data-f="4" style="left:12%;top:12%">✦</i><i class="spk" data-f="5" style="left:70%;top:6%">✦</i>
 </div></div>
@@ -1227,7 +1282,8 @@ body.paused #mhud,body.paused #prreset,body.paused #feed,body.paused #usep,body.
     <button id="lbplay" type="button"><span>PLAY</span></button></div>
   <div id="lbstatus"></div>
   <div id="lbtag"><svg viewBox="0 0 24 16" width="1.4em" height="1em"><path d="M1 14 L3 3 L8 8 L12 1 L16 8 L21 3 L23 14 Z" fill="#ffd84a" stroke="#000" stroke-width="1.2" stroke-linejoin="round"/></svg><div><input id="lbnameIn" maxlength="16" spellcheck="false" autocomplete="off"><small id="lbrole">Ready</small></div></div>
-  <div id="locker"><h3>Outfits</h3><div class="lkg" id="lkout"></div><h3>Hair color</h3><div class="lkg hr" id="lkhair"></div></div>
+  <div id="locker"><header><h2>Locker</h2><button id="lkdone" type="button">Done</button></header><div class="lkn"><b id="lknm"></b><span id="lkhr"></span><small>Drag to spin</small></div><div class="lkp"><h3>Outfits</h3><div class="lkg" id="lkout"></div><h3>Hair color</h3><div class="lkg hr" id="lkhair"></div></div></div>
+  <button id="lbday" type="button"><span class="dh">Today's challenges</span><span class="dl"></span></button>
   <div id="cmty"><section><h3>Daily challenges</h3><p class="sub" id="cmday"></p><div id="cmch"></div><p class="sub" id="cmun"></p></section><section><h3 id="cmq">Vote</h3><div id="cmpoll"></div><h3>Top 10 this week</h3><div id="cmtop"></div></section><section><h3>What's new</h3><div id="cmnew"></div></section></div>
   <div id="lbtoast"></div>
   <div id="lbtip"></div>
@@ -1238,7 +1294,7 @@ body.paused #mhud,body.paused #prreset,body.paused #feed,body.paused #usep,body.
     <p id="lbjoined"></p></div></div>
 </div>
 <div id="rot">rotate your phone sideways ↻</div>
-<div class="loading" id="loading"><small id="ldver">Version 2.22.0, build 54</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
+<div class="loading" id="loading"><small id="ldver">Version 2.23.0, build 55</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
   <div id="menu"><div class="card">
     <header><h1>LimeLite</h1><p><span id="resumehint">Paused.</span> Click Play to jump in.</p><button id="play" type="button" disabled>Loading…</button></header>
     <div id="menubody"></div>
@@ -7166,6 +7222,7 @@ function showLobby(){
     lobBlob=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));lobBlob.rotation.x=-Math.PI/2;lobBlob.position.y=.01;scene.add(lobBlob)}
   lobBlob.visible=true;UI.refresh()}
 function hideLobby(){
+  $('lbplaytab').click();if(camera.view)camera.clearViewOffset(); // leave the locker or community page first
   S27.lobby=false;document.body.classList.remove('inlobby');$('lobby').style.display='none';$('lbbg').style.display='none';
   if(worldGroup)worldGroup.visible=true;if(skyGroup)skyGroup.visible=true;renderer.setClearColor(0x020208,1);$('hudframe').style.visibility='visible';if(lobBlob)lobBlob.visible=false;hideLobAvatars();
   camera.fov=SET.fov;camera.updateProjectionMatrix()}
@@ -7183,7 +7240,7 @@ function lobbyAvatars(dt,L,ax,ay,offs){
 function hideLobAvatars(){for(const r of _lobR.values()){r.root.visible=false;r.tag.visible=false}}
 function lobbyFrame(dt){
   for(const k in keys)keys[k]=false;btn[0]=btn[1]=btn[2]=false;
-  P.mode='build';camYaw=S27.lobYaw;camPitch=0;P.pos.set(0,0,0);P.vel.set(0,0,0);P.dead=false;P.ads=false;
+  P.mode='build';camYaw=S27.lobYaw+(window.__spin||0);camPitch=0;P.pos.set(0,0,0);P.vel.set(0,0,0);P.dead=false;P.ads=false;
   update(dt);ghost.visible=false;editGroup.visible=false;
   const L=lobGeom(),W=L.W,H=L.H,ih=L.ih,sy=L.feetY,fov=26;
   const ppu=.68*ih/2.0,hh=(H/2)/ppu,D=hh/Math.tan(fov*Math.PI/360),camH=-(1-2*sy/H)*hh,a=S27.lobYaw+.22;
@@ -7193,7 +7250,7 @@ function lobbyFrame(dt){
   const offs=[[-.13,-.078],[-.2225,-.114],[-.315,-.14],[0,0]];lobbyAvatars(dt,L,ax,ay,offs);if(window.__look&&Net._lst!==__look()){Net._lst=__look();Net.pushProfile()}
   const PADSZ=[[.13,.046],[.13,.046],[.11,.04],[.18,.065]];
   if(sc){sc.querySelectorAll('.pad').forEach((e,i)=>{const o=offs[i];if(!o)return;e.style.left=(ax-L.ox+o[0]*L.iw)+'px';e.style.top=(ay-L.oy+o[1]*ih)+'px';const z=PADSZ[i];e.style.width=(z[0]*L.iw)+'px';e.style.height=(z[1]*ih)+'px'})}
-  document.querySelectorAll('.lbslot').forEach((e,i)=>{const o=offs[i];if(!o)return;e.style.left=(ax+o[0]*L.iw)+'px';e.style.top=(ay+(o[1]-.27)*ih)+'px'})}
+  document.querySelectorAll('.lbslot').forEach((e,i)=>{const o=offs[i];if(!o)return;e.style.left=(ax+o[0]*L.iw)+'px';e.style.top=(ay+(o[1]-(e.classList.contains('has')?.525:.27))*ih)+'px'})}
 // shared lobby geometry: wide screens fit the frame by height, portrait phones get a smaller centred character
 function lobGeom(){
   const W=innerWidth,H=innerHeight,port=H>W*1.15;
@@ -9379,6 +9436,7 @@ const roll=()=>{if(D.d===today())return;D.d=today();D.p=[0,0,0];D.k=0};roll();if
 const picks=()=>POOL.map((l,i)=>l[Math.floor(D.d*(i*3+7)/ (i+1)+i*5)%l.length]);
 const save=()=>Store.set('ll_daily',JSON.stringify(D));let dirty=0;
 window.__dailyDays=()=>D.n;
+window.__daily=()=>{roll();return picks().map((c,i)=>({t:c[1],v:D.p[i],n:c[2],s:c[2]===600&&c[0]==='time'?Math.floor(D.p[i]/60)+'/10 min':Math.floor(D.p[i])+'/'+c[2]}))};
 function add(id,n=1){roll();const l=picks();let hit=false;
   l.forEach((c,i)=>{if(c[0]!==id||D.p[i]>=c[2])return;D.p[i]=Math.min(c[2],D.p[i]+n);hit=true;if(D.p[i]>=c[2]){save();UI.toast('Challenge done: '+c[1])}});
   if(!hit)return;dirty=1;
@@ -9443,14 +9501,14 @@ setInterval(()=>{if(!S27.lobby||!window.__rankTier)return;const t=__rankTier();i
 // things that belong to the match must not cover the menu
 new MutationObserver(()=>document.body.classList.toggle('paused',!S27.lobby&&menuOpen())).observe($('menu'),{attributes:true});
 // draw each outfit on the real character for its card
-const done=new Set(),cam=new THREE.PerspectiveCamera(24,1.6,.1,20);
+const done=new Set(),cam=new THREE.PerspectiveCamera(26,.8,.1,20);
 function shoot(){
   if(!modelReady||!S27.lobby||!document.body.classList.contains('locker'))return;
   const todo=STYLES.filter(st=>!done.has(st.id)&&applyStyleTo(playerRoot,st.id+'~'+SET.hair).ready);
   if(todo.length){
     const hid=[];for(const o of scene.children)if(o!==playerRoot&&!o.isLight&&o.visible){o.visible=false;hid.push(o)}
-    const w=320,ht=200,pr=renderer.getPixelRatio(),y=playerRoot.rotation.y+.35,P0=playerRoot.position;
-    cam.position.set(P0.x+Math.sin(y)*2.05,P0.y+1.5,P0.z+Math.cos(y)*2.05);cam.lookAt(P0.x,P0.y+1.42,P0.z);cam.updateMatrixWorld();
+    const w=240,ht=300,pr=renderer.getPixelRatio(),y=playerRoot.rotation.y+.35,P0=playerRoot.position;
+    cam.position.set(P0.x+Math.sin(y)*2.3,P0.y+1.5,P0.z+Math.cos(y)*2.3);cam.lookAt(P0.x,P0.y+1.36,P0.z);cam.updateMatrixWorld();
     for(const st of todo){applyStyleTo(playerRoot,st.id+'~'+SET.hair);
       renderer.setViewport(0,0,w,ht);renderer.setScissor(0,0,w,ht);renderer.setScissorTest(true);renderer.clear();renderer.render(scene,cam);
       const c=document.createElement('canvas');c.width=w;c.height=ht;c.getContext('2d').drawImage(canvas,0,canvas.height-ht*pr,w*pr,ht*pr,0,0,w,ht);
@@ -9458,6 +9516,32 @@ function shoot(){
     renderer.setScissorTest(false);renderer.setViewport(0,0,canvas.width/pr,canvas.height/pr);for(const o of hid)o.visible=true}
   applyStyleTo(playerRoot,__look());renderer.render(scene,camera)}
 setInterval(()=>{if(done.size<STYLES.length)try{shoot()}catch(e){console.warn('preview',e)}},450);
+}
+/* ---- the locker page: its own studio, the character moved aside and free to spin ---- */
+{
+const lk=$('locker'),open=()=>S27.lobby&&document.body.classList.contains('locker');
+const _lf=lobbyFrame;let spin=0,vel=0,drag=null;
+lobbyFrame=function(dt){
+  if(camera.view)camera.clearViewOffset();
+  const on=open();
+  if(on){if(!drag){spin+=vel*dt;vel*=Math.exp(-dt*3.5)}window.__spin=spin}else{window.__spin=0;spin=vel=0}
+  _lf(dt);if(!on)return;
+  for(const r of _lobR.values())r.root.visible=false;
+  const L=lobGeom(),z=1.1,w=L.W/z,h=L.H/z;camera.setViewOffset(L.W,L.H,L.W/2-.28*w,L.feetY-.94*h,w,h)};
+// the lobby shares its camera with the match, so never carry the shifted view over
+const _up=update;update=function(dt){if(!S27.lobby&&camera.view)camera.clearViewOffset();_up(dt)};
+lk.addEventListener('pointerdown',e=>{if(e.target.closest('.lkp,button'))return;drag={x:e.clientX,t:performance.now()};vel=0;try{lk.setPointerCapture(e.pointerId)}catch(x){}});
+lk.addEventListener('pointermove',e=>{if(!drag)return;const d=(e.clientX-drag.x)*.011,now=performance.now();spin+=d;vel=d/Math.max(.008,(now-drag.t)/1000)*.6;vel=Math.max(-9,Math.min(9,vel));drag={x:e.clientX,t:now}});
+for(const n of ['pointerup','pointercancel'])lk.addEventListener(n,()=>{if(drag&&performance.now()-drag.t>90)vel=0;drag=null});
+$('lkdone').onclick=()=>$('lbplaytab').click();
+addEventListener('keydown',e=>{if(e.key==='Escape'&&S27.lobby&&(open()||document.body.classList.contains('cmty'))&&!menuOpen())$('lbplaytab').click()});
+{const f=paintLocker;paintLocker=function(){f();const st=STYLES.find(x=>x.id===(SET.charStyle||'default'))||STYLES[0],h=HAIRS[SET.hair]||HAIRS.brown;$('lknm').textContent=st.name;$('lkhr').textContent=h[0]+' hair'}}
+paintLocker();
+// today's challenges on the play page
+const day=$('lbday'),dl=day.querySelector('.dl');let sig='';
+const paint=()=>{if(!S27.lobby||!window.__daily)return;const l=__daily(),k=JSON.stringify(l);if(k===sig)return;sig=k;dl.textContent='';
+  for(const c of l){const r=document.createElement('span'),t=document.createElement('span'),n=document.createElement('b'),i=document.createElement('i');r.className='dr'+(c.v>=c.n?' ok':'');t.textContent=c.t;n.textContent=c.v>=c.n?'Done':c.s;i.style.setProperty('--w',100*Math.min(1,c.v/c.n)+'%');r.append(t,n,i);dl.appendChild(r)}};
+setInterval(paint,800);setTimeout(paint,50);day.onclick=()=>$('lbcm').click();
 }
 const t0=performance.now();
 function resize(){const r=canvas.getBoundingClientRect(),w=r.width,h=r.height;if(!(w>8&&h>8))return;const pr=renderer.getPixelRatio();if(canvas.width!==Math.floor(w*pr)||canvas.height!==Math.floor(h*pr)||Math.abs(camera.aspect-w/h)>1e-3){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}}
@@ -9491,4 +9575,4 @@ const loadBar=$('lp');
 })();
 })();
 </script>
-<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.22.0 (build 54)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
+<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.23.0 (build 55)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
