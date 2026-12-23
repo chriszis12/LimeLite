@@ -1351,7 +1351,7 @@ body.locker #lbtoast{z-index:60!important}
     <p id="lbjoined"></p></div></div>
 </div>
 <div id="rot">rotate your phone sideways ↻</div>
-<div class="loading" id="loading"><small id="ldver">Version 2.26.1, build 64</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
+<div class="loading" id="loading"><small id="ldver">Version 2.26.2, build 65</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
   <div id="menu"><div class="card">
     <header><h1>LimeLite</h1><p><span id="resumehint">Paused.</span> Click Play to jump in.</p><button id="play" type="button" disabled>Loading…</button></header>
     <div id="menubody"></div>
@@ -7253,7 +7253,7 @@ function rayRemote(o,d,maxT){
 
 /* ---- match flow ---- */
 function beginMatch(order,remote){Net.rdy=false;try{applyGameSettings();rulesNotice()}catch(e){}
-  Net.inMatch=true;Net.order=order;
+  __risk();Net.inMatch=true;Net.order=order;
   Net.fromRemote=true;try{clearAllPieces()}finally{Net.fromRemote=false}
   const n=Math.max(1,order.length),idx=Math.max(0,order.indexOf(Net.id));
   let a=n===1?0:idx*TAU/n,px=Math.sin(a)*26,pz=n===1?24:Math.cos(a)*26;
@@ -7432,76 +7432,25 @@ function sunFollow(){const tx=Math.round(P.pos.x),tz=Math.round(P.pos.z);
   sun.target.position.set(tx,0,tz);sun.position.set(tx+SUNDIR.x*90,SUNDIR.y*90,tz+SUNDIR.z*90);sun.target.updateMatrixWorld()}
 
 let skyGroup=null;
-/* Sunset sky. It is painted once by the graphics card when the game loads: a warm gradient with the sun and thin yellow
-   clouds on one dome, and a torn purple cloud bank on a second one that drifts slowly. After that both are plain pictures. */
-const SKY_NOISE=`precision highp float;varying vec2 vUv;
-float h(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
-float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);
-  return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
-float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*n3(p);p=p*2.03+17.1;a*=.5;}return s;}
-vec3 dirAt(float u,float el){float f=u*6.2831853;return vec3(-cos(f)*cos(el),sin(el),sin(f)*cos(el));}
-`;
-const SKY_BASE=SKY_NOISE+`uniform vec3 sun;
-void main(){
-  float el=(vUv.y-.5)*3.14159265;vec3 d=dirAt(vUv.x,el);float e=max(0.,el)/1.5708;
-  float sd=acos(clamp(dot(d,sun),-1.,1.)),near=exp(-sd*1.5);
-  vec3 c=mix(vec3(.96,.62,.27),vec3(.89,.47,.22),smoothstep(0.,.10,e));
-  c=mix(c,vec3(.77,.40,.25),smoothstep(.08,.30,e));c=mix(c,vec3(.62,.31,.28),smoothstep(.28,.58,e));c=mix(c,vec3(.36,.16,.33),smoothstep(.52,1.,e));
-  c=mix(c,vec3(.90,.53,.21),near*.5);
-  // thin clouds, stretched by the wind and lit from below
-  vec3 p=vec3(d.x,0.,d.z)/(max(d.y,0.)+.22);p=vec3(p.x*.55+p.z*.25,1.7,p.z*1.25-p.x*.2);
-  vec3 w=vec3(fbm(p*1.1+3.1),fbm(p*1.1+9.7),0.)-.5;vec3 q=p*1.25+vec3(w.x*2.2,0.,w.y*1.5);
-  float f=fbm(q),g=fbm(q*2.6+vec3(w.y*3.,4.,w.x*2.));
-  float wisp=smoothstep(.50,.74,f*.78+g*.26)*smoothstep(.02,.12,e)*(1.-.55*smoothstep(.55,.95,e));
-  c=mix(c,mix(vec3(1.,.76,.37),vec3(.93,.52,.36),smoothstep(.25,.75,e)),wisp*.82);
-  c+=vec3(.16,.07,.02)*smoothstep(.45,.62,fbm(p*.8+21.))*.6*(1.-e);
-  // sun: hard white disc, a yellow halo and a wide glow
-  c+=vec3(.55,.40,.05)*exp(-sd*13.)+vec3(.30,.14,.02)*exp(-sd*4.2);
-  c=mix(c,vec3(1.,.985,.90),1.-smoothstep(.040,.0435,sd));
-  vec3 s=floor(d*150.);float st=step(.9972,h(s))*(1.-smoothstep(.10,.24,length(fract(d*150.)-.5)))*smoothstep(.28,.6,e);c+=st*vec3(.60,.48,.42);
-  // below the horizon only haze is ever seen
-  c=mix(c,vec3(.80,.42,.20),smoothstep(0.,-.12,el));
-  c+=(h(vec3(gl_FragCoord.xy,1.))-.5)/255.;gl_FragColor=vec4(c,1.);}`;
-// the cloud bank only covers the lower part of the sky, from E0 to E1 (radians above the horizon)
-const SKY_E0=-.05,SKY_E1=.98,SKY_BANK=SKY_NOISE+`
-void main(){
-  float el=mix(${SKY_E0.toFixed(2)},${SKY_E1.toFixed(2)},vUv.y);vec3 d=dirAt(vUv.x,el);float az=vUv.x*6.2831853;
-  vec3 a=vec3(-cos(az),0.,sin(az));
-  float sweep=pow(max(0.,cos(az-BIG)),5.),sweep2=pow(max(0.,cos(az-BIG-2.7)),7.);
-  float T=.17+.20*(fbm(a*1.7+4.)-.35)+.42*sweep+.22*sweep2,k=el/T;
-  vec3 q=vec3(d.x,d.y*.95,d.z)*6.6;vec3 w=vec3(fbm(q*.9+1.3),fbm(q*.9+7.9),fbm(q*.9+13.7))-.5;
-  // rolling lumps first, then licks of flame that curl upwards along them
-  vec3 l=q+w*1.9;float f=fbm(l*1.5);vec3 u=vec3(l.x*2.6,l.y*1.25,l.z*2.6)+vec3(w.y,w.z,w.x)*4.2;
-  float lick=1.-abs(2.*n3(u)-1.),fine=1.-abs(2.*n3(u*2.3+w.zxy*3.)-1.),soft=fbm(u*.8+3.);
-  // leaf shaped flakes tear off the top edge
-  float torn=n3(vec3(d.x*64.,d.y*60.,d.z*64.)+w*17.),chunk=n3(vec3(d.x*22.,d.y*27.,d.z*22.)+w*8.);
-  float den=1.02-k+(f-.47)*1.35+((torn-.5)*.75+(chunk-.5)*.7)*smoothstep(.30,.95,k)+(lick-.6)*.10;
-  float al=smoothstep(.0,.05,den),low=smoothstep(.05,.50,k);
-  al*=mix(smoothstep(.40,.62,f+.10*lick)*.62,1.,low)*smoothstep(-.03,.07,el);
-  vec3 c=mix(vec3(.84,.38,.44),vec3(.83,.46,.74),smoothstep(.10,.50,k));c=mix(c,vec3(.68,.53,.93),smoothstep(.45,1.05,k+(f-.5)*.7));
-  c=mix(c,vec3(.66,.27,.33),smoothstep(.52,.34,f)*(.80-.40*k));c=mix(c,vec3(.93,.62,.88),smoothstep(.45,.75,soft)*.55);
-  c+=vec3(.24,.17,.20)*(pow(lick,5.)*.75+pow(fine,6.)*.38)*(.35+.65*low);
-  c=mix(c,vec3(.80,.72,1.),(1.-smoothstep(.0,.22,den))*.40*smoothstep(.55,.95,k));
-  c=mix(vec3(.93,.50,.28),c,smoothstep(-.02,.24,el));
-  gl_FragColor=vec4(c,al);}`;
-function bakeSky(frag,W,Hh,uni,defs){
-  const rt=new THREE.WebGLRenderTarget(W,Hh,{depthBuffer:false,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter});
-  rt.texture.wrapS=THREE.RepeatWrapping;rt.texture.anisotropy=4;
-  const m=new THREE.ShaderMaterial({vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:frag,uniforms:uni||{},defines:defs||{},depthTest:false,depthWrite:false,blending:THREE.NoBlending});
-  const s=new THREE.Scene(),q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),m);q.frustumCulled=false;s.add(q);
-  const was=renderer.getRenderTarget(),au=renderer.shadowMap.autoUpdate;renderer.shadowMap.autoUpdate=false;renderer.setRenderTarget(rt);renderer.render(s,new THREE.OrthographicCamera(-1,1,1,-1,0,1));renderer.setRenderTarget(was);renderer.shadowMap.autoUpdate=au;
-  m.dispose();q.geometry.dispose();return rt.texture}
-// shows a baked picture exactly as painted, without lighting or tone mapping
-const skyMat=(t,al)=>new THREE.ShaderMaterial({uniforms:{t:{value:t}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:'uniform sampler2D t;varying vec2 vUv;void main(){gl_FragColor=texture2D(t,vUv);}',side:THREE.BackSide,depthWrite:false,depthTest:true,transparent:!!al});
+/* Sunset sky: two ready made pictures. One dome has the gradient, the sun and the thin clouds, the other the purple cloud
+   bank, which drifts slowly. Phones get smaller ones. */
+const SKY_E0=-.05,SKY_E1=.98; // the cloud bank covers this part of the sky (radians above the horizon)
+const skyMat=(url,al)=>{const t=new THREE.Texture();t.wrapS=THREE.RepeatWrapping;t.anisotropy=window.__TOUCH?1:4;t.premultiplyAlpha=!!al;
+  const m=new THREE.ShaderMaterial({uniforms:{t:{value:t}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:'uniform sampler2D t;varying vec2 vUv;void main(){gl_FragColor=texture2D(t,vUv);}',side:THREE.BackSide,depthWrite:false,transparent:!!al,premultipliedAlpha:!!al});
+  m.visible=false;const im=new Image();im.onload=()=>{t.image=im;t.needsUpdate=true;m.visible=true};im.src=url;return m};
 function makeSkyGroup(){
-  const g=new THREE.Group(),big=!window.__TOUCH,az=Math.atan2(SUNDIR.z,-SUNDIR.x);
-  const base=new THREE.Mesh(new THREE.SphereGeometry(520,64,40),skyMat(bakeSky(SKY_BASE,big?3072:2048,big?1536:1024,{sun:{value:SUNDIR}})));base.renderOrder=-10;base.frustumCulled=false;
-  const bank=new THREE.Mesh(new THREE.SphereGeometry(510,64,16,0,Math.PI*2,Math.PI/2-SKY_E1,SKY_E1-SKY_E0),skyMat(bakeSky(SKY_BANK,big?4096:2048,big?768:384,null,{BIG:(az+.95).toFixed(3)}),1));bank.renderOrder=-9;bank.frustumCulled=false;
-  bank.onBeforeRender=()=>{bank.rotation.y=(performance.now()/1000)*.0016%(Math.PI*2)};
-  g.add(base,bank);scene.add(g);return g}
-// the painted sky only lives on the graphics card, so paint it again if the browser had to restart it
-canvas.addEventListener('webglcontextrestored',()=>setTimeout(()=>{if(!skyGroup)return;renderer.setClearColor(S27.lobby?0x000000:0xe07a3c,S27.lobby?0:1);const v=skyGroup.visible;scene.remove(skyGroup);skyGroup=makeSkyGroup();skyGroup.visible=v},50));
+  const g=new THREE.Group(),q=window.__TOUCH?'_s':'';
+  const base=new THREE.Mesh(new THREE.SphereGeometry(520,48,32),skyMat('tex/sky'+q+'.webp'));base.renderOrder=-10;base.frustumCulled=false;g.add(base);
+  if(!window.__SAFE){const bank=new THREE.Mesh(new THREE.SphereGeometry(510,48,12,0,Math.PI*2,Math.PI/2-SKY_E1,SKY_E1-SKY_E0),skyMat('tex/clouds'+q+'.webp',1));bank.renderOrder=-9;bank.frustumCulled=false;
+    bank.onBeforeRender=()=>{bank.rotation.y=(performance.now()/1000)*.0016%(Math.PI*2)};g.add(bank)}
+  scene.add(g);return g}
+canvas.addEventListener('webglcontextrestored',()=>setTimeout(()=>renderer.setClearColor(S27.lobby?0x000000:0xe07a3c,S27.lobby?0:1),50));
+// if a phone went down during the first seconds of a match, the next visit starts without the extras
+try{window.__SAFE=!!window.__TOUCH&&localStorage.getItem('ll_risk')==='1'}catch(e){}
+{let t=0;const clr=()=>{try{localStorage.removeItem('ll_risk')}catch(e){}};
+  window.__risk=()=>{if(!window.__TOUCH||window.__SAFE)return;try{localStorage.setItem('ll_risk','1')}catch(e){}clearTimeout(t);t=setTimeout(clr,15000)};
+  addEventListener('pagehide',()=>{if(!window.__SAFE)clr()})}
 
 /* the country around the arena: a grass plain, rocky hills and trees. Only scenery, nobody can get there */
 function makeLand(){
@@ -7523,17 +7472,17 @@ function makeLand(){
     for(let i=0;i<q.count;i++){p.push(q.getX(i),q.getY(i),q.getZ(i));const f=1-sh+sh*1.5*(q.getY(i)-lo)/(hi-lo||1);k.push(c.r*f,c.g*f,c.b*f)}}return geo(p,k)};
   const at=(o,x,y,z,sx=1,sy=1)=>{o.scale(sx,sy,sx);o.translate(x,y,z);return o};
   const pine=join([[at(new THREE.CylinderGeometry(.16,.3,3,5),0,1.2,0),0x4a2c1a,.3],...[[1.75,2.6,2.6],[1.45,2.4,4],[1.1,2.2,5.4],[.7,2,6.8]].map(([r,h,y])=>[at(new THREE.ConeGeometry(r,h,7),(rnd()-.5)*.3,y,(rnd()-.5)*.3),0x2c4419,.55])]);
-  const oak=join([[at(new THREE.CylinderGeometry(.26,.45,3.4,6),0,1.5,0),0x4a2c1a,.3],[at(new THREE.IcosahedronGeometry(2,1),0,4.6,0,1.15,.85),0x5a6a1c,.6],[at(new THREE.IcosahedronGeometry(1.4,1),1.5,3.9,.5,1.1,.85),0x556619,.6],[at(new THREE.IcosahedronGeometry(1.4,1),-1.4,4,-.4,1.1,.85),0x5f6f1e,.6]]);
+  const oak=join([[at(new THREE.CylinderGeometry(.26,.45,3.4,6),0,1.5,0),0x4a2c1a,.3],[at(new THREE.IcosahedronGeometry(2,window.__TOUCH?0:1),0,4.6,0,1.15,.85),0x5a6a1c,.6],[at(new THREE.IcosahedronGeometry(1.4,window.__TOUCH?0:1),1.5,3.9,.5,1.1,.85),0x556619,.6],[at(new THREE.IcosahedronGeometry(1.4,window.__TOUCH?0:1),-1.4,4,-.4,1.1,.85),0x5f6f1e,.6]]);
   const dm=new THREE.Object3D(),big=!window.__TOUCH;
   // split into slices around the arena, so the slices behind you are skipped
   const SL=8,trees=new THREE.Group();trees.name='trees';g.add(trees);
-  for(const [o,n,kind] of [[pine,big?210:110,0],[oak,big?80:44,1]]){const sl=Array.from({length:SL},()=>[]);
+  for(const [o,n,kind] of window.__SAFE?[]:[[pine,big?210:56,0],[oak,big?80:20,1]]){const sl=Array.from({length:SL},()=>[]);
     for(let i=0;i<n;i++){let a=rnd()*Math.PI*2,r=i%3?168+rnd()*70:78+rnd()*70;if(kind&&i%2)r=80+rnd()*60;const z=(kind?1.2:1.15)+rnd()*1.1+(r>160?.5:0);dm.position.set(Math.sin(a)*r,hill(a,r)-.3,Math.cos(a)*r);if(Math.max(Math.abs(dm.position.x),Math.abs(dm.position.z))<WORLD+9)dm.position.multiplyScalar(1.35).setY(G0-.2);dm.rotation.set(0,rnd()*7,0);dm.scale.set(z,z*(.9+rnd()*.35),z);dm.updateMatrix();sl[Math.floor(a/(Math.PI*2)*SL)%SL].push(dm.matrix.clone())}
     for(const l of sl){if(!l.length)continue;const m=new THREE.InstancedMesh(o,mat,l.length);l.forEach((q,i)=>m.setMatrixAt(i,q));if(m.computeBoundingSphere)m.computeBoundingSphere();else m.frustumCulled=false;trees.add(m)}}
   setInterval(()=>{trees.visible=SET.skyFx!==false},1000);
   worldGroup.add(g);return g}
 function floorTexture(){
-  const c=document.createElement('canvas');c.width=c.height=1024;const x=c.getContext('2d');
+  const c=document.createElement('canvas');c.width=c.height=window.__TOUCH?512:1024;const x=c.getContext('2d');x.scale(c.width/1024,c.width/1024);
   let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647,N=1024;
   x.fillStyle='#62803a';x.fillRect(0,0,N,N);
   // everything is drawn wrapped around the edges so the pattern has no seams
@@ -9964,4 +9913,4 @@ const loadBar=$('lp');
 })();
 })();
 </script>
-<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.26.1 (build 64)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
+<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.26.2 (build 65)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
