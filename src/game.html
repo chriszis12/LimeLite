@@ -1245,7 +1245,7 @@ body.locker #lbstats,body.locker #cvb,body.locker #vst{visibility:hidden!importa
 #locker .lkn span{font:600 clamp(15px,2.3vh,22px)/1.3 var(--ll-f)}#locker .lkn small{display:block;font:600 clamp(12px,1.7vh,15px)/1.4 var(--ll-f);color:rgba(255,255,255,.62)}
 #locker .lkp{position:absolute;right:max(20px,5vw);top:88px;max-height:calc(95vh - 88px);width:min(720px,50vw);box-sizing:border-box;padding:18px 20px;overflow:auto;background:rgba(5,12,8,.62);border-top:4px solid var(--k-lime);border-radius:6px;cursor:default;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#3b5a40 transparent}
 #locker .lkp h3{font:italic 800 clamp(17px,2.4vh,23px)/1.1 var(--ll-f);text-transform:none;letter-spacing:.02em;margin:0 0 10px}
-#locker #lkout{grid-template-columns:repeat(auto-fill,minmax(min(140px,22%),1fr));gap:10px;margin-bottom:20px}
+#locker #lkout{grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:20px}
 #locker #lkout button i{height:auto;aspect-ratio:4/5}#locker #lkout button i canvas{object-position:50% 0}
 #locker .lkg.hr{grid-template-columns:repeat(6,1fr);gap:10px}#locker .hr button i{height:clamp(30px,8vh,70px)}
 #locker .lkp button{overflow:hidden;font:600 clamp(13px,1.9vh,17px)/1.2 var(--ll-f);cursor:pointer}#locker .lkp button span{padding:6px 3px 7px}
@@ -1315,7 +1315,7 @@ body.vic:not(.touch) #cvb{top:auto;bottom:max(20px,4vh);left:max(24px,6vw);flex-
 /* locker extras */
 body.locker #lbtoast{z-index:60!important}
 #locker .lkg.hr{margin-bottom:20px}#locker .lkg.em{grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}#locker #lkfx{grid-template-columns:repeat(6,1fr);margin-bottom:4px}#locker .lkg.em button i{height:auto;aspect-ratio:1;background:radial-gradient(circle at 50% 42%,#41702c,#142a16)}#locker .lkg.em button i canvas{object-position:50% 50%}
-@media (max-height:520px),(max-width:700px){#locker .lkg.hr,#locker .lkg.em{gap:8px;margin-bottom:10px}#locker #lkfx{grid-template-columns:repeat(3,1fr)}}
+@media (max-height:520px),(max-width:700px){#locker .lkg button span{white-space:nowrap;font-size:11.5px;letter-spacing:0}#locker .lkg.hr,#locker .lkg.em{gap:8px;margin-bottom:10px}#locker #lkfx{grid-template-columns:repeat(3,1fr)}}
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&display=swap" rel="stylesheet"></noscript></head><body>
 <div id="stage">
   <div id="lbbg"><div id="lkbg"><i></i></div><div id="lbscene"><div class="rays"></div><svg class="bp" viewBox="0 0 100 100" style="left:-8%;top:20%;width:15%;--r:-9deg;--t:19s;opacity:0.5"><path d="M4 4h92v92H4zM4 34.7h92M4 65.3h92M34.7 4v92M65.3 4v92"/></svg><svg class="bp" viewBox="0 0 100 100" style="left:9%;top:2%;width:11%;--r:7deg;--t:23s;opacity:0.38"><path d="M4 96 96 4v92zM27 73v23M50 50v46M73 27v69"/></svg><svg class="bp" viewBox="0 0 100 100" style="left:24%;top:20%;width:8%;--r:-12deg;--t:17s;opacity:0.3"><path d="M4 88 50 8l46 80zM50 8v80M4 88h92M27 48h46"/></svg><svg class="bp" viewBox="0 0 100 100" style="left:66%;top:16%;width:10%;--r:-8deg;--t:21s;opacity:0.32"><path d="M4 96 96 4v92zM27 73v23M50 50v46M73 27v69"/></svg><svg class="bp" viewBox="0 0 100 100" style="left:86%;top:-6%;width:17%;--r:10deg;--t:25s;opacity:0.45"><path d="M4 4h92v92H4zM4 34.7h92M4 65.3h92M34.7 4v92M65.3 4v92"/></svg><svg class="bp" viewBox="0 0 100 100" style="left:92%;top:30%;width:12%;--r:0deg;--t:18s;opacity:0.42"><path d="M50 20 96 50 50 80 4 50zM27 35l46 30M73 35 27 65"/></svg><svg class="bp" viewBox="0 0 100 100" style="left:60%;top:2%;width:7%;--r:14deg;--t:16s;opacity:0.28"><path d="M4 88 50 8l46 80zM50 8v80M4 88h92M27 48h46"/></svg><div id="lbwm"></div><div id="lbnb"></div>
@@ -1351,7 +1351,7 @@ body.locker #lbtoast{z-index:60!important}
     <p id="lbjoined"></p></div></div>
 </div>
 <div id="rot">rotate your phone sideways ↻</div>
-<div class="loading" id="loading"><small id="ldver">Version 2.28.0, build 67</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
+<div class="loading" id="loading"><small id="ldver">Version 2.28.1, build 68</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
   <div id="menu"><div class="card">
     <header><h1>LimeLite</h1><p><span id="resumehint">Paused.</span> Click Play to jump in.</p><button id="play" type="button" disabled>Loading…</button></header>
     <div id="menubody"></div>
@@ -4823,7 +4823,7 @@ function liftAfterPlace(p){
   const wn=w.querySelector('#lbwn'),ws=w.querySelector('#lbws');
   wn.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')go()};wn.onkeyup=e=>e.stopPropagation();
   wn.oninput=()=>{const q=wn.value.replace(/[^\w \-.]/g,'');if(q!==wn.value)wn.value=q};
-  const chip=st=>{let col='#b3ff6b';try{const im=TEX[st.tex].image,c=document.createElement('canvas');c.width=c.height=1;const x=c.getContext('2d');x.drawImage(im,0,0,1,1);const d=x.getImageData(0,0,1,1).data;col=`rgb(${d[0]},${d[1]},${d[2]})`}catch(e){if(st.id==='red')col='#e0323c';if(st.id==='denim')col='#3f6fae';if(st.id==='biker')col='#2a2a2e'}return col};
+  const chip=st=>{let col='#b3ff6b';try{const im=TEX[st.tex].image,c=document.createElement('canvas');c.width=c.height=1;const x=c.getContext('2d');x.drawImage(im,0,0,1,1);const d=x.getImageData(0,0,1,1).data;col=`rgb(${d[0]},${d[1]},${d[2]})`}catch(e){if(st.id==='red')col='#e0323c';if(st.id==='denim')col='#3f6fae';if(st.id==='biker')col='#2a2a2e';if(st.id==='rugby')col='#1a2033'}return col};
   const paint=()=>ws.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.id===(SET.charStyle||'default')));
   function build(){for(const st of (window.LimeLiteStyles||[])){const b=document.createElement('button');b.type='button';b.dataset.id=st.id;b.innerHTML='<i></i>'+st.name;b.firstChild.style.background=chip(st);
     b.onclick=()=>{SET.charStyle=st.id;saveSettings();try{applyCharStyle()}catch(e){}paint();try{SND.play('ui_click')}catch(e){}};ws.appendChild(b)}}
@@ -4836,7 +4836,7 @@ function liftAfterPlace(p){
   show();
 })();
 /* ---- character styles (alt textures) ---- */
-const STYLES=[{id:'default',name:'Default',tex:'skin',face:'face2'},{id:'red',name:'Default Red',tex:'skin_red',face:'face2'},{id:'denim',name:'Denim',tex:'skin_denim',face:'face2',url:'tex/skin_denim.webp'},{id:'biker',name:'Biker',tex:'skin_biker',face:'face2',url:'tex/skin_biker.webp'}];
+const STYLES=[{id:'default',name:'Default',tex:'skin',face:'face2'},{id:'red',name:'Default Red',tex:'skin_red',face:'face2'},{id:'denim',name:'Denim',tex:'skin_denim',face:'face2',url:'tex/skin_denim.webp'},{id:'biker',name:'Biker',tex:'skin_biker',face:'face2',url:'tex/skin_biker.webp'},{id:'rugby',name:'Rugby',tex:'skin_rugby',face:'face2',url:'tex/skin_rugby.webp'}];
 window.LimeLiteStyles=STYLES;
 const HAIRS={brown:['Brown',0x3a2c22],black:['Black',0x0e0c0b],blonde:['Blonde',0xd2a95c],lime:['Lime',0x8be03a,1],blue:['Blue',0x3f7fe0,3],pink:['Pink',0xf06ab0,7]}; // third value: days of finished challenges needed
 const hairOpen=id=>!HAIRS[id]||!HAIRS[id][2]||(window.__dailyDays?__dailyDays():0)>=HAIRS[id][2];
@@ -4858,7 +4858,7 @@ function applyCharStyle(){
 {const _a=applyUiSettings;applyUiSettings=function(){_a.apply(this,arguments);try{applyCharStyle()}catch(e){}}}
 setInterval(()=>{try{if(!window.__stop)applyCharStyle()}catch(e){}},700);
 /* locker: its own lobby tab, the avatar beside it is the preview */
-const OUTFIT_COL={default:['#b9553d','#5a4632'],red:['#e0323c','#6d1018'],denim:['#5b8fd0','#24406b'],biker:['#4a4a52','#141417']};
+const OUTFIT_COL={default:['#b9553d','#5a4632'],red:['#e0323c','#6d1018'],denim:['#5b8fd0','#24406b'],biker:['#4a4a52','#141417'],rugby:['#f1f1ee','#1a2033']};
 function paintLocker(){
   for(const b of document.querySelectorAll('#locker button')){const on=b.dataset.st?b.dataset.st===(SET.charStyle||'default'):b.dataset.hr===(HAIRS[SET.hair]?SET.hair:'brown');if(b.classList.contains('on')!==on)b.classList.toggle('on',on);if(b.dataset.hr)b.classList.toggle('lock',!hairOpen(b.dataset.hr))}
 }
@@ -6205,4 +6205,4 @@ const loadBar=$('lp');
 })();
 })();
 </script>
-<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.28.0 (build 67)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
+<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.28.1 (build 68)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>

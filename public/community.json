@@ -5,7 +5,7 @@
     "options": ["Bots that fill empty queues", "More outfits", "A second map", "Weekend tournaments"]
   },
   "updates": [
-    { "v": "2.28", "date": "Dec 23", "items": ["Builds have a whole new look: planks and beams, brick with stone trim, ribbed metal", "Editing is rebuilt: real wall shapes, half, L and U stairs, and roofs you raise corner by corner", "Scroll wheel resets an edit, and there is a one-press Simple edit in settings", "You can only edit your own team's builds", "Weapons come out faster"] },
+    { "v": "2.28", "date": "Dec 23", "items": ["Builds have a whole new look: planks and beams, brick with stone trim, ribbed metal", "Editing is rebuilt: real wall shapes, half, L and U stairs, and roofs you raise corner by corner", "Scroll wheel resets an edit, and there is a one-press Simple edit in settings", "You can only edit your own team's builds", "Weapons come out faster", "New outfit in the locker: Rugby"] },
     { "v": "2.26", "date": "Dec 23", "items": ["Sunset sky with purple storm clouds", "The arena is a grass field with hills and trees around it", "Warmer lighting"] },
     { "v": "2.25", "date": "Dec 23", "items": ["Weapons come off your back and over the shoulder when you switch", "New pickaxe hold and smoother swings"] },
     { "v": "2.24", "date": "Dec 23", "items": ["The last elimination of a ranked match is replayed in slow motion", "The winner stands on the result screen", "Pick how players go out in the locker: limes, pixels, lightning and three to unlock"] },
