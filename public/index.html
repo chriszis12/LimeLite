@@ -1334,7 +1334,7 @@ body.inlobby.cmty #c{visibility:hidden}
     <p id="lbjoined"></p></div></div>
 </div>
 <div id="rot">rotate your phone sideways ↻</div>
-<div class="loading" id="loading"><small id="ldver">Version 2.23.2, build 57</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
+<div class="loading" id="loading"><small id="ldver">Version 2.23.3, build 58</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
   <div id="menu"><div class="card">
     <header><h1>LimeLite</h1><p><span id="resumehint">Paused.</span> Click Play to jump in.</p><button id="play" type="button" disabled>Loading…</button></header>
     <div id="menubody"></div>
@@ -6459,21 +6459,21 @@ function holdItemsOld(dt){
   const ads=P.ads;
   const _ga=(!ads&&GA[want])?GA[want]:null;const ax=_ga?P.pos.x+rx*(_ga.r+.03)+fx*(_ga.f+OUT):P.pos.x+rx*(ads?.12:.22)+fx*(ads?.3:.1),ay=ads?(P.visY-SINK)+(ADSY[want]||1.4):(P.visY-SINK)+(_ga?_ga.u:1.4)+(LIFT[want]||0),az=_ga?P.pos.z+rz*(_ga.r+.03)+fz*(_ga.f+OUT):P.pos.z+rz*(ads?.12:.22)+fz*(ads?.3:.1);
   _E.set(-pitch*.95,yaw,0);_Q.setFromEuler(_E);
-  g.quaternion.copy(_Q);g.position.set(ax,ay,az);Pose.carry(Pose.me,g.position,P.pos.x,(P.visY-SINK),P.pos.z,yaw);g.updateMatrixWorld(true);
+  g.quaternion.copy(_Q);g.scale.setScalar(1.1);g.position.set(ax,ay,az);Pose.carry(Pose.me,g.position,P.pos.x,(P.visY-SINK),P.pos.z,yaw);g.updateMatrixWorld(true);
   const dw=dr>=0?Draw.gun(Pose.me,dr,bones,playerRoot,g,P.pos.x,(P.visY-SINK),P.pos.z,yaw):null;if(dw)_Q.copy(g.quaternion);
   if(holdFree(want,g))return;
   setClav(want);
   // arms: right hand on the grip, left hand on the foregrip
   const R=bones['hand_r'],L=bones['hand_l'];
   if(R&&L&&bones['upperarm_r']&&bones['lowerarm_r']){
-    const _gr=GRIP[want],_gl=new THREE.Vector3(GUNL.x,GUNL.y+_gr[0],GUNL.z+_gr[1]).multiplyScalar(1.1).applyQuaternion(_Q);
+    const _gr=GRIP[want],_gl=new THREE.Vector3(GUNL.x,GUNL.y+_gr[0],GUNL.z+_gr[1]).multiplyScalar(g.scale.x).applyQuaternion(_Q);
     const tr=_gl.clone().add(g.position);
     if(dw)Draw.hand(Pose.me,tr,P.pos.x,(P.visY-SINK),P.pos.z);keepReach(bones['upperarm_r'],tr,fx,fz,dw?.27*dw.a:.27);
     const pr=new THREE.Vector3(0,-.8,0).addScaledVector(new THREE.Vector3(rx,0,rz),.8).addScaledVector(new THREE.Vector3(fx,0,fz),-.2);if(dw)Draw.pole(pr);
     const right=new THREE.Vector3(rx,0,rz),fw=new THREE.Vector3(fx,0,fz);
     ik2(bones['upperarm_r'],bones['lowerarm_r'],R,tr,pr);
     if(!dw||dw.reach>=1){playerRoot.updateMatrixWorld(true);const _hp2=R.getWorldPosition(new THREE.Vector3());g.position.copy(_hp2).sub(_gl);g.updateMatrixWorld(true)}
-    const _gf=(window.__GF&&window.__GF[want])||[GUNF.x,GUNF.y,GUNF.z];const tl=new THREE.Vector3(_gf[0],_gf[1],_gf[2]).multiplyScalar(1.1).applyQuaternion(_Q).add(g.position);if(dw)Draw.left(Pose.me,tl,P.pos.x,(P.visY-SINK),P.pos.z);
+    const _gf=(window.__GF&&window.__GF[want])||[GUNF.x,GUNF.y,GUNF.z];const tl=new THREE.Vector3(_gf[0],_gf[1],_gf[2]).multiplyScalar(g.scale.x).applyQuaternion(_Q).add(g.position);if(dw)Draw.left(Pose.me,tl,P.pos.x,(P.visY-SINK),P.pos.z);
     ik2(bones['upperarm_l'],bones['lowerarm_l'],L,tl,right.clone().multiplyScalar(-.5).add(new THREE.Vector3(0,-1,0)).addScaledVector(fw,-.1));
     fixHands(want,g);if(dw)Draw.wrists(bones,g,want);
     Draw.keep(Pose.me,bones,P.pos.x,(P.visY-SINK),P.pos.z,yaw);
@@ -6546,7 +6546,7 @@ const Pose=(()=>{
 /* Pulling a weapon out: the right hand reaches over the shoulder, grabs it off the back and whips it forward,
    the left hand meets it on the way. Purely visual, the time until you can shoot is unchanged. */
 const Draw=(()=>{
-  const REACH=.24,B=[.09,1.43,-.3],V=()=>new THREE.Vector3(),rt=V(),fw=V(),up=new THREE.Vector3(0,1,0),v=V(),w=V(),q=new THREE.Quaternion(),q2=new THREE.Quaternion(),qf=new THREE.Quaternion();
+  const REACH=.24,B=[.09,1.36,-.24],V=()=>new THREE.Vector3(),rt=V(),fw=V(),up=new THREE.Vector3(0,1,0),v=V(),w=V(),q=new THREE.Quaternion(),q2=new THREE.Quaternion(),qf=new THREE.Quaternion();
   const axes=yaw=>{rt.set(-Math.cos(yaw),0,Math.sin(yaw));fw.set(Math.sin(yaw),0,Math.cos(yaw))};
   const loc=(o,b,x,y,z)=>{b.getWorldPosition(v);v.x-=x;v.y-=y;v.z-=z;return o.set(v.dot(rt),v.y,v.dot(fw))};
   const wor=(o,p,x,y,z)=>o.set(x,y,z).addScaledVector(rt,p.x).addScaledVector(up,p.y).addScaledVector(fw,p.z);
@@ -6559,13 +6559,16 @@ const Draw=(()=>{
   function keep(S,bn,x,y,z,yaw){axes(yaw);if(!S.hr){S.hr=V();S.hl=V()}loc(S.hr,bn.hand_r,x,y,z);loc(S.hl,bn.hand_l,x,y,z)}
   // progress 0..1, or -1 when nothing is being pulled out
   function step(S,dt){if(!(S.drT>0))return -1;S.drT-=dt;if(S.drT<=0){S.drT=0;return -1}return 1-S.drT/S.drD}
+  // seen from behind, a gun standing on the back shows its whole length up close and looks huge next to the same gun
+  // held pointing away, so it starts small and grows into the hand
+  const size=a=>.5+.5*sm(a/.75);
   const D={on:false,e:1,reach:1,join:1};
   function gun(S,u,bn,root,g,x,y,z,yaw){axes(yaw);qf.copy(g.quaternion);
     const a=cl((u-REACH)/(1-REACH)),c=1.25,k=a-1,e=1+(c+1)*k*k*k+c*k*k; // quick, with a small overshoot before it settles
-    D.on=true;D.e=e;D.a=a;D.reach=sm(u/REACH);D.join=sm((u-.34)/.5);
+    D.on=true;D.e=e;D.a=a;g.scale.setScalar(1.1*size(a));D.reach=sm(u/REACH);D.join=sm((u-.34)/.5);
     Pose.flex(bn,root,yaw,-.38*Math.sin(Math.PI*Math.min(1,u*1.15))*(1-a*.4)+.1*Math.sin(Math.PI*a)*a,.05*(1-a));
     // from upright on the back, over the shoulder, into the hold
-    q.setFromAxisAngle(rt,1.8*(1-e)).multiply(q2.setFromAxisAngle(up,-.2*(1-e))).premultiply(q2.setFromAxisAngle(fw,.3*(1-Math.min(1,e))));g.quaternion.premultiply(q);
+    q.setFromAxisAngle(rt,1.3*(1-e)).multiply(q2.setFromAxisAngle(up,-.2*(1-e))).premultiply(q2.setFromAxisAngle(fw,.3*(1-Math.min(1,e))));g.quaternion.premultiply(q);
     v.set(x+S.cd.x,y+S.cd.y,z+S.cd.z).addScaledVector(rt,B[0]).addScaledVector(up,B[1]).addScaledVector(fw,B[2]);
     const arc=Math.sin(Math.PI*cl(a));g.position.lerpVectors(v,w.copy(g.position),Math.min(1.04,e)).addScaledVector(rt,.15*arc).addScaledVector(up,.13*arc);
     g.updateMatrixWorld(true);return D}
@@ -6576,7 +6579,7 @@ const Draw=(()=>{
   function wrists(bn,g,want){const h=HQ[want];if(!h)return;
     for(const [b,l,t] of [[bn.hand_r,h.r,D.reach],[bn.hand_l,h.l,D.join]]){if(t>=1)continue;
       q.copy(qf).multiply(l).slerp(q2.copy(g.quaternion).multiply(l),t);b.quaternion.copy(b.parent.getWorldQuaternion(q2).invert().multiply(q));b.updateMatrixWorld(true)}}
-  return{start,keep,step,gun,hand,left,pole,wrists,D}})();
+  return{start,keep,step,gun,hand,left,pole,wrists,size,D}})();
 /* Two-handed pickaxe hold and swing. Everything is described as: where the right hand is, which way the handle points
    and which way the head faces, all in "right, up, forward" of the player. Both arms are then solved onto the handle. */
 const Pick=(()=>{
@@ -6620,7 +6623,7 @@ const Pick=(()=>{
     q.setFromRotationMatrix(m.makeBasis(f,l,n)).multiply(c.inv);H.quaternion.copy(H.parent.getWorldQuaternion(q2).invert().multiply(q));H.updateMatrixWorld(true)}
   function hold(bn,root,mesh,X,Y,Z,yaw,S,ph,kind,run,dr=-1){
     if(!ax.r||!bn.hand_r||!bn.hand_l||!bn.upperarm_r||!bn.upperarm_l)return;
-    const o=sample(ph,kind,dr);
+    const o=sample(ph,kind,dr);const sc=SC*(o.pull>=0?Draw.size((o.pull-.2)/.8):1);
     if(o.tw||o.pt)Pose.flex(bn,root,yaw,o.tw,o.pt);
     const cq=CQ.pick;if(cq)for(const k in cq)if(bn[k])bn[k].quaternion.copy(cq[k]);root.updateMatrixWorld(true);
     R_.set(-Math.cos(yaw),0,Math.sin(yaw));F_.set(Math.sin(yaw),0,Math.cos(yaw));
@@ -6631,10 +6634,10 @@ const Pick=(()=>{
     const tilt=S.pitch*(.2+.6*o.on);d.applyAxisAngle(R_,tilt);b.applyAxisAngle(R_,tilt);
     b.addScaledVector(d,-b.dot(d)).normalize();x.crossVectors(b,d);
     // keep both hands reachable: pull the whole tool in if an arm would have to stretch
-    for(const [k,z] of [['upperarm_r',0],['upperarm_l',ZL-ZR]]){if(o.pull<.55&&z)continue;bn[k].getWorldPosition(t1);el.copy(G).addScaledVector(d,z*SC).sub(t1);const L=el.length();if(L>.56)G.addScaledVector(el,-(L-.56)/L)}
-    mesh.quaternion.setFromRotationMatrix(m.makeBasis(x,b,d));mesh.scale.setScalar(SC);
-    mesh.position.copy(G).addScaledVector(d,-ZR*SC).addScaledVector(b,-CY*SC);mesh.updateMatrixWorld(true);
-    GL.copy(G).addScaledVector(d,(ZL-ZR)*SC);const P1=G.clone();
+    for(const [k,z] of [['upperarm_r',0],['upperarm_l',ZL-ZR]]){if(o.pull<.55&&z)continue;bn[k].getWorldPosition(t1);el.copy(G).addScaledVector(d,z*sc).sub(t1);const L=el.length();if(L>.56)G.addScaledVector(el,-(L-.56)/L)}
+    mesh.quaternion.setFromRotationMatrix(m.makeBasis(x,b,d));mesh.scale.setScalar(sc);
+    mesh.position.copy(G).addScaledVector(d,-ZR*sc).addScaledVector(b,-CY*sc);mesh.updateMatrixWorld(true);
+    GL.copy(G).addScaledVector(d,(ZL-ZR)*sc);const P1=G.clone();
     if(o.pull>=0&&S.fr){ // hands travel from where they were: right one first, left one catches the handle later
       const mv=(P_,f0,t)=>{t=Math.max(0,Math.min(1,t));t=t*t*(3-2*t);if(t<1)P_.lerp(t1.copy(P_).set(X,Y,Z).addScaledVector(R_,f0.x).addScaledVector(U,f0.y).addScaledVector(F_,f0.z),1-t)};
       mv(P1,S.fr,o.pull/.22);mv(GL,S.fl,(o.pull-.3)/.5)}
@@ -7187,7 +7190,7 @@ function updateRemote(r,dt){
       // s.sw is 0 when idle and flips between 1 and 2 on every swing
       if(s.sw&&s.sw!==r.swk){r.swT=Pick.TIME}r.swk=s.sw;if(r.swT>0)r.swT=Math.max(0,r.swT-dt);
       Pick.hold(r.rBones,r.root,g,X,Y,Z,yaw,PS,r.swT>0?1-r.swT/Pick.TIME:0,s.sw||0,Math.hypot(s.vx,s.vz)>1?1:0,dr);Draw.keep(PS,r.rBones,X,Y,Z,yaw)}
-    else{const ga=GA[want]||{r:.22,u:1.27,f:.1};_E.set(-pitch*.95,yaw,0);g.quaternion.setFromEuler(_E);g.position.set(X+rx*(ga.r+.03)+fx*(ga.f+OUT),Y+ga.u+(LIFT[want]||0),Z+rz*(ga.r+.03)+fz*(ga.f+OUT));if(s.a)g.position.set(X+rx*.12+fx*.3,Y+(ADSY[want]||1.4),Z+rz*.12+fz*.3);Pose.carry(PS,g.position,X,Y,Z,yaw);r.sq=(r.sq||0)+((s.sl||s.d||(s.sp&&!s.c&&s.g)||!s.g||Math.hypot(s.vx,s.vz)<.5?0:1)-(r.sq||0))*.18;squareChest(r.rBones,r.root,want,yaw,r.sq);remoteWeaponIK(r,want,g,yaw,pitch,dr>=0?Draw.gun(PS,dr,r.rBones,r.root,g,X,Y,Z,yaw):null,PS,X,Y,Z);Draw.keep(PS,r.rBones,X,Y,Z,yaw)}}
+    else{g.scale.setScalar(1.1);const ga=GA[want]||{r:.22,u:1.27,f:.1};_E.set(-pitch*.95,yaw,0);g.quaternion.setFromEuler(_E);g.position.set(X+rx*(ga.r+.03)+fx*(ga.f+OUT),Y+ga.u+(LIFT[want]||0),Z+rz*(ga.r+.03)+fz*(ga.f+OUT));if(s.a)g.position.set(X+rx*.12+fx*.3,Y+(ADSY[want]||1.4),Z+rz*.12+fz*.3);Pose.carry(PS,g.position,X,Y,Z,yaw);r.sq=(r.sq||0)+((s.sl||s.d||(s.sp&&!s.c&&s.g)||!s.g||Math.hypot(s.vx,s.vz)<.5?0:1)-(r.sq||0))*.18;squareChest(r.rBones,r.root,want,yaw,r.sq);remoteWeaponIK(r,want,g,yaw,pitch,dr>=0?Draw.gun(PS,dr,r.rBones,r.root,g,X,Y,Z,yaw):null,PS,X,Y,Z);Draw.keep(PS,r.rBones,X,Y,Z,yaw)}}
 }
 function remoteWeaponIK(r,w,g,yaw,pitch,dw,PS,X,Y,Z){
   const b=r.rBones,R=b.hand_r,L=b.hand_l,ur=b.upperarm_r,lr=b.lowerarm_r,ul=b.upperarm_l,ll=b.lowerarm_l;
@@ -7195,11 +7198,11 @@ function remoteWeaponIK(r,w,g,yaw,pitch,dw,PS,X,Y,Z){
   const clav=CQ[w];if(clav){if(b.clavicle_l&&clav.clavicle_l)b.clavicle_l.quaternion.copy(clav.clavicle_l);if(b.clavicle_r&&clav.clavicle_r)b.clavicle_r.quaternion.copy(clav.clavicle_r);r.root.updateMatrixWorld(true)}
   const rx=-Math.cos(yaw),rz=Math.sin(yaw),fx=Math.sin(yaw),fz=Math.cos(yaw),right=new THREE.Vector3(rx,0,rz),fw=new THREE.Vector3(fx,0,fz);
   const q=g.quaternion.clone();
-  const gr=GRIP[w],gl=new THREE.Vector3(GUNL.x,GUNL.y+gr[0],GUNL.z+gr[1]).multiplyScalar(1.1).applyQuaternion(q),target=gl.clone().add(g.position);if(dw)Draw.hand(PS,target,X,Y,Z);keepReach(ur,target,fx,fz,dw?.27*dw.a:.27);
+  const gr=GRIP[w],gl=new THREE.Vector3(GUNL.x,GUNL.y+gr[0],GUNL.z+gr[1]).multiplyScalar(g.scale.x).applyQuaternion(q),target=gl.clone().add(g.position);if(dw)Draw.hand(PS,target,X,Y,Z);keepReach(ur,target,fx,fz,dw?.27*dw.a:.27);
   const pr=right.clone().multiplyScalar(.8).add(new THREE.Vector3(0,-.8,0)).addScaledVector(fw,-.2);if(dw)Draw.pole(pr);
   ik2(ur,lr,R,target,pr);
   r.root.updateMatrixWorld(true);if(!dw||dw.reach>=1)g.position.copy(R.getWorldPosition(new THREE.Vector3())).sub(gl);g.updateMatrixWorld(true);
-  const gf=(window.__GF&&window.__GF[w])||[GUNF.x,GUNF.y,GUNF.z],leftTarget=new THREE.Vector3(gf[0],gf[1],gf[2]).multiplyScalar(1.1).applyQuaternion(q).add(g.position);if(dw)Draw.left(PS,leftTarget,X,Y,Z);
+  const gf=(window.__GF&&window.__GF[w])||[GUNF.x,GUNF.y,GUNF.z],leftTarget=new THREE.Vector3(gf[0],gf[1],gf[2]).multiplyScalar(g.scale.x).applyQuaternion(q).add(g.position);if(dw)Draw.left(PS,leftTarget,X,Y,Z);
   ik2(ul,ll,L,leftTarget,right.clone().multiplyScalar(-.5).add(new THREE.Vector3(0,-1,0)).addScaledVector(fw,-.1));
   for(const name in b)if(/^(deform_upperarm|upperarm_twist|lowerarm_twist)/.test(name)&&b[name].userData.rq)b[name].quaternion.copy(b[name].userData.rq);
   const fingers=FQ[w];if(fingers)for(const name in fingers)if(b[name])b[name].quaternion.copy(fingers[name]);
@@ -9647,4 +9650,4 @@ const loadBar=$('lp');
 })();
 })();
 </script>
-<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.23.2 (build 57)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
+<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.23.3 (build 58)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
