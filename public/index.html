@@ -1079,6 +1079,17 @@ body.locker #lobby#lobby#lobby #lbpanel,body.locker #lobby#lobby#lobby #lbslots,
 #locker button span{display:block;padding:4px 2px}
 #locker button.on{border-color:#f2f2f2;background:rgba(179,255,107,.22)}
 #lbnav .act{cursor:pointer}
+
+#talk{position:fixed;left:10px;top:28%;z-index:71;pointer-events:none;font:800 13px var(--ll-f,sans-serif);color:#fff}
+#talk div{display:flex;align-items:center;gap:6px;background:rgba(8,16,12,.7);border-left:4px solid #b3ff3a;border-radius:4px;padding:3px 10px;margin-bottom:4px;width:fit-content}
+#talk div::before{content:'\1F50A'}
+body.touch #talk{left:50%;transform:translateX(-50%);top:44px;font-size:11px}
+#lblan{pointer-events:auto;cursor:pointer;background:rgba(8,16,12,.8);color:#fff;border:2px solid rgba(255,255,255,.3);border-radius:4px;padding:5px 12px;font:800 12px var(--ll-f,sans-serif);letter-spacing:.06em}
+#lblan.on{background:#b3ff3a;color:#08100c;border-color:#b3ff3a}
+
+#lobby#lobby#lobby #lblan{display:block;align-self:flex-end;width:auto;height:auto;min-height:26px;margin:0 0 4px;padding:5px 12px!important;background:rgba(8,16,12,.82)!important;color:#fff!important;border:0!important;border-radius:3px;transform:skewX(-6deg);font:italic 800 clamp(11px,1.9vh,14px) var(--ll-f,sans-serif)!important;letter-spacing:.06em;text-transform:uppercase}
+#lobby#lobby#lobby #lblan.on{background:#fff!important;color:#08100c!important}
+@media (min-width:900px) and (max-width:1200px){#lobby#lobby#lobby #lbnav{gap:9px!important}#lobby#lobby#lobby #lbnav .act,#lobby#lobby#lobby #lbnav button{font-size:13px!important}}
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&display=swap" rel="stylesheet"></noscript></head><body>
 <div id="stage">
   <div id="lbbg"><div id="lbscene"><div class="rays"></div><div id="lbwm"></div><div id="lbnb"></div>
@@ -1098,6 +1109,7 @@ body.locker #lobby#lobby#lobby #lbpanel,body.locker #lobby#lobby#lobby #lbslots,
   <div id="lbpanel">
     <button id="lbcode" type="button">Invite friends</button>
     <div id="lbmm"><button id="lbm1" class="mchip" type="button">1V1</button><button id="lbm2" class="mchip" type="button">2V2</button><button id="lbm3" class="mchip" type="button">RANKED</button><button id="lbfind" type="button"><span>FIND 1V1</span></button><button id="lbrl" class="mchip" type="button">RULES</button></div>
+    <button id="lblan" type="button">SAME WI-FI: OFF</button>
     <button id="lbplay" type="button"><span>PLAY</span></button></div>
   <div id="lbstatus"></div>
   <div id="lbtag"><svg viewBox="0 0 24 16" width="1.4em" height="1em"><path d="M1 14 L3 3 L8 8 L12 1 L16 8 L21 3 L23 14 Z" fill="#ffd84a" stroke="#000" stroke-width="1.2" stroke-linejoin="round"/></svg><div><input id="lbnameIn" maxlength="16" spellcheck="false" autocomplete="off"><small id="lbrole">Ready</small></div></div>
@@ -1111,7 +1123,7 @@ body.locker #lobby#lobby#lobby #lbpanel,body.locker #lobby#lobby#lobby #lbslots,
     <p id="lbjoined"></p></div></div>
 </div>
 <div id="rot">rotate your phone sideways ↻</div>
-<div class="loading" id="loading"><small id="ldver">Version 2.15.1, build 47</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
+<div class="loading" id="loading"><small id="ldver">Version 2.17.0, build 49</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
   <div id="menu"><div class="card">
     <header><h1>LimeLite</h1><p><span id="resumehint">Paused.</span> Click Play to jump in.</p><button id="play" type="button" disabled>Loading…</button></header>
     <div id="menubody"></div>
@@ -6242,8 +6254,9 @@ function holdItemsOld(dt){
   // arms: right hand on the grip, left hand on the foregrip
   const R=bones['hand_r'],L=bones['hand_l'];
   if(R&&L&&bones['upperarm_r']&&bones['lowerarm_r']){
-    const _gl=new THREE.Vector3(GUNL.x,GUNL.y,GUNL.z).multiplyScalar(1.1).applyQuaternion(_Q);
+    const _gr=GRIP[want],_gl=new THREE.Vector3(GUNL.x,GUNL.y+_gr[0],GUNL.z+_gr[1]).multiplyScalar(1.1).applyQuaternion(_Q);
     const tr=_gl.clone().add(g.position);
+    keepReach(bones['upperarm_r'],tr,fx,fz);
     const right=new THREE.Vector3(rx,0,rz),fw=new THREE.Vector3(fx,0,fz);
     ik2(bones['upperarm_r'],bones['lowerarm_r'],R,tr,right.clone().multiplyScalar(.8).add(new THREE.Vector3(0,-.8,0)).addScaledVector(fw,-.2));
     {playerRoot.updateMatrixWorld(true);const _hp2=R.getWorldPosition(new THREE.Vector3());g.position.copy(_hp2).sub(_gl);g.updateMatrixWorld(true)}
@@ -6262,10 +6275,28 @@ function fixHands(want,m){for(const n in bones){if(/^(deform_upperarm|upperarm_t
   {const f=FQ[want];if(f)for(const n of fnames()){const b=bones[n];if(b&&f[n])b.quaternion.copy(f[n])}}
   for(const [b,q] of [[R,h.r],[L,h.l]]){const wq=m.quaternion.clone().multiply(q);const pq=b.parent.getWorldQuaternion(new THREE.Quaternion()).invert();b.quaternion.copy(pq.multiply(wq));b.updateMatrixWorld(true)}}
 
+/* The diagonal jog clips turn the whole chest about 60 degrees while the gun stays on the camera, which pushes the
+   arms through the torso. squareChest turns it back to the stance the grip was calibrated in, a little per spine bone. */
+const CHREF={},SPINE=['spine_01','spine_02','spine_03','spine_04','spine_05'],_cqV=new THREE.Vector3(),_cqW=new THREE.Quaternion(),_cqP=new THREE.Quaternion(),_cqY=new THREE.Vector3(0,1,0),_cqT=new THREE.Quaternion();
+function squareChest(bn,root,want,yaw,w){
+  const ref=CHREF[want],c=bn.spine_05;if(!ref||!c||w<.01)return 0;
+  root.updateMatrixWorld(true);
+  _cqV.copy(ref).applyQuaternion(c.getWorldQuaternion(_cqW));
+  let d=yaw-Math.atan2(_cqV.x,_cqV.z);d=clamp(Math.atan2(Math.sin(d),Math.cos(d)),-1.3,1.3)*w;
+  if(Math.abs(d)<.005)return 0;
+  _cqT.setFromAxisAngle(_cqY,d/SPINE.length);
+  for(const n of SPINE){const b=bn[n];if(!b)continue;
+    b.getWorldQuaternion(_cqW).premultiply(_cqT);b.parent.getWorldQuaternion(_cqP).invert();
+    b.quaternion.copy(_cqP.multiply(_cqW));b.updateMatrixWorld(true)}
+  return d}
+// leaning into a sprint brings the shoulder up to the grip and folds the arm shut: slide the gun forward to keep room
+function keepReach(sh,tgt,fx,fz){const m=.27,v=sh.getWorldPosition(new THREE.Vector3());const x=tgt.x-v.x,y=tgt.y-v.y,z=tgt.z-v.z,r2=x*x+y*y+z*z;if(r2>=m*m)return;
+  const a=x*fx+z*fz,t=-a+Math.sqrt(a*a+m*m-r2);tgt.x+=fx*t;tgt.z+=fz*t}
 function holdCal3(want){const R=bones['hand_r'],L=bones['hand_l'];if(!R||!L)return;playerRoot.updateMatrixWorld(true);
   const fx=Math.sin(camYaw),fz=Math.cos(camYaw),rx=-Math.cos(camYaw),rz=Math.sin(camYaw);
   const rel=(v)=>({r:(v.x-P.pos.x)*rx+(v.z-P.pos.z)*rz,u:v.y-P.visY,f:(v.x-P.pos.x)*fx+(v.z-P.pos.z)*fz});
   const hp=R.getWorldPosition(new THREE.Vector3()),lp=L.getWorldPosition(new THREE.Vector3());
+  if(want!=='pick'&&bones.spine_05)CHREF[want]=new THREE.Vector3(fx,0,fz).applyQuaternion(bones.spine_05.getWorldQuaternion(new THREE.Quaternion()).invert());
   if(want==='pick'){PK.g=[.3,.95,.1];PK.d=[.1,.45,.85];PK.l=[-.26,.9,.02]}
   else{const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(0,camYaw,0));
     const o=hp.clone().sub(new THREE.Vector3(GUNL.x,GUNL.y,GUNL.z).multiplyScalar(1.1).applyQuaternion(q));const g0=rel(o);g0.f-=.02;g0.u-=.05;GA[want]=g0}
@@ -6274,7 +6305,25 @@ function holdCal3(want){const R=bones['hand_r'],L=bones['hand_l'];if(!R||!L)retu
    CQ[want]={clavicle_l:bones.clavicle_l.quaternion.clone(),clavicle_r:bones.clavicle_r.quaternion.clone()};
    HQ[want]={r:iq.clone().multiply(R.getWorldQuaternion(new THREE.Quaternion())),l:iq.clone().multiply(L.getWorldQuaternion(new THREE.Quaternion()))}}
   hCal[want]=1}
+// Work the gun grips out once from the clean idle poses. Measuring them live meant that turning the camera at the
+// wrong moment left the gun and shoulders crooked for the whole session.
+let _calDone=false;
+const GRIP={scar:[.057,.045],pump:[.082,.035],sniper:[0,-.025]}; // moves the right hand (up, forward) onto each gun's real grip
+function calibrateGrips(){
+  if(!mixer||!acts.I_scar||!acts.I_pump||!bones.hand_r||!bones.spine_05)return;_calDone=true;
+  const cur=P.cur,py=P.yaw,cy=camYaw,rot=playerRoot.rotation.clone(),pos=playerRoot.position.clone(),keep=Object.values(acts).map(a=>[a,a.getEffectiveWeight(),a.time]);
+  P.yaw=camYaw=0;playerRoot.rotation.set(0,0,0);playerRoot.position.set(P.pos.x,P.visY,P.pos.z);
+  for(const w of ['scar','pump','sniper']){
+    P.cur=w;const id=w==='pump'?'I_pump':'I_scar';
+    for(const [a] of keep)a.setEffectiveWeight(0);
+    acts[id].time=0;acts[id].setEffectiveWeight(1);mixer.update(0);retarget();playerRoot.updateMatrixWorld(true);
+    const q=weaponMeshes[w].quaternion,old=q.clone();q.identity();holdCal3(w);q.copy(old);
+    if(w==='scar')_chRef=playerRoot.worldToLocal(bones.spine_04.getWorldPosition(new THREE.Vector3()))}
+  P.cur=cur;P.yaw=py;camYaw=cy;playerRoot.rotation.copy(rot);playerRoot.position.copy(pos);
+  for(const [a,w,t] of keep){a.time=t;a.setEffectiveWeight(w)}
+  mixer.update(0);retarget();playerRoot.updateMatrixWorld(true)}
 function holdItems(dt){
+  if(!_calDone)calibrateGrips();
   let want=null;if(!P.dead&&P.mode==='weapon')want=P.cur;
   if(want&&curAttach===want&&animLabel==='Idle'&&!P.ads&&!P.crouch&&P.grounded&&P.landT<=0&&P.swapT<=0)_idleT+=dt;else _idleT=0;
   if(want&&!hCal[want]&&_idleT>.7)holdCal3(want);
@@ -6522,7 +6571,7 @@ const Net={
     this._on(m)},
   _drop(id){if(!this.members.has(id))return;this.members.delete(id);this._removeRem(id);this._roster()},
   _roster(){
-    const list=[{id:this.id,name:this.name,h:1,st:window.__look?__look():'default'}];for(const [id,m] of this.members)list.push({id,name:m.name,st:m.st,rd:m.rd?1:0});
+    const list=[{id:this.id,name:this.name,h:1,lan:SET.lan?1:0,st:window.__look?__look():'default'}];for(const [id,m] of this.members)list.push({id,name:m.name,st:m.st,rd:m.rd?1:0});
     this.roster=list;for(const m of this.members.values())m.conn.send({t:'roster',list,rules:this.rules});UI.refresh();this._mmCheck()},
   async join(code){
     code=String(code||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
@@ -6779,7 +6828,7 @@ function updateRemote(r,dt){
       if(s.sw){const ax=up.clone().cross(fw).normalize();d.applyAxisAngle(ax,Math.sin(((performance.now()%250)/250)*Math.PI)*1.9)}
       _Q.setFromUnitVectors(new THREE.Vector3(0,0,1),d);_Q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),PK.roll));
       g.quaternion.copy(_Q);g.position.set(X+rx*PK.g[0]+fx*PK.g[2],Y+PK.g[1],Z+rz*PK.g[0]+fz*PK.g[2])}
-    else{const ga=GA[want]||{r:.22,u:1.27,f:.1};_E.set(-pitch*.95,yaw,0);g.quaternion.setFromEuler(_E);g.position.set(X+rx*ga.r+fx*ga.f,Y+ga.u+(LIFT[want]||0),Z+rz*ga.r+fz*ga.f);remoteWeaponIK(r,want,g,yaw,pitch)}}
+    else{const ga=GA[want]||{r:.22,u:1.27,f:.1};_E.set(-pitch*.95,yaw,0);g.quaternion.setFromEuler(_E);g.position.set(X+rx*ga.r+fx*ga.f,Y+ga.u+(LIFT[want]||0),Z+rz*ga.r+fz*ga.f);r.sq=(r.sq||0)+((s.sl||s.d||(s.sp&&!s.c&&s.g)||!s.g||Math.hypot(s.vx,s.vz)<.5?0:1)-(r.sq||0))*.18;squareChest(r.rBones,r.root,want,yaw,r.sq);remoteWeaponIK(r,want,g,yaw,pitch)}}
 }
 function remoteWeaponIK(r,w,g,yaw,pitch){
   const b=r.rBones,R=b.hand_r,L=b.hand_l,ur=b.upperarm_r,lr=b.lowerarm_r,ul=b.upperarm_l,ll=b.lowerarm_l;
@@ -6787,7 +6836,7 @@ function remoteWeaponIK(r,w,g,yaw,pitch){
   const clav=CQ[w];if(clav){if(b.clavicle_l&&clav.clavicle_l)b.clavicle_l.quaternion.copy(clav.clavicle_l);if(b.clavicle_r&&clav.clavicle_r)b.clavicle_r.quaternion.copy(clav.clavicle_r);r.root.updateMatrixWorld(true)}
   const rx=-Math.cos(yaw),rz=Math.sin(yaw),fx=Math.sin(yaw),fz=Math.cos(yaw),right=new THREE.Vector3(rx,0,rz),fw=new THREE.Vector3(fx,0,fz);
   const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(-pitch*.95,yaw,0));
-  const gl=new THREE.Vector3(GUNL.x,GUNL.y,GUNL.z).multiplyScalar(1.1).applyQuaternion(q),target=gl.clone().add(g.position);
+  const gr=GRIP[w],gl=new THREE.Vector3(GUNL.x,GUNL.y+gr[0],GUNL.z+gr[1]).multiplyScalar(1.1).applyQuaternion(q),target=gl.clone().add(g.position);keepReach(ur,target,fx,fz);
   ik2(ur,lr,R,target,right.clone().multiplyScalar(.8).add(new THREE.Vector3(0,-.8,0)).addScaledVector(fw,-.2));
   r.root.updateMatrixWorld(true);g.position.copy(R.getWorldPosition(new THREE.Vector3())).sub(gl);g.updateMatrixWorld(true);
   const gf=(window.__GF&&window.__GF[w])||[GUNF.x,GUNF.y,GUNF.z],leftTarget=new THREE.Vector3(gf[0],gf[1],gf[2]).multiplyScalar(1.1).applyQuaternion(q).add(g.position);
@@ -7481,7 +7530,7 @@ const PRESETS={
 };
 window.LimeLitePresets=PRESETS;
 const NEWSET={camDist:1,camShoulder:1,crosshair:true,hitMarkers:true,dmgNumbers:true,hurtFx:true,killFeed:true,wheelSwap:true,toggleAds:false,
-  quality:'auto',resScale:1,brightness:1,vSfx:1,vStep:1,vHit:1,touchSens:1,touchScale:1,touchOpacity:.9,haptics:true,tapFire:false,hudStyle:'classic',charStyle:'default',hair:'brown'};
+  quality:'auto',resScale:1,brightness:1,vSfx:1,vStep:1,vHit:1,touchSens:1,touchScale:1,touchOpacity:.9,haptics:true,tapFire:false,hudStyle:'classic',charStyle:'default',hair:'brown',lan:false};
 for(const k in NEWSET){if(DEF_SET[k]===undefined)DEF_SET[k]=NEWSET[k];if(SET[k]===undefined)SET[k]=NEWSET[k]}
 
 const presetBinds=id=>{const o=JSON.parse(JSON.stringify(DEF_BINDS));const p=(PRESETS[id]||{}).binds||{};for(const a in p)o[a]=p[a].slice();return o};
@@ -7699,7 +7748,10 @@ const Body=(()=>{
         const wq=b.getWorldQuaternion(new THREE.Quaternion()).premultiply(tw);
         const pq=b.parent.getWorldQuaternion(new THREE.Quaternion()).invert();
         b.quaternion.copy(pq.multiply(wq));b.updateMatrixWorld(true)}
-    }
+    }    // sprint keeps its own upper body; everything else on foot is squared up to the gun
+    const sq=P.mode==='weapon'&&P.cur!=='pick'&&!P.dead&&P.sliding<=0&&/^(Run|CrouchWalk)/.test(animLabel)?1:0;
+    B.sq=(B.sq||0)+(sq-(B.sq||0))*(1-Math.exp(-dt*12));
+    B.sd=squareChest(bones,playerRoot,P.cur,camYaw,B.sq);
   };
   // shoulder assist: pull clavicles forward/in so arms don't pinch at the joint when aiming
   const _setClav=setClav;
@@ -8829,17 +8881,61 @@ cbtn.onclick=()=>box.classList.contains('open')?close():open();
 inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();sendChat()}else if(e.key==='Escape')close()});
 addEventListener('keydown',e=>{if(e.code==='Enter'&&!e.repeat&&document.activeElement!==inp&&Net.hasPeers&&!/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||'')){e.preventDefault();e.stopPropagation();open()}},true);
 
+// ---- same Wi-Fi mode: game traffic goes straight between the devices; the server only introduces them ----
+{const links=new Set();
+const sig=(c,L,k,data)=>L.send({t:'p2p',k,data});
+const shut=c=>{const l=c._lan;if(!l)return;c._lan=null;links.delete(c);try{l.dc&&l.dc.close()}catch(e){}try{l.pc.close()}catch(e){}};
+function make(c,L){shut(c);const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.cloudflare.com:3478'}]}),l=c._lan={pc,dc:null,wait:[]};links.add(c);
+  pc.onicecandidate=e=>{if(e.candidate)sig(c,L,'ice',e.candidate.toJSON())};return l}
+function wire(c,L,dc){const l=c._lan;l.dc=dc;
+  dc.onopen=()=>UI.toast('Same Wi-Fi: connected directly');
+  dc.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}L.emit('data',m)};
+  dc.onclose=()=>{if(c._lan===l){l.dc=null}}}
+async function onSig(c,L,m){try{
+  if(m.k==='off')return shut(c);
+  if(m.k==='offer'){const l=make(c,L);l.pc.ondatachannel=e=>wire(c,L,e.channel);await l.pc.setRemoteDescription(m.data);for(const x of l.wait.splice(0))await l.pc.addIceCandidate(x);
+    await l.pc.setLocalDescription(await l.pc.createAnswer());sig(c,L,'answer',l.pc.localDescription.toJSON());return}
+  const l=c._lan;if(!l)return;
+  if(m.k==='answer'){await l.pc.setRemoteDescription(m.data);for(const x of l.wait.splice(0))await l.pc.addIceCandidate(x)}
+  else if(m.k==='ice'){if(l.pc.remoteDescription)await l.pc.addIceCandidate(m.data);else l.wait.push(m.data)}
+}catch(e){console.warn('lan',e)}}
+// wrap a connection so it prefers the direct channel and falls back to the server by itself
+function patch(c){if(!c||c._L)return c&&c._L;const send=c.send.bind(c),emit=c._emit.bind(c),L=c._L={send,emit};
+  c.send=m=>{const d=c._lan&&c._lan.dc;if(d&&d.readyState==='open'){const t=JSON.stringify(m);if(t.length<60000){try{d.send(t);return}catch(e){}}}send(m)};
+  c._emit=(ev,a)=>{if(ev==='data'&&a&&a.t==='p2p'){onSig(c,L,a);return}if(ev==='close')shut(c);emit(ev,a)};
+  return L}
+const inc=Net._incoming;Net._incoming=function(c){inc.call(this,c);if(window.RTCPeerConnection&&c._emit)patch(c)};
+const offer=async(c,L)=>{const l=make(c,L);wire(c,L,l.pc.createDataChannel('game'));await l.pc.setLocalDescription(await l.pc.createOffer());sig(c,L,'offer',l.pc.localDescription.toJSON());
+  setTimeout(()=>{if(c._lan===l&&(!l.dc||l.dc.readyState!=='open')){shut(c);c._lanFail=true;UI.toast('This Wi-Fi blocks direct connections, still using the server')}},9000)};
+const btn=$('lblan');
+btn.onclick=()=>{SET.lan=!SET.lan;saveSettings();if(Net.hc)Net.hc._lanFail=false;Net.pushProfile();
+  UI.toast(SET.lan?'Same Wi-Fi mode on: join each other with the invite code':'Same Wi-Fi mode off')};
+setInterval(()=>{
+  const c=Net.hc,host=Net.roster.find(r=>r.h),want=SET.lan||!!(!Net.isHost&&host&&host.lan);
+  if(window.RTCPeerConnection&&!Net.isHost&&c&&c._emit){const L=patch(c);
+    if(want&&!c._lan&&!c._lanFail&&c.open!==false&&Net.roster.length>1)offer(c,L);
+    else if(!want&&c._lan){sig(c,L,'off');shut(c)}}
+  for(const x of [...links])if(x!==Net.hc&&![...Net.members.values()].some(m=>m.conn===x))shut(x);
+  const direct=[...links].some(x=>x._lan&&x._lan.dc&&x._lan.dc.readyState==='open');
+  const txt='SAME WI-FI: '+(want?(direct?'DIRECT':'ON'):'OFF');if(btn.textContent!==txt)btn.textContent=txt;btn.classList.toggle('on',want)
+},500);
+}
 // ---- voice ----
 const V={on:false,mic:null,peers:new Map()};
 const ICE={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}]};
 const sig=(to,k,data)=>Net.send({t:'rtc',k,data},to);
 const drop=id=>{const p=V.peers.get(id);if(!p)return;V.peers.delete(id);try{p.pc.close()}catch(e){}p.audio.remove()};
+let AC=null;
+const meter=stream=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume();const an=AC.createAnalyser();an.fftSize=512;AC.createMediaStreamSource(stream).connect(an);return{an,buf:new Float32Array(512),until:0}}catch(e){return null}};
+const talking=m=>{if(!m)return false;m.an.getFloatTimeDomainData(m.buf);let q=0;for(const x of m.buf)q+=x*x;const now=performance.now();if(Math.sqrt(q/m.buf.length)>.02)m.until=now+350;return now<m.until};
+const talkBox=mk('div','talk');
+const showTalk=names=>{const t=names.join('\n');if(talkBox._t===t)return;talkBox._t=t;talkBox.textContent='';for(const n of names){const d=document.createElement('div');d.textContent=n;talkBox.appendChild(d)}};
 function peer(id){let p=V.peers.get(id);if(p)return p;
   const pc=new RTCPeerConnection(ICE),audio=document.createElement('audio');audio.autoplay=true;audio.playsInline=true;document.body.appendChild(audio);
   p={pc,audio,wait:[]};V.peers.set(id,p);
   for(const t of V.mic.getTracks())pc.addTrack(t,V.mic);
   pc.onicecandidate=e=>{if(e.candidate)sig(id,'ice',e.candidate.toJSON())};
-  pc.ontrack=e=>{audio.srcObject=e.streams[0];const pr=audio.play();if(pr&&pr.catch)pr.catch(()=>{})};
+  pc.ontrack=e=>{audio.srcObject=e.streams[0];p.meter=meter(e.streams[0]);const pr=audio.play();if(pr&&pr.catch)pr.catch(()=>{})};
   pc.onconnectionstatechange=()=>{if(pc.connectionState==='failed'){drop(id);UI.toast('Voice could not connect to '+Net.nameOf(id))}};
   return p}
 const offer=async id=>{drop(id);const p=peer(id);const o=await p.pc.createOffer();await p.pc.setLocalDescription(o);sig(id,'sdp',p.pc.localDescription.toJSON())};
@@ -8864,7 +8960,7 @@ const voiceOn=async()=>{
   try{V.mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}
   catch(e){const n=e&&e.name;return UI.toast(n==='NotAllowedError'?'Mic blocked: allow it in the address bar and in your computer privacy settings':n==='NotFoundError'?'No microphone found':n==='NotReadableError'?'Another app is using your mic':'Could not start the mic ('+n+')')}
   finally{V.asking=false}
-  V.on=true;vbtn.textContent='MIC ON (N)';vbtn.classList.add('on');Net.send({t:'rtc',k:'hi'});UI.toast('Voice on: players near you can hear you');watchMic(V.mic)};
+  V.on=true;V.meter=meter(V.mic);vbtn.textContent='MIC ON (N)';vbtn.classList.add('on');Net.send({t:'rtc',k:'hi'});UI.toast('Voice on: players near you can hear you');watchMic(V.mic)};
 // a PC often defaults to the wrong input, which records pure silence, so say so
 async function watchMic(mic){try{const ac=new (window.AudioContext||window.webkitAudioContext)();await ac.resume();const an=ac.createAnalyser(),buf=new Float32Array(an.fftSize);ac.createMediaStreamSource(mic).connect(an);
   let peak=0,n=0;const t=setInterval(()=>{an.getFloatTimeDomainData(buf);for(const x of buf)peak=Math.max(peak,Math.abs(x));
@@ -8891,6 +8987,12 @@ setInterval(()=>{
     if(started&&Net.inMatch&&r&&r.seen){const d=Math.hypot(r.pos.x-P.pos.x,r.pos.y-P.pos.y,r.pos.z-P.pos.z);v=d<=NEAR?1:d>=FAR?0:Math.pow(1-(d-NEAR)/(FAR-NEAR),1.5)}
     p.audio.volume=v;p.audio.muted=v<=0}
 },200);
+// who is talking: a list on screen (lobby and match) and a lime name tag over their head
+setInterval(()=>{const names=[];
+  if(V.on&&talking(V.meter))names.push(Net.name+' (you)');
+  const live=new Set();for(const [id,p] of V.peers)if(talking(p.meter)&&p.audio.volume>0){live.add(id);names.push(Net.nameOf(id))}
+  for(const [id,r] of Net.rem)if(r.tag)r.tag.material.color.set(live.has(id)?0x7dff2a:0xffffff);
+  showTalk(names)},100);
 }
 const t0=performance.now();
 function resize(){const r=canvas.getBoundingClientRect(),w=r.width,h=r.height;if(!(w>8&&h>8))return;const pr=renderer.getPixelRatio();if(canvas.width!==Math.floor(w*pr)||canvas.height!==Math.floor(h*pr)||Math.abs(camera.aspect-w/h)>1e-3){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}}
@@ -8924,4 +9026,4 @@ const loadBar=$('lp');
 })();
 })();
 </script>
-<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.15.1 (build 47)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
+<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.17.0 (build 49)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
