@@ -1,5 +1,6 @@
 // LimeLite worker: serves the static game and runs the WebSocket switchboard (lobbies, matchmaking, friends).
 import { DurableObject } from "cloudflare:workers";
+import community from "../public/community.json";
 
 const ID_RE = /^limelite-yard-[A-Z0-9]{4,10}$/;
 const NEED = { "1v1": 2, "2v2": 4, "1v1r": 2 };
@@ -202,6 +203,10 @@ export class Switchboard extends DurableObject {
       }
       return;
     }
+    if (message.k === "cm" || message.k === "cv" || message.k === "cs") {
+      await this.community(ws, state, message);
+      return;
+    }
     if (message.k === "q") {
       this.unqueue(ws, state);
       if (!NEED[message.mode]) return;
@@ -278,6 +283,40 @@ export class Switchboard extends DurableObject {
       this.send(ws, { k: "fra", list: acc });
       await this.ctx.storage.delete("fa:" + id);
     }
+  }
+  // votes and the weekly table. Results are reported by the players' own games, so treat the table as friendly, not official.
+  async community(ws, state, message) {
+    const poll = community.poll, store = this.ctx.storage, now = Date.now();
+    const week = "lb:" + Math.floor((Math.floor(now / 864e5) + 3) / 7); // weeks start on Monday, UTC
+    const mineKey = `pv:${poll.id}:${state.id}`, votesKey = "pc:" + poll.id;
+    let votes = (await store.get(votesKey)) || poll.options.map(() => 0);
+    let mine = await store.get(mineKey);
+    if (typeof mine !== "number") mine = -1;
+    if (message.k === "cv" && message.id === poll.id && Number.isInteger(message.o) && message.o >= 0 && message.o < poll.options.length && message.o !== mine) {
+      votes = poll.options.map((_, i) => Math.max(0, (votes[i] || 0) + (i === message.o ? 1 : 0) - (i === mine ? 1 : 0)));
+      mine = message.o;
+      await store.put({ [votesKey]: votes, [mineKey]: mine });
+    }
+    let table = (await store.get(week)) || {};
+    if (message.k === "cs") {
+      if (now - (state.cs || 0) < 40000) return;
+      // must be connected to another player, so solo games never count
+      let linked = [...this.links.values()].some((l) => l.a === state.id || l.b === state.id);
+      if (!linked) for (const l of (await store.list({ prefix: "link:" })).values()) if (l.a === state.id || l.b === state.id) linked = true;
+      if (!linked) return;
+      state.cs = now;
+      ws.serializeAttachment(state);
+      const code = state.id.replace("limelite-yard-", ""), row = table[code] || { w: 0, e: 0 };
+      row.nm = cleanName(state.nm) || "Player";
+      row.w += message.w === 1 ? 1 : 0;
+      row.e += Math.max(0, Math.min(40, Math.floor(Number(message.e) || 0)));
+      table[code] = row;
+      const rows = Object.entries(table);
+      if (rows.length > 500) table = Object.fromEntries(rows.sort((a, b) => b[1].w - a[1].w || b[1].e - a[1].e).slice(0, 400));
+      await store.put(week, table);
+    }
+    const top = Object.entries(table).sort((a, b) => b[1].w - a[1].w || b[1].e - a[1].e).slice(0, 10).map(([id, r]) => ({ id, nm: r.nm, w: r.w, e: r.e }));
+    this.send(ws, { k: "cmd", poll: poll.id, votes, mine, top });
   }
   clientState(ws) {
     return ws.deserializeAttachment() || { id: null, tokens: 200, last: Date.now(), queue: null };
