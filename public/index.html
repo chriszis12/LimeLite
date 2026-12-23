@@ -1069,7 +1069,6 @@ body.touch #pingbox{top:auto;bottom:6px}
 #locker{display:none;position:absolute;right:2vw;top:max(64px,17vh);width:min(360px,40vw);max-height:calc(100% - max(64px,17vh) - 10px);overflow:auto;z-index:6;pointer-events:auto;box-sizing:border-box;padding:12px 14px 14px;background:rgba(10,20,13,.9);border-top:4px solid var(--k-lime,#b9ff4a);border-radius:6px}
 body.locker #locker{display:block}
 body.locker #lobby#lobby#lobby #lbpanel,body.locker #lobby#lobby#lobby #lbslots,body.locker #lobby#lobby#lobby #lbbig,body.locker #lobby#lobby#lobby #lbtip,body.locker #lobby#lobby#lobby #lbstatus,body.locker #lobby#lobby#lobby #lbtag,body.locker #lobby#lobby#lobby #lbstats{display:none!important}
-@media (min-width:900px) and (max-width:1600px){#lobby#lobby#lobby #lbnav{gap:14px!important}#lobby#lobby#lobby #lbnav .act,#lobby#lobby#lobby #lbnav button{font-size:16px!important;letter-spacing:.04em!important}}
 #locker h3{margin:0 0 8px;font:italic 800 clamp(14px,2.6vh,20px) var(--ll-f,sans-serif);letter-spacing:.08em;text-transform:uppercase;color:#fff}
 #locker .lkg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
 #locker .lkg.hr{grid-template-columns:1fr 1fr 1fr;margin-bottom:0}
@@ -1089,7 +1088,6 @@ body.touch #talk{left:50%;transform:translateX(-50%);top:44px;font-size:11px}
 
 #lobby#lobby#lobby #lblan{display:block;align-self:flex-end;width:auto;height:auto;min-height:26px;margin:0 0 4px;padding:5px 12px!important;background:rgba(8,16,12,.82)!important;color:#fff!important;border:0!important;border-radius:3px;transform:skewX(-6deg);font:italic 800 clamp(11px,1.9vh,14px) var(--ll-f,sans-serif)!important;letter-spacing:.06em;text-transform:uppercase}
 #lobby#lobby#lobby #lblan.on{background:#fff!important;color:#08100c!important}
-@media (min-width:900px) and (max-width:1200px){#lobby#lobby#lobby #lbnav{gap:9px!important}#lobby#lobby#lobby #lbnav .act,#lobby#lobby#lobby #lbnav button{font-size:13px!important}}
 
 .vig{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,transparent 58%,rgba(10,4,28,.26) 100%)}
 body.inlobby .vig{display:none}
@@ -1114,9 +1112,98 @@ body.cmty #cmty{display:grid}
 #cmty .em{color:rgba(255,255,255,.6);font-weight:500}
 #locker button.lock i{opacity:.35}#locker button.lock span::after{content:' \1F512'}
 body.cmty #lobby#lobby#lobby #lbpanel,body.cmty #lobby#lobby#lobby #lbslots,body.cmty #lobby#lobby#lobby #lbbig,body.cmty #lobby#lobby#lobby #lbtip,body.cmty #lobby#lobby#lobby #lbstatus,body.cmty #lobby#lobby#lobby #lbtag,body.cmty #lobby#lobby#lobby #locker,body.cmty #lbstats{display:none!important}
-#lbcm.new::after{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#e0323c;margin-left:5px;vertical-align:super}
-@media (min-width:900px) and (max-width:1600px){#lobby#lobby#lobby#lobby #lbnav{gap:clamp(6px,.8vw,16px)!important}#lobby#lobby#lobby#lobby #lbnav .act,#lobby#lobby#lobby#lobby #lbnav button{font-size:clamp(10.5px,1.08vw,17px)!important;letter-spacing:.02em!important;padding-left:2px!important;padding-right:2px!important}}
-@media (max-width:899px){#lobby#lobby#lobby#lobby #lbnav{gap:11px!important}#lobby#lobby#lobby#lobby #lbnav .act,#lobby#lobby#lobby#lobby #lbnav button{font-size:13px!important;letter-spacing:.02em!important;padding-left:2px!important;padding-right:2px!important}}
+
+/* ---- lobby and menus: one set of panels, tabs and buttons ---- */
+:root{--p-bg:linear-gradient(180deg,rgba(14,28,18,.95),rgba(7,16,10,.95));--p-cell:rgba(255,255,255,.08);--p-line:rgba(255,255,255,.12);--p-sh:0 14px 34px rgba(16,44,8,.34)}
+#lobby#lobby#lobby#lobby #lbnav{gap:clamp(10px,1.25vw,24px)!important}
+#lobby#lobby#lobby#lobby #lbnav button{position:relative;padding:6px 1px 7px!important;color:rgba(8,26,8,.66)!important;font:italic 800 clamp(16px,1.4vw,26px)/1 var(--ll-f)!important;letter-spacing:.03em!important;transition:color .12s}
+#lobby#lobby#lobby#lobby #lbnav button::before{content:'';position:absolute;left:-3px;right:-3px;bottom:0;height:4px;background:#0a140d;transform:scaleX(0) skewX(-20deg);transform-origin:0 50%;transition:transform .18s cubic-bezier(.2,.8,.2,1)}
+#lobby#lobby#lobby#lobby #lbnav button{border:0!important;box-shadow:none!important}#lobby#lobby#lobby#lobby #lbnav button:not(#lbcm)::after{content:none!important}
+#lobby#lobby#lobby#lobby #lbnav button:hover,#lobby#lobby#lobby#lobby #lbnav button.act{color:#0a140d!important;box-shadow:none!important;background:none!important}
+#lobby#lobby#lobby#lobby #lbnav button.act::before,#lobby#lobby#lobby#lobby #lbnav button:focus-visible::before{transform:scaleX(1) skewX(-20deg)}
+#lbcm.new::after{content:'';position:absolute;top:0;right:-8px;width:8px;height:8px;border-radius:50%;background:#e0323c;box-shadow:0 0 0 2px #a6f05a}
+/* who you are, top right */
+#lobby#lobby#lobby#lobby #lbprof{display:flex!important;align-items:center;gap:.6em;padding:5px 8px 5px 16px!important;background:var(--p-bg)!important;color:#fff!important;border-radius:4px!important;box-shadow:var(--p-sh)!important;clip-path:none!important}
+#lobby#lobby#lobby#lobby #lbprofn::after{margin-left:.8em!important;opacity:1!important;font-size:.62em!important;letter-spacing:.05em!important;color:#b9c9b6}
+body[data-net=on] #lbprofn::after{color:#b3ff6b!important}body[data-net=wait] #lbprofn::after{color:#ffe600!important}
+#lobby#lobby#lobby#lobby #lbprof i{display:grid;place-items:center;width:34px!important;height:34px!important;transform:none!important;border-radius:0!important;background:var(--rk,#cd7f32)!important;clip-path:polygon(50% 0,100% 22%,100% 68%,50% 100%,0 68%,0 22%)!important;color:#10180f;font:italic 800 16px/1 var(--ll-f);font-style:italic}
+body.inlobby #lbstats{top:calc(2vh + 58px)!important;color:rgba(8,26,8,.8)!important}
+/* the play panel */
+#lobby#lobby#lobby#lobby #lbpanel{gap:9px!important;width:clamp(270px,max(24vw,42vh),440px)!important;right:2.4vw!important;bottom:5vh!important;padding:14px 16px 14px!important;background:var(--p-bg)!important;border-top:4px solid var(--k-lime)!important;border-radius:6px!important;box-shadow:var(--p-sh)!important;box-sizing:border-box}
+#lobby#lobby#lobby#lobby #lbpanel .ph{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0;color:#fff;font:italic 800 clamp(16px,2.4vh,23px)/1.1 var(--ll-f);letter-spacing:.02em}
+#lobby#lobby#lobby#lobby #lbpanel .ph.p2{margin-top:5px;padding-top:12px;border-top:1px solid var(--p-line)}
+#lobby#lobby#lobby#lobby #lbrl{position:static!important;padding:2px 0!important;color:rgba(255,255,255,.66)!important;font:600 clamp(13px,1.8vh,17px)/1 var(--ll-f)!important;font-style:normal!important;letter-spacing:.01em!important;text-transform:none!important;text-decoration:underline;text-underline-offset:3px}
+#lobby#lobby#lobby#lobby #lbrl:hover{color:#fff!important}
+#lobby#lobby#lobby#lobby .sg{display:grid!important;grid-auto-flow:column;grid-auto-columns:1fr;gap:0!important;padding:4px!important;background:rgba(255,255,255,.07)!important;border-radius:4px!important}
+#lobby#lobby#lobby#lobby .sg .mchip,#lobby#lobby#lobby#lobby .sg .mchip:not(#lbrl){min-width:0!important;padding:clamp(6px,1vh,11px) 4px!important;background:none!important;color:rgba(255,255,255,.72)!important;box-shadow:none!important;transform:none!important;border-radius:3px!important;font:italic 800 clamp(15px,2.2vh,22px)/1 var(--ll-f)!important;text-align:center!important}
+#lobby#lobby#lobby#lobby .sg .mchip:hover{color:#fff!important;background:rgba(255,255,255,.07)!important}
+#lobby#lobby#lobby#lobby .sg .mchip.on,#lobby#lobby#lobby#lobby .sg .mchip.on:not(#lbrl){background:#fff!important;color:#0a140d!important;box-shadow:none!important}
+#lobby#lobby#lobby#lobby #lbplay{position:relative;overflow:hidden;margin:2px 0 4px!important;transition:filter .12s,translate .08s!important}
+#lobby#lobby#lobby#lobby #lbplay::before{content:''!important;display:block!important;position:absolute;inset:0 auto 0 -40%;width:28%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-18deg);pointer-events:none}
+#lobby#lobby#lobby#lobby #lbplay:hover{filter:brightness(1.06)!important}#lobby#lobby#lobby#lobby #lbplay:hover::before{inset:0 auto 0 120%;transition:inset .55s ease-out}
+#lobby#lobby#lobby#lobby #lbplay:active{translate:0 3px}
+#lobby#lobby#lobby#lobby #lbfind{width:100%!important;margin:0!important;padding:clamp(9px,1.4vh,14px) 6px!important;background:var(--k-lime)!important;color:#0a140d!important;border:0!important;border-radius:4px!important;transform:none!important;box-shadow:0 4px 0 #5f9a2c!important;font:italic 800 clamp(17px,2.5vh,25px)/1 var(--ll-f)!important;text-align:center!important}
+#lobby#lobby#lobby#lobby #lbfind:hover{background:#ccff97!important}#lobby#lobby#lobby#lobby #lbfind:active{translate:0 3px;box-shadow:0 1px 0 #5f9a2c!important}
+#lobby#lobby#lobby#lobby #lbfind.q{background:#fff!important;box-shadow:0 4px 0 #9fb09b!important}
+#lobby#lobby#lobby#lobby #lbpanel .row{border:0!important;padding:0!important;background:none!important;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:5px}
+#lobby#lobby#lobby#lobby #lbpanel .row button{order:0!important;display:block!important;width:100%!important;min-height:0!important;margin:0!important;padding:clamp(7px,1.1vh,11px) 6px!important;background:var(--p-cell)!important;color:#fff!important;border:0!important;border-radius:4px!important;box-shadow:none!important;transform:none!important;font:600 clamp(13px,1.9vh,18px)/1.1 var(--ll-f)!important;font-style:normal!important;letter-spacing:.01em!important;text-transform:none!important;text-align:center!important;text-decoration:none!important}
+#lobby#lobby#lobby#lobby #lbpanel .row button:hover{background:rgba(255,255,255,.16)!important;color:#fff!important}
+#lobby#lobby#lobby#lobby #lbpanel .row #lblan.on{background:var(--k-lime)!important;color:#0a140d!important}
+#lobby#lobby#lobby#lobby #lbpanel button:focus-visible,#cmty button:focus-visible,#locker button:focus-visible,#mend button:focus-visible{outline:3px solid #fff!important;outline-offset:2px}
+#lobby#lobby#lobby#lobby #lbpanel .p1{order:0!important}#lobby#lobby#lobby#lobby #lbmodes{order:1!important}#lobby#lobby#lobby#lobby #lbplay{order:2!important}#lobby#lobby#lobby#lobby #lbpanel .p2{order:3!important}#lobby#lobby#lobby#lobby #lbmm{order:4!important}#lobby#lobby#lobby#lobby #lbpanel .row{order:5!important}
+#lobby#lobby#lobby#lobby #lbpanel>*{width:100%!important;box-sizing:border-box!important}#lobby#lobby#lobby#lobby #lbmm .sg{flex:1 1 100%!important;box-sizing:border-box;order:0}#lobby#lobby#lobby#lobby #lbmm{row-gap:8px!important}#lobby#lobby#lobby#lobby #lbplay{width:calc(100% - 10px)!important;margin:2px 5px 4px!important}#lobby#lobby#lobby#lobby #lbcode::before{color:var(--k-lime)!important}
+/* name plate */
+#lobby#lobby#lobby#lobby #lbtag{display:flex;align-items:center;gap:12px;width:auto!important;min-width:0!important;padding:7px 10px 7px 14px!important;background:var(--p-bg)!important;border-radius:5px!important;box-shadow:var(--p-sh)!important;clip-path:none!important}
+#lobby#lobby#lobby#lobby #lbtag input{width:7.4em!important}
+#lbrk{flex:none;padding:.35em .6em .3em;border-radius:3px;background:var(--rk,#cd7f32);color:#10180f;font:italic 800 .5em/1 var(--ll-f);letter-spacing:.03em;white-space:nowrap;text-shadow:none!important}
+/* empty party spots */
+#lobby#lobby#lobby#lobby .lbslot:not(.has){transition:scale .15s}#lobby#lobby#lobby#lobby .lbslot:not(.has):hover{scale:1.08}
+#lobby#lobby#lobby#lobby #lbtip{border-radius:4px!important;background:var(--p-bg)!important;box-shadow:var(--p-sh)}
+/* side panels */
+#locker,#cmty section{background:var(--p-bg)!important;box-shadow:var(--p-sh)}
+#locker{width:min(400px,42vw)!important}
+#locker button i{background-size:cover!important;background-position:50% 30%!important;border-radius:2px 2px 0 0;overflow:hidden}
+#locker #lkout button i{height:clamp(58px,17vh,140px)}#locker button i canvas{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 8%}
+#locker button{transition:translate .1s,background .12s}#locker button:hover{background:rgba(255,255,255,.14)}#locker button:not(.lock):hover{translate:0 -2px}
+#cmty,#locker{animation:pIn .22s cubic-bezier(.2,.8,.2,1)}
+@keyframes pIn{from{opacity:0;translate:0 10px}}
+/* full-screen pages share the settings header */
+#lbfriends .box>h2,#lbrules .box>h2{position:sticky;top:0;z-index:2;background:#07100b!important;color:var(--k-lime)!important;font:italic 800 30px/1.1 var(--ll-f)!important;font-style:italic!important;text-transform:uppercase!important;letter-spacing:.03em!important}
+#lbfriends .rb button:last-child,#lbrules #lbrdone{position:fixed!important;z-index:3;top:16px!important;right:max(20px,5vw)!important;left:auto!important;width:auto!important;margin:0!important;padding:10px 26px!important;background:#ffe600!important;color:#0a140d!important;border:0!important;border-radius:4px!important;font:700 18px/1.1 var(--ll-f)!important}
+#lbfriends .rb button:last-child:hover,#lbrules #lbrdone:hover{background:#fff04d!important}
+#lbfriends .fadd button,#lbfriends #lbfsb{min-width:92px;background:var(--k-ink2)!important;color:#fff!important;border:1px solid var(--k-edge)!important;border-radius:4px!important;transform:none!important;box-shadow:none!important;font:600 17px var(--ll-f)!important;font-style:normal!important;letter-spacing:.01em!important;text-transform:none!important}
+#lbfriends .fadd button:hover{background:var(--k-ink3)!important}
+#lbfriends .fe{padding:26px 12px!important;border:1px dashed var(--k-edge);border-radius:6px}
+#lbmodal .box{border-radius:6px!important;clip-path:none!important;background:linear-gradient(var(--k-lime),var(--k-lime)) 0 0/100% 4px no-repeat,#0a150d!important}
+body.paused #mhud,body.paused #prreset,body.paused #feed,body.paused #usep,body.paused #talk{visibility:hidden!important}
+/* result screen */
+#mend{background:radial-gradient(ellipse 70% 60% at 50% 50%,rgba(120,210,40,.3),transparent 70%),rgba(5,12,7,.8)!important;backdrop-filter:blur(6px)}
+#mend:has(h1.lose){background:radial-gradient(ellipse 70% 60% at 50% 50%,rgba(220,50,60,.28),transparent 70%),rgba(12,6,7,.82)!important}
+#mend .mc{position:relative;width:100%;padding:clamp(18px,4vh,40px) 0;background:linear-gradient(90deg,transparent,rgba(7,16,10,.92) 25%,rgba(7,16,10,.92) 75%,transparent)}
+#mend h1{font-size:clamp(56px,17vh,170px)!important;letter-spacing:-.01em;text-shadow:0 6px 0 rgba(0,0,0,.55)!important;animation:mIn .38s cubic-bezier(.2,1.3,.4,1)}
+@keyframes mIn{from{opacity:0;scale:1.5}}
+#mend p{font:600 clamp(17px,2.9vh,26px) var(--ll-f)!important;letter-spacing:.02em!important;margin:.5em 0 1.1em!important}
+#mend button{border-radius:4px;transform:none!important;background:#ffe600!important;color:#0a140d!important;box-shadow:0 5px 0 #b89c00!important;padding:.5em 1.7em!important}
+#mend button:active{translate:0 4px;box-shadow:0 1px 0 #b89c00!important}
+#mend button.alt{background:rgba(255,255,255,.14)!important;color:#fff!important;box-shadow:0 5px 0 rgba(0,0,0,.5)!important}
+/* loading uses the real logo */
+.loading:before{content:""!important;width:min(74vw,520px)!important;aspect-ratio:900/145!important;margin:0 auto 26px!important;background:var(--logo) center/contain no-repeat!important;text-shadow:none!important;transform:rotate(-2deg)!important}
+#ldbar{height:8px!important;border-radius:4px!important;overflow:hidden}#ldbar b{height:100%!important;border-radius:4px!important}
+/* phones */
+@media (max-height:520px){
+ #lobby#lobby#lobby#lobby #lbnav{gap:16px!important}#lobby#lobby#lobby#lobby #lbnav button{font-size:17px!important}
+ #lobby#lobby#lobby#lobby #lbprof{font-size:14px!important;padding:3px 6px 3px 12px!important}#lobby#lobby#lobby#lobby #lbprof i{width:26px!important;height:26px!important;font-size:13px!important}
+ body.inlobby #lbstats{top:52px!important}
+ #lobby#lobby#lobby#lobby #lbpanel{width:clamp(250px,33vw,320px)!important;bottom:2.5vh!important;padding:9px 12px 10px!important;gap:6px!important}
+ #lobby#lobby#lobby#lobby #lbpanel .ph{font-size:15px}#lobby#lobby#lobby#lobby #lbpanel .ph.p2{margin-top:2px;padding-top:7px}
+ #lobby#lobby#lobby#lobby #lbplay{padding:8px!important;font-size:27px!important}#lobby#lobby#lobby#lobby .sg{padding:3px!important}#lobby#lobby#lobby#lobby .sg .mchip,#lobby#lobby#lobby#lobby .sg .mchip:not(#lbrl){padding:6px 3px!important;font-size:15px!important}
+ #lobby#lobby#lobby#lobby #lbfind{padding:8px 4px!important;font-size:17px!important}#lobby#lobby#lobby#lobby #lbpanel .row{margin-top:3px}
+ #lbfriends .rb button:last-child,#lbrules #lbrdone{top:10px!important;padding:8px 22px!important}
+ #lbfriends .box>h2,#lbrules .box>h2{font-size:24px!important;padding:12px max(20px,5vw)!important;margin-bottom:12px!important}
+ #locker{top:72px!important;max-height:calc(100% - 82px)!important;width:min(350px,37vw)!important}
+}
+@media (max-width:1100px) and (min-height:521px){#lobby#lobby#lobby#lobby #lbnav{gap:9px!important}#lobby#lobby#lobby#lobby #lbnav button{font-size:15px!important}}
+@media (prefers-reduced-motion:reduce){#cmty,#locker,#mend h1{animation:none}#lobby#lobby#lobby#lobby #lbplay::before{display:none!important}}
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&display=swap" rel="stylesheet"></noscript></head><body>
 <div id="stage">
   <div id="lbbg"><div id="lbscene"><div class="rays"></div><div id="lbwm"></div><div id="lbnb"></div>
@@ -1136,7 +1223,7 @@ body.cmty #lobby#lobby#lobby #lbpanel,body.cmty #lobby#lobby#lobby #lbslots,body
   <div id="lbpanel">
     <button id="lbcode" type="button">Invite friends</button>
     <div id="lbmm"><button id="lbm1" class="mchip" type="button">1V1</button><button id="lbm2" class="mchip" type="button">2V2</button><button id="lbm3" class="mchip" type="button">RANKED</button><button id="lbfind" type="button"><span>FIND 1V1</span></button><button id="lbrl" class="mchip" type="button">RULES</button></div>
-    <button id="lblan" type="button">SAME WI-FI: OFF</button>
+    <button id="lblan" type="button">Same Wi-Fi: off</button>
     <button id="lbplay" type="button"><span>PLAY</span></button></div>
   <div id="lbstatus"></div>
   <div id="lbtag"><svg viewBox="0 0 24 16" width="1.4em" height="1em"><path d="M1 14 L3 3 L8 8 L12 1 L16 8 L21 3 L23 14 Z" fill="#ffd84a" stroke="#000" stroke-width="1.2" stroke-linejoin="round"/></svg><div><input id="lbnameIn" maxlength="16" spellcheck="false" autocomplete="off"><small id="lbrole">Ready</small></div></div>
@@ -1151,7 +1238,7 @@ body.cmty #lobby#lobby#lobby #lbpanel,body.cmty #lobby#lobby#lobby #lbslots,body
     <p id="lbjoined"></p></div></div>
 </div>
 <div id="rot">rotate your phone sideways ↻</div>
-<div class="loading" id="loading"><small id="ldver">Version 2.21.0, build 53</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
+<div class="loading" id="loading"><small id="ldver">Version 2.22.0, build 54</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
   <div id="menu"><div class="card">
     <header><h1>LimeLite</h1><p><span id="resumehint">Paused.</span> Click Play to jump in.</p><button id="play" type="button" disabled>Loading…</button></header>
     <div id="menubody"></div>
@@ -7795,7 +7882,6 @@ function btnRow(box,...bs){const r=el('div','mbr');r.append(...bs);box.appendChi
 
 const TAB_FN={
   game(box){
-    sec(box,'Character');
     sec(box,'Camera');
     slider(box,'Field of view','fov',60,110,1,{fmt:v=>v+'°',on:()=>{camFov=SET.fov;camera.fov=SET.fov;camera.updateProjectionMatrix()}});
     sec(box,'Gameplay');
@@ -9042,7 +9128,7 @@ let RK=(()=>{try{const o=JSON.parse(Store.get('ll_rank')||'{}');return{rp:Math.m
 const saveRk=()=>{Store.set('ll_rank',JSON.stringify(RK));try{__refreshStats&&__refreshStats()}catch(e){}};
 function tierOf(rp){let i=0;for(let k=0;k<TIERS.length;k++)if(rp>=TIERS[k][1])i=k;const t=TIERS[i],nx=TIERS[i+1];
   let div='';if(nx){const w=(nx[1]-t[1])/3;div=DIV[Math.min(2,Math.floor((rp-t[1])/w))]}return{i,name:t[0],div,col:t[2],label:(t[0]+(div?' '+div:'')).toUpperCase()}}
-window.__rp=()=>RK.rp;
+window.__rp=()=>RK.rp;window.__rankTier=()=>tierOf(RK.rp);
 window.__rankTxt=()=>tierOf(RK.rp).label+' · '+RK.rp+' RP';
 window.__rankEnd=(win,forfeit)=>{
   if(MODES._rk)return '';MODES._rk=1;
@@ -9130,7 +9216,7 @@ setInterval(()=>{
     else if(!want&&c._lan){sig(c,L,'off');shut(c)}}
   for(const x of [...links])if(x!==Net.hc&&![...Net.members.values()].some(m=>m.conn===x))shut(x);
   const direct=[...links].some(x=>x._lan&&x._lan.dc&&x._lan.dc.readyState==='open');
-  const txt='SAME WI-FI: '+(want?(direct?'DIRECT':'ON'):'OFF');if(btn.textContent!==txt)btn.textContent=txt;btn.classList.toggle('on',want)
+  const txt='Same Wi-Fi: '+(want?(direct?'direct':'on'):'off');if(btn.textContent!==txt)btn.textContent=txt;btn.classList.toggle('on',want)
 },500);
 }
 // ---- voice ----
@@ -9342,6 +9428,37 @@ btn.onclick=()=>{$('lbplaytab').click();show(true);try{SND.play('ui_click')}catc
 for(const id of ['lbplaytab','lblocker'])$(id).addEventListener('click',()=>show(false));
 setTimeout(load,2500);
 }
+/* ---- lobby arrangement: the play panel, rank colours and live outfit previews ---- */
+{
+const p=$('lbpanel'),h=(t,c)=>{const e=document.createElement('div');e.className='ph '+c;const s=document.createElement('span');s.textContent=t;e.appendChild(s);return e},row=document.createElement('div'),seg=document.createElement('div');
+row.className='row';seg.className='sg';
+const top=h('Play with your party','p1');top.appendChild($('lbrl'));
+for(const id of ['lbm1','lbm2','lbm3'])seg.appendChild($(id));
+$('lbmodes').classList.add('sg');top.lastChild.textContent='Rules';row.append($('lbcode'),$('lblan'));
+p.append(top,$('lbmodes'),$('lbplay'),h('Find an opponent','p2'),$('lbmm'),row);$('lbmm').append(seg,$('lbfind'));
+// rank badge on the name plate and in the corner
+const rk=document.createElement('span');rk.id='lbrk';$('lbtag').appendChild(rk);
+const badge=$('lbprof').querySelector('i');
+setInterval(()=>{if(!S27.lobby||!window.__rankTier)return;const t=__rankTier();if(rk._t===t.label)return;rk._t=t.label;rk.textContent=t.label;badge.textContent=t.div||'★';document.documentElement.style.setProperty('--rk',t.col)},600);
+// things that belong to the match must not cover the menu
+new MutationObserver(()=>document.body.classList.toggle('paused',!S27.lobby&&menuOpen())).observe($('menu'),{attributes:true});
+// draw each outfit on the real character for its card
+const done=new Set(),cam=new THREE.PerspectiveCamera(24,1.6,.1,20);
+function shoot(){
+  if(!modelReady||!S27.lobby||!document.body.classList.contains('locker'))return;
+  const todo=STYLES.filter(st=>!done.has(st.id)&&applyStyleTo(playerRoot,st.id+'~'+SET.hair).ready);
+  if(todo.length){
+    const hid=[];for(const o of scene.children)if(o!==playerRoot&&!o.isLight&&o.visible){o.visible=false;hid.push(o)}
+    const w=320,ht=200,pr=renderer.getPixelRatio(),y=playerRoot.rotation.y+.35,P0=playerRoot.position;
+    cam.position.set(P0.x+Math.sin(y)*2.05,P0.y+1.5,P0.z+Math.cos(y)*2.05);cam.lookAt(P0.x,P0.y+1.42,P0.z);cam.updateMatrixWorld();
+    for(const st of todo){applyStyleTo(playerRoot,st.id+'~'+SET.hair);
+      renderer.setViewport(0,0,w,ht);renderer.setScissor(0,0,w,ht);renderer.setScissorTest(true);renderer.clear();renderer.render(scene,cam);
+      const c=document.createElement('canvas');c.width=w;c.height=ht;c.getContext('2d').drawImage(canvas,0,canvas.height-ht*pr,w*pr,ht*pr,0,0,w,ht);
+      const i=document.querySelector('#lkout [data-st="'+st.id+'"] i');if(i){i.textContent='';i.appendChild(c)}done.add(st.id)}
+    renderer.setScissorTest(false);renderer.setViewport(0,0,canvas.width/pr,canvas.height/pr);for(const o of hid)o.visible=true}
+  applyStyleTo(playerRoot,__look());renderer.render(scene,camera)}
+setInterval(()=>{if(done.size<STYLES.length)try{shoot()}catch(e){console.warn('preview',e)}},450);
+}
 const t0=performance.now();
 function resize(){const r=canvas.getBoundingClientRect(),w=r.width,h=r.height;if(!(w>8&&h>8))return;const pr=renderer.getPixelRatio();if(canvas.width!==Math.floor(w*pr)||canvas.height!==Math.floor(h*pr)||Math.abs(camera.aspect-w/h)>1e-3){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}}
 let last=performance.now(),fpsN=0,fpsT=0;
@@ -9374,4 +9491,4 @@ const loadBar=$('lp');
 })();
 })();
 </script>
-<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.21.0 (build 53)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
+<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.22.0 (build 54)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
