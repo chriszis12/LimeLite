@@ -1351,7 +1351,7 @@ body.locker #lbtoast{z-index:60!important}
     <p id="lbjoined"></p></div></div>
 </div>
 <div id="rot">rotate your phone sideways ↻</div>
-<div class="loading" id="loading"><small id="ldver">Version 2.27.0, build 66</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
+<div class="loading" id="loading"><small id="ldver">Version 2.28.0, build 67</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
   <div id="menu"><div class="card">
     <header><h1>LimeLite</h1><p><span id="resumehint">Paused.</span> Click Play to jump in.</p><button id="play" type="button" disabled>Loading…</button></header>
     <div id="menubody"></div>
@@ -1418,7 +1418,7 @@ const BIND_LABEL={sprint:'Sprint',fwd:'Forward',back:'Backward',left:'Left',righ
   fire:'Fire / Place / Select',ads:'Aim / Reset Edit',reload:'Reload',buildMode:'Build Mode',wall:'Wall',floor:'Floor',stairs:'Stairs',roof:'Roof',edit:'Edit',
   matWood:'Wood',matBrick:'Brick',matMetal:'Metal',pickaxe:'Harvesting Tool',slot1:'Pump Shotgun',slot2:'SCAR',slot3:'Slot 3',slot4:'Slot 4'};
 const DEF_SET={volume:.8,shadows:true,sensX:0.22,sensY:0.22,adsMult:0.65,editSens:1.0,invertY:false,fov:80,
-  autoSprint:true,toggleCrouch:false,turbo:true,confirmRelease:false,editRelease:false,
+  autoSprint:true,toggleCrouch:false,turbo:true,confirmRelease:false,editRelease:false,simpleEdit:false,wheelReset:true,
   infiniteAmmo:true,botsShoot:false,showFps:true,showKeys:true};
 let binds=JSON.parse(JSON.stringify(DEF_BINDS)), SET={...DEF_SET};
 try{const s=JSON.parse(localStorage.getItem('ogmech.v2')||'null');if(s){Object.assign(SET,s.set||{});for(const k in s.binds||{})if(binds[k])binds[k]=s.binds[k]}}catch(e){}
@@ -1482,62 +1482,241 @@ function raycastWorld(o,d,maxT,filter){
    PIECES  (wall / floor / stairs / roof) -> clipped boxes per edit cell
    ===================================================================== */
 const pieces=new Map();
+window.__TOUCH=(matchMedia('(pointer:coarse)').matches&&matchMedia('(hover:none)').matches)||/[?&]touch=1/.test(location.search)||!!window.__forceTouch;
 const matTex={};
+/* Build materials. Each texture is 2.56 m wide and repeats sideways. The upper three quarters are one storey of planks,
+   bricks or sheet metal, the bottom quarter holds four strips used for beams, trims and steps. */
+const TXW=512,TXH=1024,TPX=200,TPAN=768,TSTR=64;
 function makeTex(kind){
-  const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');
-  if(kind==='wood'){x.fillStyle='#b98a52';x.fillRect(0,0,128,128);for(let i=0;i<8;i++){x.fillStyle=i%2?'#ad7f49':'#c19259';x.fillRect(0,i*16,128,16);x.fillStyle='rgba(60,35,10,.35)';x.fillRect(0,i*16,128,1.5)}}
-  else if(kind==='brick'){x.fillStyle='#a8543f';x.fillRect(0,0,128,128);x.fillStyle='rgba(215,200,185,.55)';for(let r=0;r<8;r++){x.fillRect(0,r*16,128,2);const off=r%2?0:16;for(let k=0;k<4;k++)x.fillRect(off+k*32,r*16,2,16)}}
-  else{x.fillStyle='#8d9aab';x.fillRect(0,0,128,128);x.strokeStyle='rgba(30,38,50,.55)';x.lineWidth=2;x.strokeRect(1,1,126,126);x.beginPath();x.moveTo(0,64);x.lineTo(128,64);x.moveTo(64,0);x.lineTo(64,128);x.stroke()}
-  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t}
+  const c=document.createElement('canvas');c.width=TXW;c.height=TXH;const x=c.getContext('2d');
+  let s={wood:5,brick:23,metal:77}[kind];const rnd=()=>(s=(s*16807)%2147483647)/2147483647,rr=(a,b)=>a+rnd()*(b-a);
+  const hsl=(h,q,l,a=1)=>`hsla(${h},${q}%,${l}%,${a})`,rect=(X,Y,w,h,f)=>{x.fillStyle=f;x.fillRect(X,Y,w,h)};
+  // a painted board: soft gradient, light top edge, dark bottom edge, brushed grain
+  const board=(X,Y,w,h,H0,q,l,grain)=>{const g=x.createLinearGradient(0,Y,0,Y+h);g.addColorStop(0,hsl(H0,q,l+6));g.addColorStop(.5,hsl(H0,q,l));g.addColorStop(1,hsl(H0,q+4,l-7));rect(X,Y,w,h,g);
+    x.save();x.beginPath();x.rect(X,Y,w,h);x.clip();
+    for(let i=0;i<grain;i++){const y=Y+rnd()*h,a=rr(.05,.16),dk=rnd()<.6,L=rr(50,220),X0=X+rnd()*w-40;x.strokeStyle=dk?hsl(H0-4,q,l-22,a*1.6):hsl(H0+4,q,l+20,a);x.lineWidth=rr(1,2.6);x.beginPath();x.moveTo(X0,y);x.bezierCurveTo(X0+L*.3,y+rr(-2,2),X0+L*.6,y+rr(-2.5,2.5),X0+L,y+rr(-1,1));x.stroke()}
+    x.restore();rect(X,Y+1,w,3,hsl(H0+3,q+6,l+17,.75));rect(X,Y+h-5,w,5,hsl(H0-6,q,l-24,.6))};
+  const nail=(X,Y,r)=>{x.fillStyle='rgba(25,18,12,.55)';x.beginPath();x.arc(X+1,Y+1.6,r+.8,0,7);x.fill();x.fillStyle='#8b8a86';x.beginPath();x.arc(X,Y,r,0,7);x.fill();x.fillStyle='rgba(255,255,255,.55)';x.beginPath();x.arc(X-r*.3,Y-r*.35,r*.4,0,7);x.fill()};
+  if(kind==='wood'){
+    for(let i=0;i<12;i++){const y=i*64,sp=Math.floor(rr(1,7))*64+32,l=rr(62,69),h0=rr(35,40);
+      // two boards per row, joined at a different place each time
+      board(-2,y,sp+2,64,h0,rr(38,46),l,16);board(sp,y,TXW-sp+2,64,h0+rr(-2,2),rr(38,46),l+rr(-5,5),14);rect(0,y+61,TXW,3,'rgba(48,26,10,.75)');rect(sp-1,y,3,64,'rgba(48,26,10,.6)');
+      for(const X of [sp-14,sp+16])for(const Y of [y+16,y+46])nail(X,Y,3.4);
+      if(rnd()<.4){const X=rr(60,450),Y=y+32;for(let k=4;k>0;k--){x.strokeStyle=hsl(26,45,34,.35);x.lineWidth=2;x.beginPath();x.ellipse(X,Y,k*5,k*3.1,0,0,7);x.stroke()}}}
+    board(0,TPAN,TXW,TSTR,36,40,57,26);board(0,TPAN+TSTR,TXW,TSTR,33,38,47,26);board(0,TPAN+2*TSTR,TXW,TSTR,39,44,72,22);board(0,TPAN+3*TSTR,TXW,TSTR,34,38,52,22);
+    for(const k of [0,1])for(let X=32;X<TXW;X+=128)nail(X,TPAN+k*TSTR+32,5);
+  }else if(kind==='brick'){
+    rect(0,0,TXW,TPAN,'#b9a893');for(let i=0;i<3500;i++)rect(rnd()*TXW,rnd()*TPAN,2,2,rnd()<.5?'rgba(80,60,45,.12)':'rgba(255,245,225,.14)');
+    const bw=128,bh=48;for(let r=0;r<16;r++)for(let k=-1;k<4;k++){const X=k*bw+(r%2?bw/2:0)+3,Y=r*bh+3,w=bw-6,h=bh-6;const id=(k+4)%4;s=(r*733+id*3571+91)%2147483646+1;rnd();rnd();
+      const h0=rr(10,19),q=rr(27,36),l=rr(47,57),g=x.createLinearGradient(0,Y,0,Y+h);g.addColorStop(0,hsl(h0,q,l+7));g.addColorStop(1,hsl(h0,q,l-6));
+      x.fillStyle=g;x.beginPath();x.roundRect(X,Y,w,h,6);x.fill();x.save();x.clip();
+      for(let i=0;i<7;i++){x.fillStyle=rnd()<.5?hsl(h0,q,l-13,.28):hsl(h0+4,q,l+13,.24);x.beginPath();x.ellipse(X+rnd()*w,Y+rnd()*h,rr(6,22),rr(3,8),rr(-.3,.3),0,7);x.fill()}
+      rect(X,Y,w,4,hsl(h0+5,q,l+20,.65));rect(X,Y,3,h,hsl(h0+5,q,l+14,.4));rect(X,Y+h-5,w,5,hsl(h0-4,q,l-19,.6));x.restore()}
+    s=991;const stone=(Y,l,n)=>{rect(0,Y,TXW,TSTR,hsl(30,10,l-22));for(let k=0;k<n;k++){const w=TXW/n,X=k*w+2,g=x.createLinearGradient(0,Y,0,Y+TSTR),q=l+rr(-4,4);g.addColorStop(0,hsl(32,14,q+8));g.addColorStop(1,hsl(28,13,q-7));x.fillStyle=g;x.beginPath();x.roundRect(X,Y+2,w-4,TSTR-4,7);x.fill();rect(X+4,Y+3,w-12,4,hsl(35,20,q+18,.7));rect(X+4,Y+TSTR-8,w-12,5,hsl(25,14,q-22,.5));for(let i=0;i<8;i++){x.fillStyle=rnd()<.5?hsl(30,12,q-14,.25):hsl(35,15,q+14,.25);x.beginPath();x.ellipse(X+10+rnd()*(w-24),Y+10+rnd()*(TSTR-20),rr(4,14),rr(2,6),0,0,7);x.fill()}}};
+    stone(TPAN,68,4);stone(TPAN+TSTR,56,4);stone(TPAN+2*TSTR,73,2);stone(TPAN+3*TSTR,62,4);
+  }else{
+    // ribbed sheet
+    const rib=64;for(let k=0;k<8;k++){const X=k*rib,g=x.createLinearGradient(X,0,X+rib,0);g.addColorStop(0,'#74879b');g.addColorStop(.14,'#92a6b9');g.addColorStop(.3,'#bccbd8');g.addColorStop(.42,'#cddae5');g.addColorStop(.6,'#adbfce');g.addColorStop(.82,'#91a5b8');g.addColorStop(1,'#6f8296');rect(X,0,rib,TPAN,g)}
+    for(let i=0;i<150;i++){const X=rnd()*TXW,Y=rnd()*TPAN;x.strokeStyle=rnd()<.5?'rgba(35,48,62,.16)':'rgba(230,242,250,.18)';x.lineWidth=rr(1,2.4);x.beginPath();x.moveTo(X,Y);x.lineTo(X+rr(-7,7),Y+rr(20,90));x.stroke()}
+    for(let i=0;i<14;i++){const X=rnd()*TXW,Y=rnd()*TPAN,r=rr(14,40),g=x.createRadialGradient(X,Y,0,X,Y,r);g.addColorStop(0,'rgba(120,84,58,.20)');g.addColorStop(1,'rgba(120,84,58,0)');rect(X-r,Y-r,2*r,2*r,g)}
+    for(const Y of [0,256,512]){rect(0,Y,TXW,34,'rgba(94,110,128,.92)');rect(0,Y,TXW,4,'rgba(214,228,238,.75)');rect(0,Y+30,TXW,5,'rgba(30,40,54,.6)');for(let X=32;X<TXW;X+=64)nail(X,Y+17,5)}
+    const bar=(Y,l,bolts)=>{const g=x.createLinearGradient(0,Y,0,Y+TSTR);g.addColorStop(0,hsl(210,15,l+13));g.addColorStop(.35,hsl(210,14,l));g.addColorStop(1,hsl(212,16,l-13));rect(0,Y,TXW,TSTR,g);rect(0,Y+1,TXW,4,hsl(205,20,l+28,.8));rect(0,Y+TSTR-6,TXW,6,hsl(215,20,l-24,.7));for(let i=0;i<26;i++){x.strokeStyle=rnd()<.5?'rgba(20,30,42,.18)':'rgba(235,245,252,.18)';x.lineWidth=1.5;const X=rnd()*TXW,Yy=Y+rnd()*TSTR;x.beginPath();x.moveTo(X,Yy);x.lineTo(X+rr(20,90),Yy+rr(-2,2));x.stroke()}if(bolts)for(let X=32;X<TXW;X+=bolts)nail(X,Y+32,7)};
+    bar(TPAN,60,128);bar(TPAN+TSTR,48,128);bar(TPAN+2*TSTR,72,0);bar(TPAN+3*TSTR,55,0);for(let X=8;X<TXW;X+=32){x.strokeStyle='rgba(25,35,48,.35)';x.lineWidth=4;x.beginPath();x.moveTo(X,TPAN+2*TSTR+16);x.lineTo(X+14,TPAN+2*TSTR+48);x.stroke()}
+  }
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=THREE.RepeatWrapping;t.anisotropy=window.__TOUCH?1:4;return t}
 const pieceMats={},buildMats={};
-for(const k of MATS){matTex[k]=makeTex(k);
-  pieceMats[k]=new THREE.MeshStandardMaterial({map:matTex[k],roughness:.9});
-  buildMats[k]=new THREE.MeshStandardMaterial({map:matTex[k],roughness:.9,transparent:true,opacity:.55,emissive:0x2a6cff,emissiveIntensity:.35});}
+for(const k of MATS){matTex[k]=makeTex(k);const o={map:matTex[k],vertexColors:true,roughness:k==='metal'?.5:.9,metalness:k==='metal'?.05:0};
+  pieceMats[k]=new THREE.MeshStandardMaterial(o);
+  buildMats[k]=new THREE.MeshStandardMaterial({...o,emissive:0x2a7cff,emissiveIntensity:.75,transparent:true,opacity:.8});}
 const ghostMat={ok:new THREE.MeshBasicMaterial({color:0x3aa0ff,transparent:true,opacity:.38,depthWrite:false}),
                 bad:new THREE.MeshBasicMaterial({color:0xff4a4a,transparent:true,opacity:.38,depthWrite:false})};
 
+const ghostLine={ok:new THREE.LineBasicMaterial({color:0xbfe4ff,transparent:true,opacity:.9}),bad:new THREE.LineBasicMaterial({color:0xffb0a8,transparent:true,opacity:.9})};
 function wallRect(p){ // world rect of wall plane
   return p.o==='x'?{ax:'x',c:p.j*T,a0:p.i*T,a1:(p.i+1)*T}:{ax:'z',c:p.i*T,a0:p.j*T,a1:(p.j+1)*T};}
-// Build the list of solid boxes for a piece given its cell mask (1=present)
-function rampDirOf(p){if(p.type!=='R'||!p.cells)return -1;const c=p.cells;let n=0;for(let i=0;i<4;i++)n+=c[i];if(n!==2)return -1;
-  if(c[0]&&c[1])return 2;if(c[2]&&c[3])return 0;if(c[1]&&c[3])return 1;if(c[0]&&c[2])return 3;return -1}
+/* ---------- shapes: what is solid, what it looks like, and which edges hold other builds ----------
+   Tiles: walls and stairs 3x3, floors and roofs 2x2. In p.cells a 0 is a tile you edited out (walls, floors) or a corner you
+   raised (roofs). Edited stairs hold the order of their path instead: 1 is the first tile you step on. */
+const NG={W:3,F:2,S:3,R:2};
+function cellCount(type){return NG[type]*NG[type]}
+const fullCells=type=>new Uint8Array(cellCount(type)).fill(1);
+const cellsOf=p=>p.cells&&p.cells.length===cellCount(p.type)?p.cells:fullCells(p.type);
+
+/* every wall edit there is, as the tiles you select. Numbers like a phone pad: 1 2 3 on top, 7 8 9 at the bottom */
+const WALL_EDITS=(()=>{
+  const mir={1:3,2:2,3:1,4:6,5:5,6:4,7:9,8:8,9:7},ix={1:6,2:7,3:8,4:3,5:4,6:5,7:0,8:1,9:2},m=new Map();
+  const add=(name,t)=>{for(const f of [0,1]){let b=0;for(const d of String(t))b|=1<<ix[f?mir[d]:d];if(!m.has(b))m.set(b,{name,flip:f})}};
+  add('window',5);add('window',4);add('windows',46);add('door',58);add('door',69);add('window door',469);
+  add('arch',5789);add('half arch',5689);add('triangle',236);
+  add('half wall',123);add('low wall',123456);add('half wall door',12358);add('half wall door',12369);
+  add('half wall side',1234578);add('low wall side',1234567);add('low wall corner',12345678);add('column',124578);add('side opening',369);
+  return m})();
+const wallBits=c=>{let b=0;for(let i=0;i<9;i++)if(!c[i])b|=1<<i;return b};
+const wallEdit=c=>WALL_EDITS.get(wallBits(c))||null;
+// walls with a slanted or round edge: how far up they are solid at a point a along the wall -> [from, to]
+function wallProfile(c){
+  const e=wallEdit(c);if(!e)return null;const t3=T/3,h2=H*2/3;let f=null;
+  if(e.name==='triangle')f=a=>[0,H*(1-a/T)];
+  else if(e.name==='arch')return{f:a=>{const u=(a-T/2)/(T/2);return[h2*Math.sqrt(Math.max(0,1-u*u)),H]},kind:'arch',a0:0,a1:T};
+  else if(e.name==='half arch')f=a=>a<t3?[0,H]:[h2*Math.sqrt(Math.max(0,1-Math.pow((T-a)/(T-t3),2))),H];
+  if(!f)return null;const g=e.flip?a=>f(T-a):f;
+  return{f:g,kind:e.name,flip:e.flip}}
+
+/* roofs: the four corners sit at the bottom, a selected one goes up to the top. The middle follows from those */
+function roofCorners(c){return [c[0]?0:1,c[1]?0:1,c[2]?0:1,c[3]?0:1]} // (u,v): 00 10 01 11
+function roofMid(h){const n=h[0]+h[1]+h[2]+h[3];return n===2&&h[0]===h[3]?1:.5}
+function roofH(h,u,v){const m=roofMid(h),x=u-.5,y=v-.5;let a,b,s,w;
+  if(Math.abs(y)>=Math.abs(x)){w=1-2*Math.abs(y);s=u;a=y<0?h[0]:h[2];b=y<0?h[1]:h[3]}else{w=1-2*Math.abs(x);s=v;a=x<0?h[0]:h[1];b=x<0?h[2]:h[3]}
+  const q=w/2;return (a*(1-s-q)+b*(s-q)+m*w)*H}
+// a roof with two neighbouring corners up is simply a ramp
+function rampDirOf(p){if(p.type!=='R'||!p.cells)return -1;const h=roofCorners(p.cells);if(h[0]+h[1]+h[2]+h[3]!==2)return -1;
+  return h[0]&&h[1]?2:h[2]&&h[3]?0:h[1]&&h[3]?1:h[0]&&h[2]?3:-1}
+
+/* stairs: an edit is a path of tiles. Straight through the middle turns the stairs, along the side gives half, L and U stairs */
+const STAIR_RING=[0,1,2,5,8,7,6,3];
+function pathShape(path){const n=path.length;
+  if(n===2&&path[0]===4&&(path[1]&1))return [8-path[1],4,path[1]]; // from the middle towards the side it should climb to
+  if(n===3&&path[1]===4&&path[0]+path[2]===8&&(path[0]&1))return path.slice();
+  const pos=STAIR_RING.indexOf(path[0]);if(pos<0||(pos&1)||!(n===3||n===5||n===7))return null;
+  for(const d of [1,-1])if(path.every((t,k)=>t===STAIR_RING[((pos+d*k)%8+8)%8]))return path.slice();
+  return null}
+function stairPath(p){const c=p.cells;if(!c||c.length!==9)return null;const n=Math.max(...c);if(n<3||n>7)return null;const path=[];
+  for(let k=1;k<=n;k++){const i=c.indexOf(k);if(i<0||c.indexOf(k,i+1)>=0)return null;path.push(i)}
+  return pathShape(path)}
+function stairModel(path){const n=path.length,rc=i=>[(i/3)|0,i%3],cl=[];
+  for(let k=0;k<n;k++){const a=rc(path[k]),nx=k<n-1?rc(path[k+1]):null,pv=k>0?rc(path[k-1]):null;
+    const dout=nx?[nx[0]-a[0],nx[1]-a[1]]:null,din=pv?[a[0]-pv[0],a[1]-pv[1]]:null,di=din||dout,dou=dout||din;
+    cl.push({r:a[0],c:a[1],d:di,out:dou,corner:di[0]!==dou[0]||di[1]!==dou[1]})}
+  const m=cl.filter(x=>!x.corner).length||1;let h=0;for(const x of cl){x.h0=h;x.h1=x.corner?h:h+H/m;h=x.h1}return cl}
+// from "along the run, across, up" of a staircase to the world, relative to its tile
+const runTo=dir=>dir===0?(r,s)=>[s,r]:dir===1?(r,s)=>[r,T-s]:dir===2?(r,s)=>[T-s,T-r]:(r,s)=>[T-r,s];
+// every tread as {r0,r1,c0,c1 (run and side), y0,y1, d (climbing towards)}
+function treads(p){const sp=p.type==='S'?stairPath(p):null,out=[],t3=T/3;
+  if(!sp){const N=12;for(let s=0;s<N;s++)out.push({r0:s*T/N,r1:(s+1)*T/N,c0:0,c1:T,y0:s*H/N,y1:(s+1)*H/N,d:[1,0]});return out}
+  if(sp[1]===4){const d=[((sp[2]/3)|0)-1,sp[2]%3-1],N=12;for(let s=0;s<N;s++){const a=s*T/N,b=(s+1)*T/N,o={y0:s*H/N,y1:(s+1)*H/N,d,r0:0,r1:T,c0:0,c1:T};if(d[0]>0){o.r0=a;o.r1=b}else if(d[0]<0){o.r0=T-b;o.r1=T-a}else if(d[1]>0){o.c0=a;o.c1=b}else{o.c0=T-b;o.c1=T-a}out.push(o)}return out}
+  for(const cl of stairModel(sp)){const r0=cl.r*t3,c0=cl.c*t3,S=cl.corner?1:4;
+    for(let s=0;s<S;s++){const f0=s/S*t3,f1=(s+1)/S*t3,o={r0,r1:r0+t3,c0,c1:c0+t3,y0:cl.corner?cl.h0-.3:cl.h0+s/S*(cl.h1-cl.h0),y1:cl.corner?cl.h0:cl.h0+(s+1)/S*(cl.h1-cl.h0),d:cl.d,flat:cl.corner};
+      if(!cl.corner){if(cl.d[0]>0){o.r0=r0+f0;o.r1=r0+f1}else if(cl.d[0]<0){o.r0=r0+t3-f1;o.r1=r0+t3-f0}else if(cl.d[1]>0){o.c0=c0+f0;o.c1=c0+f1}else{o.c0=c0+t3-f1;o.c1=c0+t3-f0}}
+      out.push(o)}}
+  return out}
+
+// kept tiles joined into as few rectangles as possible
+function cellRects(m,n){const used=new Uint8Array(n*n),out=[];
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++){if(!m[r*n+c]||used[r*n+c])continue;let c2=c;while(c2+1<n&&m[r*n+c2+1]&&!used[r*n+c2+1])c2++;
+    let r2=r;grow:while(r2+1<n){for(let k=c;k<=c2;k++)if(!m[(r2+1)*n+k]||used[(r2+1)*n+k])break grow;r2++}
+    for(let a=r;a<=r2;a++)for(let k=c;k<=c2;k++)used[a*n+k]=1;out.push([c/n,(c2+1)/n,r/n,(r2+1)/n])}
+  return out}
+// solid boxes of a piece, in the world
 function computeBoxes(p){
-  const out=[];const m=p.cells;
+  const out=[],m=cellsOf(p),x0=p.i*T,z0=p.j*T,y0=p.k*H;
+  if(p.type==='W'){const r=wallRect(p),put=(a0,a1,b0,b1)=>{if(b1-b0>.02)out.push(r.ax==='x'?{x0:r.a0+a0,x1:r.a0+a1,y0:y0+b0,y1:y0+b1,z0:r.c-TH/2,z1:r.c+TH/2}:{z0:r.a0+a0,z1:r.a0+a1,y0:y0+b0,y1:y0+b1,x0:r.c-TH/2,x1:r.c+TH/2})},pr=wallProfile(m);
+    if(pr){const N=15;for(let i=0;i<N;i++){const f=pr.f((i+.5)*T/N);put(i*T/N,(i+1)*T/N,f[0],f[1])}}
+    else for(const [a,b,c,d] of cellRects(m,3))put(a*T,b*T,c*H,d*H)}
+  else if(p.type==='F')for(const [a,b,c,d] of cellRects(m,2))out.push({x0:x0+a*T,x1:x0+b*T,z0:z0+c*T,z1:z0+d*T,y0:y0-TH,y1:y0});
+  else if(p.type==='S'){const W=runTo(p.dir||0);for(const t of treads({...p,cells:m})){const a=W(t.r0,t.c0),b=W(t.r1,t.c1);out.push({x0:x0+Math.min(a[0],b[0]),x1:x0+Math.max(a[0],b[0]),z0:z0+Math.min(a[1],b[1]),z1:z0+Math.max(a[1],b[1]),y0:y0+t.y0,y1:y0+t.y1})}}
+  else{const rd=rampDirOf(p);if(rd>=0)return computeBoxes({type:'S',i:p.i,j:p.j,k:p.k,dir:rd});
+    const h=roofCorners(m);
+    if(!h.includes(1)){const L=6;for(let l=0;l<L;l++){const q=l*(T/2)/L;out.push({x0:x0+q,x1:x0+T-q,z0:z0+q,z1:z0+T-q,y0:y0+l*RH/L,y1:y0+(l+1)*RH/L})}}
+    else{const N=12;for(let r=0;r<N;r++)for(let c=0;c<N;c++){let lo=9,hi=-9;for(const [a,b] of [[0,0],[1,0],[0,1],[1,1]]){const y=roofH(h,(c+a)/N,(r+b)/N);lo=Math.min(lo,y);hi=Math.max(hi,y)}out.push({x0:x0+c*T/N,x1:x0+(c+1)*T/N,z0:z0+r*T/N,z1:z0+(r+1)*T/N,y0:y0+Math.max(0,lo-.12),y1:y0+Math.max(hi,.06)})}}}
+  return out}
+
+/* the look: every shape is modelled once per material and shared by all pieces that use it */
+function shapeGeometry(p,mat,plain){
+  const IX=[],P0=[],NR=[],UV=[],CO=[],m=cellsOf(p),lite=!!window.__TOUCH,SV=(TXH-TPAN)/TXH;
+  const face=(q,uv,tint,out)=>{const [a,b,c]=q;let nx=(b[1]-a[1])*(c[2]-a[2])-(b[2]-a[2])*(c[1]-a[1]),ny=(b[2]-a[2])*(c[0]-a[0])-(b[0]-a[0])*(c[2]-a[2]),nz=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);const l=Math.hypot(nx,ny,nz);if(l<1e-9)return;nx/=l;ny/=l;nz/=l;
+    let flip=nx*out[0]+ny*out[1]+nz*out[2]<0;if(flip){nx=-nx;ny=-ny;nz=-nz}
+    const add=i=>{P0.push(q[i][0],q[i][1],q[i][2]);NR.push(nx,ny,nz);UV.push(uv[i][0],uv[i][1]);CO.push(tint,tint,tint)};
+    const b0=P0.length/3;for(let i=0;i<q.length;i++)add(i);for(let i=1;i+1<q.length;i++)IX.push(b0,b0+(flip?i+1:i),b0+(flip?i:i+1))};
+  const U=a=>a/2.56,strip=(k,t)=>1-(TPAN+k*TSTR+4+t*(TSTR-8))/TXH,pan=v=>{const q=v/H;return SV+Math.max(.002,Math.min(.998,q))*(1-SV)};
+  // a straight bar from A to B: `s` is half its width (a direction), `h` half its height
+  const bar=(A,B,s,h,k,tint=1)=>{const L=Math.hypot(B[0]-A[0],B[1]-A[1],B[2]-A[2]),c=(e,x,y)=>[e[0]+s[0]*x+h[0]*y,e[1]+s[1]*x+h[1]*y,e[2]+s[2]*x+h[2]*y],neg=v=>[-v[0],-v[1],-v[2]],u0=U((A[0]+A[2])*.37),u1=u0+U(L),d=[(B[0]-A[0])/L,(B[1]-A[1])/L,(B[2]-A[2])/L];
+    const side=(x0,y0,x1,y1,o)=>face([c(A,x0,y0),c(B,x0,y0),c(B,x1,y1),c(A,x1,y1)],[[u0,strip(k,1)],[u1,strip(k,1)],[u1,strip(k,0)],[u0,strip(k,0)]],tint,o);
+    side(-1,-1,-1,1,neg(s));side(1,-1,1,1,s);side(-1,1,1,1,h);side(-1,-1,1,-1,neg(h));
+    const w=U(.3),cap=(e,o)=>face([c(e,-1,-1),c(e,1,-1),c(e,1,1),c(e,-1,1)],[[0,strip(k,1)],[w,strip(k,1)],[w,strip(k,0)],[0,strip(k,0)]],tint*.85,o);cap(A,neg(d));cap(B,d)};
   if(p.type==='W'){
-    const r=wallRect(p),y0=p.k*H;
-    for(let row=0;row<3;row++){let col=0;while(col<3){if(!m[row*3+col]){col++;continue}let c2=col;while(c2<3&&m[row*3+c2])c2++;
-      const a0=r.a0+col*T/3,a1=r.a0+c2*T/3,yy0=y0+row*H/3,yy1=y0+(row+1)*H/3;
-      out.push(r.ax==='x'?{x0:a0,x1:a1,y0:yy0,y1:yy1,z0:r.c-TH/2,z1:r.c+TH/2}:{z0:a0,z1:a1,y0:yy0,y1:yy1,x0:r.c-TH/2,x1:r.c+TH/2});col=c2}}
+    const M=(p.o||'x')==='x'?(a,y,d)=>[a,y,d]:(a,y,d)=>[d,y,a],pr=wallProfile(m),d=plain?TH/2:mat==='brick'?.12:.08,w=.12,D=TH/2;
+    const sheet=(pts,dd,o)=>{for(const g of [1,-1])face(pts.map(q=>M(q[0],q[1],dd*g)),pts.map(q=>[U(q[0]*g),pan(q[1])]),1,M(0,0,g))};
+    const beam=(a0,y0,a1,y1,k,ww=w,dd=D,tint=1)=>{const L=Math.hypot(a1-a0,y1-y0),nx=-(y1-y0)/L*ww,ny=(a1-a0)/L*ww;bar(M(a0,y0,0),M(a1,y1,0),M(nx,ny,0),M(0,0,dd),k,tint)};
+    const edges=[];
+    if(pr){const N=pr.kind==='triangle'?1:18,pts=[];for(let i=0;i<=N;i++)pts.push(i*T/N);if(pr.kind==='half arch'){pts.push(T/3,T*2/3);pts.sort((a,b)=>a-b)}
+      const e=1e-4;for(let i=0;i+1<pts.length;i++){const a=pts[i],b=pts[i+1];if(b-a<e*3)continue;const fa=pr.f(a+e),fb=pr.f(b-e);sheet([[a,fa[0]],[b,fb[0]],[b,fb[1]],[a,fa[1]]],d);
+        if(plain){for(const j of [0,1])face([M(a,fa[j],-d),M(b,fb[j],-d),M(b,fb[j],d),M(a,fa[j],d)],[[0,0],[1,0],[1,1],[0,1]],1,M(0,j?1:-1,0))}
+        else if(pr.kind!=='triangle'&&(fa[0]>.01||fb[0]>.01))beam(a,fa[0]+w*.8,b+.02,fb[0]+w*.8,0)}
+      if(!plain){const F=pr.flip,X=a=>F?T-a:a;
+        if(pr.kind==='triangle'){const q=w*Math.hypot(T,H);beam(X(w),0,X(w),H-w,0);beam(X(0),w,X(T-w*2),w,1,w,D-.004);beam(X(0),H-w*1.25,X(T),-w*.02+w*0,2,w,D+.006)}
+        else{beam(0,H-w,T,H-w,1,w,D-.004);if(pr.kind==='arch'){beam(w,.1,w,H,0);beam(T-w,.1,T-w,H,0)}else{beam(X(w),0,X(w),H,0);beam(X(T/3-w),0,X(T/3-w),H*.26,0);beam(X(T-w),H*2/3,X(T-w),H,0);beam(X(0),w,X(T/3),w,1,w,D-.004)}}}
+    }else{
+      for(const [a,b,c,e] of cellRects(m,3)){sheet([[a*T,c*H],[b*T,c*H],[b*T,e*H],[a*T,e*H]],d);
+        if(plain)for(const [q0,q1,o] of [[[a*T,c*H],[b*T,c*H],[0,-1]],[[a*T,e*H],[b*T,e*H],[0,1]],[[a*T,c*H],[a*T,e*H],[-1,0]],[[b*T,c*H],[b*T,e*H],[1,0]]])face([M(...q0,-d),M(...q1,-d),M(...q1,d),M(...q0,d)],[[0,0],[1,0],[1,1],[0,1]],1,M(o[0],o[1],0))}
+      if(!plain){const on=(r,c)=>r>=0&&c>=0&&r<3&&c<3&&m[r*3+c];
+        // a frame along every open side, posts first
+        for(let c=0;c<=3;c++)for(const g of [0,-1]){let r=0;while(r<3){const has=on(r,c+g)&&!on(r,c-1-g);if(!has){r++;continue}let r2=r;while(r2+1<3&&on(r2+1,c+g)&&!on(r2+1,c-1-g))r2++;const a=c*T/3+(g?-w:w);beam(a,r*H/3,a,(r2+1)*H/3,0);r=r2+1}}
+        for(let r=0;r<=3;r++)for(const g of [0,-1]){let c=0;while(c<3){const has=on(r+g,c)&&!on(r-1-g,c);if(!has){c++;continue}let c2=c;while(c2+1<3&&on(r+g,c2+1)&&!on(r-1-g,c2+1))c2++;const y=r*H/3+(g?-w:w);beam(c*T/3,y,(c2+1)*T/3,y,1,w,D-.004);c=c2+1}}
+        // inner battens where the wall is still whole
+        if(!lite&&mat!=='brick')for(const c of [1,2]){let r=0;while(r<3){if(!(on(r,c)&&on(r,c-1))){r++;continue}let r2=r;while(r2+1<3&&on(r2+1,c)&&on(r2+1,c-1))r2++;beam(c*T/3,r*H/3+w*2,c*T/3,(r2+1)*H/3-(r2===2||!on(r2+1,c)?w*2:0),3,.075,d+.045);r=r2+1}}}
+      if(!plain&&mat==='wood'&&!m.includes(0)&&!lite)for(const g of [1,-1]){bar(M(w*2,w*2,g*(d+.03)),M(T/3-.07,H-w*2,g*(d+.03)),M(.05,-.03,0),M(0,0,.03),0,.96);bar(M(T-w*2,w*2,g*(d+.03)),M(T*2/3+.07,H-w*2,g*(d+.03)),M(.05,.03,0),M(0,0,.03),0,.96)}}
   }else if(p.type==='F'){
-    const x0=p.i*T,z0=p.j*T,y1=p.k*H;
-    for(let row=0;row<3;row++){let col=0;while(col<3){if(!m[row*3+col]){col++;continue}let c2=col;while(c2<3&&m[row*3+c2])c2++;
-      out.push({x0:x0+col*T/3,x1:x0+c2*T/3,z0:z0+row*T/3,z1:z0+(row+1)*T/3,y0:y1-TH,y1});col=c2}}
+    const w=.13,yb=plain?-TH:-.2;
+    // boards are cut where the picture ends
+    const slab=(x0,x1,z0,z1)=>{for(let z=z0;z<z1-1e-6;){const e=Math.min(z1,(Math.floor(z/H+1e-6)+1)*H),b=Math.floor(z/H+1e-6)*H;for(const [y,o] of [[plain?0:.01,1],[yb,-1]])face([[x0,y,z],[x1,y,z],[x1,y,e],[x0,y,e]],[[U(x0),pan(z-b)],[U(x1),pan(z-b)],[U(x1),pan(e-b)],[U(x0),pan(e-b)]],o>0?1:.8,[0,o,0]);z=e}};
+    for(const [a,b,c,e] of cellRects(m,2)){slab(a*T,b*T,c*T,e*T);if(plain)for(const [q0,q1,o] of [[[a,c],[b,c],[0,-1]],[[a,e],[b,e],[0,1]],[[a,c],[a,e],[-1,0]],[[b,c],[b,e],[1,0]]])face([[q0[0]*T,yb,q0[1]*T],[q1[0]*T,yb,q1[1]*T],[q1[0]*T,0,q1[1]*T],[q0[0]*T,0,q0[1]*T]],[[0,0],[1,0],[1,1],[0,1]],1,[o[0],0,o[1]])}
+    if(!plain){const on=(r,c)=>r>=0&&c>=0&&r<2&&c<2&&m[r*2+c],h=[0,TH/2+.01,0],yc=-TH/2+.01;
+      for(let c=0;c<=2;c++)for(let r=0;r<2;r++)for(const g of [0,-1])if(on(r,c+g)&&!on(r,c-1-g)){const x=c*T/2+(g?-w:w);bar([x,yc,r*T/2],[x,yc,(r+1)*T/2],[w,0,0],h,0)}
+      for(let r=0;r<=2;r++)for(let c=0;c<2;c++)for(const g of [0,-1])if(on(r+g,c)&&!on(r-1-g,c)){const z=r*T/2+(g?-w:w);bar([c*T/2,yc-.003,z],[(c+1)*T/2,yc-.003,z],[0,0,w],h,1)}
+      if(!lite)for(let c=0;c<2;c++)for(let r=0;r<2;r++)if(on(r,c))bar([(c+.5)*T/2,-.24,r*T/2+w*2],[(c+.5)*T/2,-.24,(r+1)*T/2-w*2],[.09,0,0],[0,.05,0],3,.9)}
   }else if(p.type==='S'){
-    const N=p._N||12,x0=p.i*T,z0=p.j*T,y0=p.k*H;
-    for(let s=0;s<N;s++){
-      const top=y0+(s+(p._off||1))*H/N, row=Math.floor(s*2/N);
-      for(let col=0;col<2;col++){if(!m[row*2+col])continue;
-        // along-run [a0,a1] across [c0,c1] in local, then map to world by dir
-        const a0=s*T/N,a1=(s+1)*T/N,c0=col*T/2,c1=(col+1)*T/2;
-        let b;
-        if(p.dir===0)b={x0:x0+c0,x1:x0+c1,z0:z0+a0,z1:z0+a1};
-        else if(p.dir===2)b={x0:x0+T-c1,x1:x0+T-c0,z0:z0+T-a1,z1:z0+T-a0};
-        else if(p.dir===1)b={z0:z0+T-c1,z1:z0+T-c0,x0:x0+a0,x1:x0+a1};
-        else b={z0:z0+c0,z1:z0+c1,x0:x0+T-a1,x1:x0+T-a0};
-        b.y0=y0;b.y1=top;out.push(b)}}
+    const W=runTo(p.dir||0),V=(r,s,y)=>{const q=W(r,s);return[q[0],y,q[1]]},ts=treads({...p,cells:m}),sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],O=V(0,0,0),dirv=(r,s,y)=>sub(V(r,s,y),O);
+    const slabs=[]; // {lo,hi} ends of each sloped or flat part
+    for(const t of ts){const dr=t.d[0],dc=t.d[1],mid=[(t.r0+t.r1)/2,(t.c0+t.c1)/2],len=t.flat?t.r1-t.r0:dr?t.r1-t.r0:t.c1-t.c0,wid=t.flat?t.c1-t.c0:dr?t.c1-t.c0:t.r1-t.r0,X=t.flat?[1,0]:t.d,Y=[Math.abs(X[1]),Math.abs(X[0])];
+      const pt=(f,g,y)=>V(mid[0]+X[0]*f+Y[0]*g,mid[1]+X[1]*f+Y[1]*g,y),l=len/2,q=wid/2;
+      if(!plain){const over=t.flat?0:.03,th=t.flat?.09:.045,y=t.y1-th;
+        bar(pt(-l-over,0,y),pt(l,0,y),dirv(Y[0]*(q-.02),Y[1]*(q-.02),0),[0,th,0],0); // underside and ends
+        // tread and riser faces with the grain across the step
+        const quad=(f0,y0,f1,y1,k,o,tint)=>{const n=Math.max(1,Math.round(wid/2.56));face([pt(f0,-q+.02,y0),pt(f0,q-.02,y0),pt(f1,q-.02,y1),pt(f1,-q+.02,y1)],[[0,strip(k,1)],[U(wid),strip(k,1)],[U(wid),strip(k,0)],[0,strip(k,0)]],tint,o)};
+        quad(-l-over,t.y1+.002,l,t.y1+.002,2,[0,1,0],1);
+        if(!t.flat){quad(-l+.005,t.y0-.02,-l+.005,t.y1-th*2,3,dirv(-X[0],-X[1],0),.92);quad(-l-over-.001,t.y1-th*2,-l-over-.001,t.y1,0,dirv(-X[0],-X[1],0),1.02)}}
+      const L=slabs[slabs.length-1];if(L&&!t.flat&&!L.flat&&L.d[0]===t.d[0]&&L.d[1]===t.d[1]&&Math.abs(L.y1-t.y0)<1e-6&&((dr&&L.c0===t.c0)||(dc&&L.r0===t.r0))){L.r0=Math.min(L.r0,t.r0);L.r1=Math.max(L.r1,t.r1);L.c0=Math.min(L.c0,t.c0);L.c1=Math.max(L.c1,t.c1);L.y1=t.y1}else slabs.push({...t,y0:t.flat?t.y1:t.y0})}
+    for(const t of slabs){const X=t.flat?[1,0]:t.d,Y=[Math.abs(X[1]),Math.abs(X[0])],mid=[(t.r0+t.r1)/2,(t.c0+t.c1)/2],len=Math.abs(X[0])?t.r1-t.r0:t.c1-t.c0,wid=Math.abs(X[0])?t.c1-t.c0:t.r1-t.r0,l=len/2,q=wid/2;
+      const pt=(f,g,y)=>V(mid[0]+X[0]*f+Y[0]*g,mid[1]+X[1]*f+Y[1]*g,y),dn=plain?.16:.07,sl=Math.hypot(len,t.y1-t.y0);
+      for(const [o,e] of plain?[[0,1],[-dn*2,-1]]:[[-dn,-1]])for(let g=0;g<wid-1e-6;g+=H){const g1=Math.min(wid,g+H);face([pt(-l,g-q,t.y0+o),pt(l,g-q,t.y1+o),pt(l,g1-q,t.y1+o),pt(-l,g1-q,t.y0+o)],[[0,pan(0)],[U(sl),pan(0)],[U(sl),pan(g1-g)],[0,pan(g1-g)]],e>0?1:.75,[0,e,0])}
+      if(plain){for(const g of [-q,q])face([pt(-l,g,t.y0-dn*2),pt(l,g,t.y1-dn*2),pt(l,g,t.y1),pt(-l,g,t.y0)],[[0,0],[1,0],[1,1],[0,1]],1,dirv(Y[0]*g,Y[1]*g,0));for(const [f,y,e] of [[-l,t.y0,-1],[l,t.y1,1]])face([pt(f,-q,y-dn*2),pt(f,q,y-dn*2),pt(f,q,y),pt(f,-q,y)],[[0,0],[1,0],[1,1],[0,1]],1,dirv(X[0]*e,X[1]*e,0))}
+      else for(const g of [-q+.07,q-.07]){const hi=.17;bar(pt(-l,g,t.y0+.02),pt(l,g,t.y1+.02),dirv(Y[0]*.07,Y[1]*.07,0),[0,hi,0],1)}
+      if(!plain&&t.flat)for(const f of [-l+.07,l-.07])bar(pt(f,-q,t.y1-.1),pt(f,q,t.y1-.1),dirv(X[0]*.07,X[1]*.07,0),[0,.11,0],1,.98)}
   }else{
-    const rd=rampDirOf(p);
-    if(rd>=0)return computeBoxes({type:'S',i:p.i,j:p.j,k:p.k,dir:rd,cells:new Uint8Array(4).fill(1),_N:24,_off:.5});
-    const L=6,x0=p.i*T,z0=p.j*T,y0=p.k*H;
-    for(let l=0;l<L;l++){const ins=l*(T/2)/L,rx0=x0+ins,rx1=x0+T-ins,rz0=z0+ins,rz1=z0+T-ins,yy0=y0+l*RH/L,yy1=y0+(l+1)*RH/L;
-      for(let row=0;row<2;row++)for(let col=0;col<2;col++){if(!m[row*2+col])continue;
-        const cx0=x0+col*T/2,cx1=x0+(col+1)*T/2,cz0=z0+row*T/2,cz1=z0+(row+1)*T/2;
-        const ax0=Math.max(rx0,cx0),ax1=Math.min(rx1,cx1),az0=Math.max(rz0,cz0),az1=Math.min(rz1,cz1);
-        if(ax1-ax0>1e-4&&az1-az0>1e-4)out.push({x0:ax0,x1:ax1,z0:az0,z1:az1,y0:yy0,y1:yy1})}}
-  }
-  return out;
+    const h=roofCorners(m),mid=roofMid(h)*H,C=[[0,h[0]*H,0],[T,h[1]*H,0],[T,h[3]*H,T],[0,h[2]*H,T]],E=[T/2,mid,T/2],th=plain?.2:.12,ramp=rampDirOf({type:'R',cells:m})>=0,dn=q=>[q[0],q[1]-th,q[2]];
+    for(let i=0;i<4;i++){const A=C[i],B=C[(i+1)%4],mx=[(A[0]+B[0])/2,(A[1]+B[1])/2,(A[2]+B[2])/2],sl=Math.hypot(E[0]-mx[0],E[1]-mx[1],E[2]-mx[2]),k=Math.min(1,H/sl);
+      const low=mid===H/2&&ramp,uv=low?[A,B,E].map(q=>{const d=rampDirOf({type:'R',cells:m});return[U(d%2?q[2]:q[0]),pan(q[1]*1.0)]}):[[0,pan(.0)],[U(Math.hypot(A[0]-B[0],A[1]-B[1],A[2]-B[2])),pan(0)],[1,pan(sl*k)]];face([A,B,E],uv,1,[0,1,0]);face([dn(A),dn(B),dn(E)],uv,.72,[0,-1,0]);
+      if(plain)face([dn(A),dn(B),B,A],[[0,0],[1,0],[1,1],[0,1]],1,[mx[0]-T/2,0,mx[2]-T/2]);
+      else{const n=[mx[0]-T/2,mx[2]-T/2],nl=Math.hypot(...n),w=.12,o=[n[0]/nl,n[1]/nl],s=q=>[q[0]-o[0]*w,q[1]-.03,q[2]-o[1]*w];bar(s(A),s(B),[o[0]*w,0,o[1]*w],[0,.13,0],i&1,1);
+        if(!ramp){const dx=E[0]-A[0],dz=E[2]-A[2],l=Math.hypot(dx,dz);bar([A[0]+dx*.03,A[1]+(E[1]-A[1])*.03-.02,A[2]+dz*.03],[E[0],E[1]-.02,E[2]],[-dz/l*.09,0,dx/l*.09],[0,.085,0],1,1.02)}}}
+    if(!plain&&!ramp&&mid===H)bar([T/2-.17,mid-.03,T/2],[T/2+.17,mid-.03,T/2],[0,0,.17],[0,.12,0],0,1.04)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P0,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(NR,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(UV,2));g.setAttribute('color',new THREE.Float32BufferAttribute(CO,3));g.setIndex(IX);return g}
+const _shapes=new Map();
+function geoFor(p,plain){const rd=rampDirOf(p),k=p.type+(p.o||'')+(p.type==='S'?p.dir||0:'')+':'+Array.from(cellsOf(p)).join('')+(plain?'-':p.mat);let g=_shapes.get(k);if(!g){g=shapeGeometry(p,p.mat,plain);_shapes.set(k,g)}return g}
+
+function pieceKey(type,i,j,k,o){return type==='W'?`W${o}:${i},${j},${k}`:`${type}:${i},${j},${k}`}
+function pieceEdges(type,i,j,k,o,dir){
+  const e=(a,x,y,z)=>`${a}:${x},${y},${z}`;
+  if(type==='F'||type==='R')return [e('x',i,j,k),e('x',i,j+1,k),e('z',i,j,k),e('z',i+1,j,k)];
+  if(type==='W')return o==='x'?[e('x',i,j,k),e('x',i,j,k+1),e('y',i,j,k),e('y',i+1,j,k)]:[e('z',i,j,k),e('z',i,j,k+1),e('y',i,j,k),e('y',i,j+1,k)];
+  // stairs: low edge at level k, high edge at level k+1
+  if(dir===0)return [e('x',i,j,k),e('x',i,j+1,k+1)];
+  if(dir===1)return [e('z',i,j,k),e('z',i+1,j,k+1)];
+  if(dir===2)return [e('x',i,j+1,k),e('x',i,j,k+1)];
+  return [e('z',i+1,j,k),e('z',i,j,k+1)];
 }
-// visuals: merged box geometry with world-space planar UVs
+// edits can move or cut the edges that hold a piece up: a floor needs a tile left on that side, a raised roof side sits one storey higher
+function pieceEdgesP(p){
+  const rd=rampDirOf(p);if(rd>=0)return pieceEdges('S',p.i,p.j,p.k,'',rd);
+  const all=pieceEdges(p.type,p.i,p.j,p.k,p.o,p.dir),c=cellsOf(p);
+  if(p.type==='F')return all.filter((_,q)=>[c[0]||c[1],c[2]||c[3],c[0]||c[2],c[1]||c[3]][q]);
+  if(p.type==='R'){const h=roofCorners(c),up=pieceEdges('R',p.i,p.j,p.k+1);return all.map((e,q)=>[h[0]&&h[1],h[2]&&h[3],h[0]&&h[2],h[1]&&h[3]][q]?up[q]:e)}
+  if(p.type==='S'){const sp=stairPath(p);if(!sp)return all;
+    // where the path starts and where it ends up
+    const N=pieceEdges('F',p.i,p.j,p.k),X=pieceEdges('F',p.i,p.j,p.k+1),cl=stairModel(sp),W=runTo(p.dir||0),side=(d)=>{const a=W(d[0]*9+1,d[1]*9+1),b=W(1,1),x=a[0]-b[0],z=a[1]-b[1];return z<0?0:z>0?1:x<0?2:3};
+    return [N[side([-cl[0].d[0],-cl[0].d[1]])],X[side(cl[cl.length-1].out)]]}
+  return all}
+// plain merged boxes, used by the ramps on the map
 function boxesGeometry(bs){
   const pos=[],nor=[],uv=[],idx=[];let n=0;
   for(const b of bs){
@@ -1559,57 +1738,17 @@ function boxesGeometry(bs){
   g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));
   g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);return g;
 }
-function wedgeGeometry(q,rd){
-  const x0=q.i*T,z0=q.j*T,y0=q.k*H;
-  const W=(u,w)=>rd===0?[x0+w,z0+u]:rd===1?[x0+u,z0+T-w]:rd===2?[x0+T-w,z0+T-u]:[x0+T-u,z0+w];
-  const V=(u,w,y)=>{const a=W(u,w);return [a[0],y,a[1]]};
-  const Wd=(du,dw)=>{const a=W(du,dw),o=W(0,0);return [a[0]-o[0],0,a[1]-o[1]]};
-  const pos=[],nor=[],uv=[],idx=[];let n=0;const S=1/1.28;
-  const tri=(a,b,c,e)=>{const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];
-    let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;
-    if(nx*e[0]+ny*e[1]+nz*e[2]<0){const t=b;b=c;c=t;nx=-nx;ny=-ny;nz=-nz}
-    const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;
-    for(const p of [a,b,c]){pos.push(p[0],p[1],p[2]);nor.push(nx,ny,nz);
-      const ax=Math.abs(nx),ay=Math.abs(ny),az=Math.abs(nz);
-      if(ay>=ax&&ay>=az)uv.push(p[0]*S,p[2]*S);else if(ax>=az)uv.push(p[2]*S,p[1]*S);else uv.push(p[0]*S,p[1]*S)}
-    idx.push(n,n+1,n+2);n+=3};
-  const quad=(a,b,c,d,e)=>{tri(a,b,c,e);tri(a,c,d,e)};
-  const Ht=y0+H,u1=Wd(1,0);
-  quad(V(0,0,y0),V(0,T,y0),V(T,T,y0),V(T,0,y0),[0,-1,0]);
-  quad(V(T,0,y0),V(T,T,y0),V(T,T,Ht),V(T,0,Ht),u1);
-  tri(V(0,0,y0),V(T,0,y0),V(T,0,Ht),Wd(0,-1));
-  tri(V(0,T,y0),V(T,T,y0),V(T,T,Ht),Wd(0,1));
-  quad(V(0,0,y0),V(0,T,y0),V(T,T,Ht),V(T,0,Ht),[-H*u1[0],T,-H*u1[2]]);
-  const g=new THREE.BufferGeometry();
-  g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
-  g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));
-  g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);return g;
-}
-function geoFor(q,bs){const rd=rampDirOf(q);return rd>=0?wedgeGeometry(q,rd):boxesGeometry(bs||computeBoxes(q))}
-function pieceEdgesP(p){const rd=rampDirOf(p);return rd>=0?pieceEdges('S',p.i,p.j,p.k,'',rd):pieceEdges(p.type,p.i,p.j,p.k,p.o,p.dir)}
-function pieceKey(type,i,j,k,o){return type==='W'?`W${o}:${i},${j},${k}`:`${type}:${i},${j},${k}`}
-function pieceEdges(type,i,j,k,o,dir){
-  const e=(a,x,y,z)=>`${a}:${x},${y},${z}`;
-  if(type==='F'||type==='R')return [e('x',i,j,k),e('x',i,j+1,k),e('z',i,j,k),e('z',i+1,j,k)];
-  if(type==='W')return o==='x'?[e('x',i,j,k),e('x',i,j,k+1),e('y',i,j,k),e('y',i+1,j,k)]:[e('z',i,j,k),e('z',i,j,k+1),e('y',i,j,k),e('y',i,j+1,k)];
-  // stairs: low edge at level k, high edge at level k+1
-  if(dir===0)return [e('x',i,j,k),e('x',i,j+1,k+1)];
-  if(dir===1)return [e('z',i,j,k),e('z',i+1,j,k+1)];
-  if(dir===2)return [e('x',i,j+1,k),e('x',i,j,k+1)];
-  return [e('z',i+1,j,k),e('z',i,j,k+1)];
-}
 const edgeMap=new Map(); // edge -> Set(piece)
-function cellCount(type){return (type==='S'||type==='R')?4:9}
 function makePiece(type,i,j,k,o,dir,mat){
   const p={type,i,j,k,o:o||'',dir:dir||0,mat,key:pieceKey(type,i,j,k,o),cells:new Uint8Array(cellCount(type)).fill(1),
-    maxHp:MAT[mat].hp[PTYPE[type]],prog:0,boxes:[],mesh:null,dead:false,edges:null,t0:performance.now()/1000};
+    maxHp:MAT[mat].hp[PTYPE[type]],prog:0,boxes:[],mesh:null,dead:false,edges:null,t0:performance.now()/1000,pop:performance.now()};
   p.hp=p.maxHp*0.1;p.edges=pieceEdges(type,i,j,k,o,dir);return p;
 }
 function pieceRebuild(p){
   for(const b of p.boxes)removeBox(b);
   p.boxes=computeBoxes(p).map(b=>{b.piece=p;return addBox(b)});
-  if(p.mesh){scene.remove(p.mesh);p.mesh.geometry.dispose()}
-  p.mesh=new THREE.Mesh(geoFor(p,p.boxes),p.prog>=1?pieceMats[p.mat]:buildMats[p.mat]);scene.add(p.mesh);p.mesh.castShadow=p.mesh.receiveShadow=true;
+  if(p.mesh)scene.remove(p.mesh); // shapes are shared, so nothing to free
+  p.mesh=new THREE.Mesh(geoFor(p),p.prog>=1?pieceMats[p.mat]:buildMats[p.mat]);p.mesh.position.set(p.i*T,p.k*H,p.j*T);scene.add(p.mesh);p.mesh.castShadow=p.mesh.receiveShadow=true;
 }
 function addPiece(p){
   pieces.set(p.key,p);for(const e of p.edges){let s=edgeMap.get(e);if(!s){s=new Set();edgeMap.set(e,s)}s.add(p)}
@@ -1620,7 +1759,7 @@ function removePiece(p,fx){
   for(const e of p.edges){const s=edgeMap.get(e);if(s){s.delete(p);if(!s.size)edgeMap.delete(e)}}
   for(const b of p.boxes)removeBox(b);
   if(fx)spawnDebris(p);
-  if(p.mesh){scene.remove(p.mesh);p.mesh.geometry.dispose();p.mesh=null}
+  if(p.mesh){scene.remove(p.mesh);p.mesh=null}
   if(editing&&editing.piece===p)cancelEdit();
 }
 function staticGround(c){return false;
@@ -1651,13 +1790,14 @@ function clearAllPieces(){for(const p of [...pieces.values()])removePiece(p,fals
 
 // debris
 const debris=[];
-const debrisGeo=new THREE.BoxGeometry(.25,.25,.25);
+const debrisGeo=(()=>{const o={};for(const [k,l] of Object.entries({wood:[[1.5,.05,.17],[.8,.05,.16],[.45,.12,.14]],brick:[[.34,.16,.17],[.22,.15,.16],[.12,.1,.11]],metal:[[.9,.035,.5],[.55,.035,.34],[.7,.1,.1]]}))
+  o[k]=l.map(([w,h,d],q)=>{const g=new THREE.BoxGeometry(w,h,d),u=g.attributes.uv,n=u.count,c=new Float32Array(n*3).fill(1),y0=k==='brick'?.06:.3;for(let i=0;i<n;i++)u.setXY(i,u.getX(i)*w/2.56+q*.25,y0+q*.0625*4+u.getY(i)*(k==='brick'?.055:.055));g.setAttribute('color',new THREE.BufferAttribute(c,3));return g});return o})();
 function spawnDebris(p){
   const b=pieceBounds(p),cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2,cz=(b.z0+b.z1)/2;
   for(let n=0;n<10;n++){
-    const m=new THREE.Mesh(debrisGeo,pieceMats[p.mat]);
+    const m=new THREE.Mesh(debrisGeo[p.mat][n%3],pieceMats[p.mat]);m.rotation.set(Math.random()*6,Math.random()*6,0);
     m.position.set(lerp(b.x0,b.x1,Math.random()),lerp(b.y0,b.y1,Math.random()),lerp(b.z0,b.z1,Math.random()));
-    m.scale.setScalar(.5+Math.random()*1.4);scene.add(m);
+    m.scale.setScalar(.8+Math.random()*.6);scene.add(m);
     debris.push({m,v:new THREE.Vector3((Math.random()-.5)*5+(m.position.x-cx),Math.random()*4+1,(Math.random()-.5)*5+(m.position.z-cz)),t:1.2+Math.random()*.6,r:new THREE.Vector3(Math.random()*6,Math.random()*6,0)});
   }
 }
@@ -2033,17 +2173,17 @@ function updateGhost(){
   if(tk!==ghostKey){ghostKey=tk;if(ghostMesh)ghostMesh.visible=false;
     ghostMesh=ghostPool[tk];
     if(!ghostMesh){const tmp={type:cand.type,i:0,j:0,k:0,o:cand.o||'',dir:cand.dir||0,cells:new Uint8Array(cellCount(cand.type)).fill(1)};
-      ghostMesh=ghostPool[tk]=new THREE.Mesh(geoFor(tmp),ghostMat.ok);ghost.add(ghostMesh)}
+      ghostMesh=ghostPool[tk]=new THREE.Mesh(geoFor(tmp,true),ghostMat.ok);const l=new THREE.LineSegments(new THREE.EdgesGeometry(geoFor(tmp,true),25),ghostLine.ok);l.renderOrder=5;ghostMesh.add(l);ghost.add(ghostMesh)}
     ghostMesh.visible=true}
   ghost.position.set(cand.i*T,cand.k*H,cand.j*T);
   if(ghost.userData.ok!==ok){ghost.userData.ok=ok}
-  ghostMesh.material=ok?ghostMat.ok:ghostMat.bad;
+  ghostMesh.material=ok?ghostMat.ok:ghostMat.bad;ghostMesh.children[0].material=ok?ghostLine.ok:ghostLine.bad;
   ghost.visible=true;
 }
 function tryPlace(){
   if(P.mode==='build')cand=computeCandidate(P.piece)||cand;
   if(!cand||!candValid(cand))return false;
-  const p=makePiece(cand.type,cand.i,cand.j,cand.k,cand.o,cand.dir,P.mat);
+  const p=makePiece(cand.type,cand.i,cand.j,cand.k,cand.o,cand.dir,P.mat);p.ow=Net.inMatch&&Net.hasPeers?Net.id:'';
   P.mats[P.mat]=999;addPiece(p);
   // lift the player if a floor/stairs now overlaps their feet
   liftAfterPlace(p);
@@ -2059,121 +2199,157 @@ function updatePieces(dt){
       const full=p.maxHp;p.hp=Math.min(full,Math.max(p.hp,0)+full*0.9*(nprog-before)*(1));
       if((nprog>=1||now-p.t0>.15)&&p.mesh&&p.mesh.material!==pieceMats[p.mat]){p.mesh.material=pieceMats[p.mat]}if(nprog>=1)p.hp=Math.min(p.hp,full)
     }
-    if(p.hitT>0){p.hitT-=dt;if(p.mesh)p.mesh.scale.setScalar(1+(p.hitT>0?.0035:0))}
-    else if(p.mesh&&p.mesh.scale.x!==1)p.mesh.scale.setScalar(1);
+    if(p.hitT>0)p.hitT-=dt;
+    if(p.mesh&&(p.pop||p.hitT>0||p._sc)){ // snaps into place with a little overshoot, and shudders when hit
+      let f=1;if(p.pop){const u=(performance.now()-p.pop)/190;if(u>=1)p.pop=0;else f=1+(u<.55?-.16*(1-u/.55)*(1-u/.55):.022*Math.sin((u-.55)/.45*Math.PI))}
+      if(p.hitT>0)f+=.007*Math.sin(p.hitT*105);
+      const c=p._mid||(p._mid=(b=>[(b.x0+b.x1)/2-p.i*T,(b.y0+b.y1)/2-p.k*H,(b.z0+b.z1)/2-p.j*T])(pieceBounds(p))),q=1-f;p._sc=f!==1;p.mesh.scale.setScalar(f);p.mesh.position.set(p.i*T+c[0]*q,p.k*H+c[1]*q,p.j*T+c[2]*q)}
   }
 }
 
-/* ---------------- editing ---------------- */
-let editing=null,editCursor={x:innerWidth/2,y:innerHeight/2},editDrag=null;
+/* ---------------- editing ----------------
+   Press edit on a piece and it turns into a grid. Click or drag over tiles to select them, press edit again to confirm.
+   Selected tiles are what goes away on walls and floors, the corner that goes up on roofs, and the way up on stairs.
+   Only shapes that exist can be confirmed, everything else turns red. You can edit your own and your team's builds. */
+let editing=null,editCursor={x:innerWidth/2,y:innerHeight/2},editDrag=null,lockCamPose=null;
 const editGroup=new THREE.Group();scene.add(editGroup);
-const editMatBase=new THREE.MeshBasicMaterial({color:0x1d5cff,transparent:true,opacity:.34,depthTest:false,side:THREE.DoubleSide});
-const editMatSel=new THREE.MeshBasicMaterial({color:0x35e6ff,transparent:true,opacity:.78,depthTest:false,side:THREE.DoubleSide});
-const editMatBad=new THREE.MeshBasicMaterial({color:0xff3b3b,transparent:true,opacity:.75,depthTest:false,side:THREE.DoubleSide});
-const editLineMat=new THREE.LineBasicMaterial({color:0xcff6ff,transparent:true,opacity:.7,depthTest:false});const editLineGeo=new THREE.EdgesGeometry(new THREE.PlaneGeometry(1,1));
-const editMatHov=new THREE.MeshBasicMaterial({color:0x7fb2ff,transparent:true,opacity:.6,depthTest:false,side:THREE.DoubleSide});
-function editPlane(p){ // returns {origin,u,v,nU,nV,normal} world frame for the grid
-  const O=new THREE.Vector3(),U=new THREE.Vector3(),V=new THREE.Vector3();let nU=3,nV=3;
-  if(p.type==='W'){const r=wallRect(p);if(r.ax==='x'){O.set(r.a0,p.k*H,r.c);U.set(T,0,0)}else{O.set(r.c,p.k*H,r.a0);U.set(0,0,T)}V.set(0,H,0)}
-  else if(p.type==='F'){O.set(p.i*T,p.k*H+0.02,p.j*T);U.set(T,0,0);V.set(0,0,T)}
-  else if(p.type==='R'){nU=2;nV=2;O.set(p.i*T,p.k*H+RH*0.5,p.j*T);U.set(T,0,0);V.set(0,0,T)}
-  else{nU=2;nV=2;const x0=p.i*T,z0=p.j*T,y0=p.k*H+H*0.5;
-    if(p.dir===0){O.set(x0,y0,z0);U.set(T,0,0);V.set(0,0,T)}
-    else if(p.dir===2){O.set(x0+T,y0,z0+T);U.set(-T,0,0);V.set(0,0,-T)}
-    else if(p.dir===1){O.set(x0,y0,z0+T);U.set(0,0,-T);V.set(T,0,0)}
-    else{O.set(x0+T,y0,z0);U.set(0,0,T);V.set(-T,0,0)}}
-  return {O,U,V,nU,nV};
-}
+const EM=(()=>{
+  const tex=draw=>{const c=document.createElement('canvas');c.width=c.height=128;draw(c.getContext('2d'));const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t};
+  const tile=(fill,edge,w)=>tex(x=>{x.beginPath();x.roundRect(5,5,118,118,9);x.fillStyle=fill;x.fill();x.lineWidth=w;x.strokeStyle=edge;x.beginPath();x.roundRect(5+w/2,5+w/2,118-w,118-w,7);x.stroke()});
+  const arrow=(fill,edge,ink)=>tex(x=>{x.beginPath();x.roundRect(5,5,118,118,9);x.fillStyle=fill;x.fill();x.lineWidth=7;x.strokeStyle=edge;x.beginPath();x.roundRect(8.5,8.5,111,111,7);x.stroke();x.fillStyle=ink;x.beginPath();x.moveTo(64,98);x.lineTo(98,58);x.lineTo(77,58);x.lineTo(77,28);x.lineTo(51,28);x.lineTo(51,58);x.lineTo(30,58);x.closePath();x.fill()});
+  const mat=t=>new THREE.MeshBasicMaterial({map:t,transparent:true,depthTest:false,depthWrite:false,side:THREE.DoubleSide,toneMapped:false,fog:false});
+  return{off:mat(tile('rgba(28,108,255,.50)','rgba(150,205,255,.95)',5)),hover:mat(tile('rgba(80,160,255,.72)','rgba(255,255,255,1)',7)),
+    on:mat(tile('rgba(190,232,255,.12)','rgba(255,255,255,.85)',5)),onHover:mat(tile('rgba(220,244,255,.30)','rgba(255,255,255,1)',7)),
+    bad:mat(tile('rgba(255,48,48,.50)','rgba(255,190,180,.95)',6)),way:mat(arrow('rgba(120,205,255,.62)','rgba(255,255,255,1)','rgba(255,255,255,.98)')),wayBad:mat(arrow('rgba(255,48,48,.55)','rgba(255,190,180,1)','rgba(255,255,255,.95)')),
+    holo:new THREE.MeshBasicMaterial({color:0x4aa8ff,transparent:true,opacity:.24,depthWrite:false,fog:false})}})();
+const canEdit=p=>!p.ow||p.ow===Net.id||Net.sameTeam(p.ow);
+
+// the four world corners of a tile (bottom left, bottom right, top right, top left as you select it)
+function tileQuad(p,idx,cells){
+  const n=NG[p.type],r=(idx/n)|0,c=idx%n,x=p.i*T,y=p.k*H,z=p.j*T,u0=c/n,u1=(c+1)/n,v0=r/n,v1=(r+1)/n,q=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]];
+  if(p.type==='W')return q.map(([u,v])=>p.o==='x'?new THREE.Vector3(x+u*T,y+v*H,z):new THREE.Vector3(x,y+v*H,z+u*T));
+  if(p.type==='F')return q.map(([u,v])=>new THREE.Vector3(x+u*T,y+.03,z+v*T));
+  if(p.type==='S'){const W=runTo(p.dir||0);return q.map(([u,v])=>{const a=W(v*T,u*T);return new THREE.Vector3(x+a[0],y+v*H+.16,z+a[1])})}
+  const h=roofCorners(cells||cellsOf(p));return q.map(([u,v])=>new THREE.Vector3(x+u*T,y+roofH(h,u,v)+.05,z+v*T))}
+// a roof tile bends along the line from its corner to the middle, so split it there
+const TRI=idx=>idx===1||idx===2?[[0,1,3],[1,2,3]]:[[0,1,2],[0,2,3]];
+const _e1=new THREE.Vector3(),_e2=new THREE.Vector3(),_eh=new THREE.Vector3(),_es=new THREE.Vector3(),_eq=new THREE.Vector3();
+function rayTri(o,d,a,b,c){_e1.subVectors(b,a);_e2.subVectors(c,a);_eh.crossVectors(d,_e2);const k=_e1.dot(_eh);if(Math.abs(k)<1e-9)return -1;
+  _es.subVectors(o,a);const u=_es.dot(_eh)/k;if(u<-1e-6||u>1+1e-6)return -1;_eq.crossVectors(_es,_e1);const v=d.dot(_eq)/k;if(v<-1e-6||u+v>1+1e-6)return -1;const t=_e2.dot(_eq)/k;return t>1e-4?t:-1}
+// which tile of a piece a ray goes through -> {t, idx}
+function tileHit(p,o,d,cells){let best=null;
+  for(let i=0;i<NG[p.type]*NG[p.type];i++){const q=tileQuad(p,i,cells);for(const [a,b,c] of p.type==='R'?TRI(i):TRI(0)){const t=rayTri(o,d,q[a],q[b],q[c]);if(t>0&&(!best||t<best.t))best={t,idx:i}}}
+  return best}
+
+/* what a selection turns the piece into, or null if there is no such shape */
+function editResult(e){const p=e.piece;
+  if(p.type==='S'){if(!e.path.length)return e.reset?fullCells('S'):Uint8Array.from(cellsOf(p));const s=pathShape(e.path);if(!s)return null;
+    if(s[1]===4&&s[0]===1)return fullCells('S'); // straight up the way it already faces
+    const c=new Uint8Array(9);s.forEach((t,k)=>c[t]=k+1);return c}
+  const c=new Uint8Array(e.sel.length);let kept=0;for(let i=0;i<c.length;i++)if(!e.sel[i]){c[i]=1;kept++}
+  if(!kept)return null;
+  return p.type!=='W'||kept===9||wallEdit(c)?c:null}
+// kept for the callers that check a mask
+function editValid(p,sel){return !!editResult({piece:p,sel:Uint8Array.from(sel),path:editing&&editing.path||[],reset:true})}
+
 function startEdit(p){
-  cancelEdit();editing={piece:p,sel:new Uint8Array(p.cells.length),hover:-1,plane:editPlane(p),quads:[]};
-  for(let i=0;i<p.cells.length;i++)editing.sel[i]=p.cells[i]?0:1;
-  const pl=editing.plane;
-  for(let r=0;r<pl.nV;r++)for(let c=0;c<pl.nU;c++){
-    const q=new THREE.Mesh(new THREE.PlaneGeometry(1,1),editMatBase);
-    const cu=(c+.5)/pl.nU,cv=(r+.5)/pl.nV;
-    const pos=pl.O.clone().addScaledVector(pl.U,cu).addScaledVector(pl.V,cv);
-    q.position.copy(pos);
-    const su=pl.U.length()/pl.nU*.94,sv=pl.V.length()/pl.nV*.94;
-    const ux=pl.U.clone().normalize(),vx=pl.V.clone().normalize(),nx=new THREE.Vector3().crossVectors(ux,vx);
-    q.matrix.makeBasis(ux,vx,nx);q.quaternion.setFromRotationMatrix(q.matrix);q.scale.set(su,sv,1);q.renderOrder=20;
-    editGroup.add(q);editing.quads.push(q);
-  }
-  $('editcur').style.display='block';editCursor.x=innerWidth/2;editCursor.y=innerHeight/2;
-  $('editcur').style.transform=`translate(${editCursor.x}px,${editCursor.y}px)`;
-  refreshEditVisual();
-}
-let lockCamPose=null;
-function editDim(p){return (p.type==='S'||p.type==='R')?2:3}
-// fortnite-style rule: something must remain and it must be one connected piece
-function editValid(p,sel){const n=editDim(p),N=n*n;let st=-1,kept=0;for(let i=0;i<N;i++)if(!sel[i]){kept++;if(st<0)st=i}
-  if(!kept)return false;const seen=new Uint8Array(N),stack=[st];seen[st]=1;let c=0;
-  while(stack.length){const a=stack.pop();c++;const r=(a/n)|0,col=a%n;
-    for(const [dr,dc] of [[1,0],[-1,0],[0,1],[0,-1]]){const rr=r+dr,cc=col+dc;if(rr<0||cc<0||rr>=n||cc>=n)continue;const b=rr*n+cc;if(!sel[b]&&!seen[b]){seen[b]=1;stack.push(b)}}}
-  return c===kept}
+  cancelEdit();const c=cellsOf(p),sp=p.type==='S'?stairPath(p):null;
+  editing={piece:p,sel:Uint8Array.from(c,v=>v?0:1),path:p.type==='S'?(sp||[]):null,old:true,hover:-1,tiles:[],prev:null,ray:null};
+  for(let i=0;i<c.length;i++){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(12),3));g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array([0,0,1,0,1,1,0,1]),2));
+    g.setIndex(p.type==='R'?TRI(i).flat():[0,1,2,0,2,3]);const m=new THREE.Mesh(g,EM.off);m.frustumCulled=false;m.renderOrder=20;editGroup.add(m);editing.tiles.push(m)}
+  editGroup.visible=true;if(p.mesh)p.mesh.visible=false;
+  editCursor.x=innerWidth/2;editCursor.y=innerHeight/2;const cu=$('editcur');cu.style.display='block';cu.style.transform=`translate(${editCursor.x}px,${editCursor.y}px)`;
+  refreshEditVisual()}
+
 function refreshEditVisual(){
-  if(!editing)return;
-  if(editing.path&&!editing.closing)editing.bad=editing.path.length>0&&!stairPathValid(editing.path);
-  editing.quads.forEach((q,i)=>{q.material=editing.sel[i]?(editing.bad?editMatBad:editMatSel):(editing.hover===i?editMatHov:editMatBase)});
-  const p=editing.piece,sig=editing.sel.join('');
-  if(sig!==editing.sig){editing.sig=sig;
-    if(editing.prev){editGroup.remove(editing.prev);editing.prev.geometry.dispose();editing.prev=null}
-    if(editing.path){const pa=editing.path,ok=stairPathValid(pa),show=ok||editing.reset;if(p.mesh)p.mesh.visible=false;
-      if(show){const cells=new Uint8Array(9);if(ok)pa.forEach((c,k)=>{cells[c]=k+1});else cells.fill(1);
-        const m=new THREE.Mesh(geoFor({type:p.type,i:p.i,j:p.j,k:p.k,o:p.o,dir:p.dir,cells}),ghostMat.ok);m.renderOrder=18;editGroup.add(m);editing.prev=m}return}
-    if(p.mesh)p.mesh.visible=false}
+  const e=editing;if(!e)return;const p=e.piece,res=editResult(e);if(!e.closing)e.bad=!res;
+  const busy=!!(e.path&&e.path.length&&!pathShape(e.path)),bad=e.bad&&(e.closing||!e.path); // a stair path is still being drawn, no need to shout yet
+  if(p.mesh)p.mesh.visible=false;
+  // see-through model of what you will get
+  const key=res?Array.from(res).join(''):'';if(key!==e.key){e.key=key;if(e.prev)editGroup.remove(e.prev);e.prev=null;
+    if(res){const m=new THREE.Mesh(geoFor({...p,cells:res}),EM.holo);m.position.set(p.i*T,p.k*H,p.j*T);m.renderOrder=18;editGroup.add(m);e.prev=m}
+    if(p.type==='R'||!e.placed)for(let i=0;i<e.tiles.length;i++){const q=tileQuad(p,i,res||undefined),a=e.tiles[i].geometry.attributes.position,mx=(q[0].x+q[1].x+q[2].x+q[3].x)/4,my=(q[0].y+q[1].y+q[2].y+q[3].y)/4,mz=(q[0].z+q[1].z+q[2].z+q[3].z)/4,s=.955;
+      q.forEach((v,k)=>a.setXYZ(k,mx+(v.x-mx)*s,my+(v.y-my)*s,mz+(v.z-mz)*s));a.needsUpdate=true}
+    e.placed=1}
+  for(let i=0;i<e.tiles.length;i++){const m=e.tiles[i],h=e.hover===i;let k=-1;if(e.path)k=e.path.indexOf(i);const on=e.path?k>=0:!!e.sel[i];
+    m.material=e.path&&on?(bad?EM.wayBad:EM.way):bad&&on?EM.bad:on?(h?EM.onHover:EM.on):h?EM.hover:EM.off;
+    if(e.path){ // turn the arrow the way the path goes
+      const a=e.path[k],b=e.path[k+1],f=k>0?e.path[k-1]:-1,u=on&&(b!=null?[((b/3)|0)-((a/3)|0),b%3-a%3]:f>=0?[((a/3)|0)-((f/3)|0),a%3-f%3]:[1,0])||[1,0],t=u[0]>0?0:u[0]<0?2:u[1]>0?1:3,U=[[0,1],[1,1],[1,0],[0,0]],at=m.geometry.attributes.uv;
+      if(m._t!==t){m._t=t;for(let q=0;q<4;q++){const w=U[(q+[0,3,2,1][t])%4];at.setXY(q,w[0],w[1])}at.needsUpdate=true}}}
 }
 function cancelEdit(){
-  if(!editing)return;if(editing.prev){editGroup.remove(editing.prev);editing.prev.geometry.dispose()}if(editing.piece.mesh)editing.piece.mesh.visible=true;for(const q of editing.quads){editGroup.remove(q);q.geometry.dispose()}
-  editing=null;editDrag=null;$('editcur').style.display='none';lockCamPose=null;
-}
+  const e=editing;if(!e)return;if(e.prev)editGroup.remove(e.prev);for(const m of e.tiles){editGroup.remove(m);m.geometry.dispose()}
+  if(e.piece.mesh)e.piece.mesh.visible=true;editing=null;editDrag=null;lockCamPose=null;$('editcur').style.display='none';
+  P.noFire=!!btn[0]; // the click that finished an edit must not also shoot
+  if(e.back&&!e.stay&&P.mode==='build'){P.mode='weapon';P.swapT=.05;syncHud()}}
+function setCells(p,c){
+  p.cells=c;for(const e of p.edges){const q=edgeMap.get(e);if(q){q.delete(p);if(!q.size)edgeMap.delete(e)}}
+  p.edges=pieceEdgesP(p);for(const e of p.edges){let q=edgeMap.get(e);if(!q){q=new Set();edgeMap.set(e,q)}q.add(p)}
+  p.pop=performance.now();pieceRebuild(p);p._mm=null;integrityCheck()}
 function confirmEdit(){
-  if(!editing||editing.closing)return;const p=editing.piece;
-  if(!p.dead){const nc=new Uint8Array(p.cells.length);let ch=false;
-    for(let i=0;i<nc.length;i++){nc[i]=editing.sel[i]?0:1;if(nc[i]!==p.cells[i])ch=true}
-    if(editing.path){nc.fill(0);const pa=editing.path;if(pa.length){pa.forEach((c,k)=>{nc[c]=k+1});ch=true}else if(editing.reset){nc.fill(1);ch=nc.join()!==p.cells.join()}else ch=false}
-    if(ch){
-      if(!editValid(p,editing.sel)){const ed=editing;ed.closing=true;ed.bad=true;SND.play('empty');refreshEditVisual();setTimeout(()=>{if(editing===ed)cancelEdit()},300);return}
-      p.cells=nc;SND.play('build_confirm');
-      for(const e of p.edges){const q=edgeMap.get(e);if(q){q.delete(p);if(!q.size)edgeMap.delete(e)}}
-      p.edges=pieceEdgesP(p);for(const e of p.edges){let q=edgeMap.get(e);if(!q){q=new Set();edgeMap.set(e,q)}q.add(p)}
-      pieceRebuild(p);p._mm=null;integrityCheck();
-    }}
-  cancelEdit();
-}
+  const e=editing;if(!e||e.closing)return;const p=e.piece,c=p.dead?null:editResult(e);
+  if(!p.dead&&!c){e.closing=true;e.bad=true;editDrag=null;SND.play('empty');refreshEditVisual();setTimeout(()=>{if(editing===e)cancelEdit()},260);return}
+  if(c&&c.join()!==p.cells.join())setCells(p,c);
+  cancelEdit()}
+// back to the full piece. With "confirm on release" on, a reset is confirmed by itself
+function resetEdit(now){const e=editing;if(!e||e.closing)return;editDrag=null;e.sel.fill(0);if(e.path)e.path=[];e.reset=e.didReset=true;e.old=false;SND.play('build_select');refreshEditVisual();if(now&&SET.editRelease)confirmEdit()}
+
+/* stairs: draw the way up, going back over the last tile takes it off again */
+const nextTo=(a,b)=>Math.abs(((a/3)|0)-((b/3)|0))+Math.abs(a%3-b%3)===1;
+function drawPath(i){const e=editing,w=e.path,last=w[w.length-1];if(i===last)return false;
+  if(w.length>1&&i===w[w.length-2]){w.pop();return true}
+  if(!w.length||w.length<7&&!w.includes(i)&&nextTo(last,i)){w.push(i);return true}
+  return false}
+function paintTile(i){const e=editing;if(!e||e.closing||i<0)return;let ch=false;
+  if(e.path)ch=drawPath(i);else if(e.sel[i]!==editDrag.val){e.sel[i]=editDrag.val;ch=true}
+  if(ch){e.reset=false;SND.play('build_select');refreshEditVisual()}}
+function beginEditDrag(i){const e=editing;if(!e||e.closing||i<0)return;editDrag={val:e.sel[i]?0:1,cells:editResult(e)||undefined}; // roofs move while you select, so aim at the shape from before the drag
+  if(e.path)e.path=[];e.old=false;paintTile(i)}
+function endEditDrag(){if(editDrag&&editing&&!editing.closing)editAim();const d=editDrag;editDrag=null;if(!d||!editing||editing.closing)return;refreshEditVisual();if(SET.editRelease)confirmEdit()}
+
+const _hr=new THREE.Raycaster(),_hv2=new THREE.Vector2(),_hd=new THREE.Vector3(),_ho=new THREE.Vector3();
 function editHover(){
-  if(!editing)return;
-  const pl=editing.plane;
-  const ndc=new THREE.Vector2(editCursor.x/innerWidth*2-1,-(editCursor.y/innerHeight*2-1));
-  const rc=new THREE.Raycaster();rc.setFromCamera(ndc,camera);
-  const n=new THREE.Vector3().crossVectors(pl.U,pl.V).normalize();
-  const den=rc.ray.direction.dot(n);let idx=-1;
-  if(Math.abs(den)>1e-5){const t=pl.O.clone().sub(rc.ray.origin).dot(n)/den;
-    if(t>0){const pt=rc.ray.origin.clone().addScaledVector(rc.ray.direction,t).sub(pl.O);
-      const u=pt.dot(pl.U)/pl.U.lengthSq(),v=pt.dot(pl.V)/pl.V.lengthSq();
-      if(u>=0&&u<1&&v>=0&&v<1)idx=Math.floor(v*pl.nV)*pl.nU+Math.floor(u*pl.nU)}}
-  if(idx!==editing.hover){editing.hover=idx;
-    if(editDrag&&idx>=0&&!editing.closing){editing.sel[idx]=editDrag.val}
-    refreshEditVisual()}
-}
-function lookedPiece(maxD){
-  const o=camera.position.clone(),d=new THREE.Vector3();camera.getWorldDirection(d);
-  let best=maxD,bp=null;
-  for(const p of pieces.values()){
-    const bb=pieceBounds(p);const t=rayBox(o.x,o.y,o.z,d.x,d.y,d.z,bb,best);
-    if(t>=0&&t<best){// make sure it is near the player
-      best=t;bp=p}}
-  return bp;
-}
-function nearestPiece(maxD){ // forgiving pick: closest piece to the aim line when nothing is exactly under the crosshair
-  const o=camera.position.clone(),d=new THREE.Vector3();camera.getWorldDirection(d);let best=3.2,bp=null;const c=new THREE.Vector3();
-  for(const p of pieces.values()){if(!(p.prog>0))continue;const bb=pieceBounds(p);c.set((bb.x0+bb.x1)/2,(bb.y0+bb.y1)/2,(bb.z0+bb.z1)/2);
-    const v=c.clone().sub(o),t=v.dot(d);if(t<0||t>maxD+4)continue;const dist=v.addScaledVector(d,-t).length();if(dist<best){best=dist;bp=p}}
+  const e=editing;if(!e)return;_hv2.set(editCursor.x/innerWidth*2-1,1-editCursor.y/innerHeight*2);_hr.setFromCamera(_hv2,camera);
+  const o=_hr.ray.origin,d=_hr.ray.direction,cells=editDrag?editDrag.cells:editResult(e)||undefined,h=tileHit(e.piece,o,d,cells),i=h?h.idx:-1;
+  if(e.pre&&!btn[0])e.pre=false;
+  if(e.pre&&i>=0&&!editDrag){e.pre=false;beginEditDrag(i)}
+  // a quick flick skips over tiles between two frames, so walk along the way the aim went
+  if(editDrag&&!e.closing){const a=e.ray;if(a&&a.drag===editDrag){const n=Math.min(48,Math.ceil(a.d.angleTo(d)/.012));for(let k=1;k<n;k++){_hd.copy(a.d).lerp(d,k/n).normalize();_ho.copy(a.o).lerp(o,k/n);const q=tileHit(e.piece,_ho,_hd,cells);if(q)paintTile(q.idx)}}
+    if(editing!==e)return;paintTile(i);e.ray={drag:editDrag,o:o.clone(),d:d.clone()}}
+  if(i!==e.hover){e.hover=i;refreshEditVisual()}}
+
+// clicks and keys land between two frames, so bring the camera up to date before using it
+const aimNow=()=>{updateCamera(0);camera.updateMatrixWorld()},editAim=()=>{aimNow();editHover()};
+
+// the piece you are aiming at
+const _po=new THREE.Vector3(),_pd=new THREE.Vector3();
+function pickPiece(){
+  aimNow();_po.copy(camera.position);camera.getWorldDirection(_pd);
+  // the camera sits behind you: ignore anything between it and your body
+  const near=Math.max(0,(P.pos.x-_po.x)*_pd.x+(P.pos.y+1.2-_po.y)*_pd.y+(P.pos.z-_po.z)*_pd.z-.45),far=p=>{const b=pieceBounds(p);return Math.hypot(P.pos.x-(b.x0+b.x1)/2,P.pos.z-(b.z0+b.z1)/2)};
+  let best=near+T*2.2,bp=null;
+  for(const p of pieces.values()){if(!(p.prog>0)||p.dead||far(p)>T*2)continue;
+    let h=tileHit(p,_po,_pd);if(p.type==='R'){const g=tileHit(p,_po,_pd,fullCells('R'));if(g&&(!h||g.t<h.t))h=g}
+    if(h&&h.t>=near&&h.t<best){best=h.t;bp=p}}
+  if(!bp){let bd=2.1;for(const p of pieces.values()){if(!(p.prog>0)||p.dead||!canEdit(p)||far(p)>T*1.6)continue;const b=pieceBounds(p),v=_es.set((b.x0+b.x1)/2,(b.y0+b.y1)/2,(b.z0+b.z1)/2).sub(_po),t=v.dot(_pd);if(t<near||t>T*2)continue;const q=v.addScaledVector(_pd,-t).length();if(q<bd){bd=q;bp=p}}}
   return bp}
+window.__pickPiece=pickPiece;
+/* simple edit: one press does the edit under your crosshair, one more puts the piece back */
+const SIMPLE={W:{4:[4],1:[1,4],3:[3],5:[5],0:[0,3],2:[2,5],7:[6,7,8],6:[3,6,7],8:[5,7,8]}};
+function simpleEdit(p){
+  const h=tileHit(p,camera.position,_pd),e=editing;if(cellsOf(p).some(v=>v!==1)){resetEdit(false);confirmEdit();return}
+  if(!h){cancelEdit();return}
+  if(e.path){const c=h.idx%3;e.path=c===1?[7,4,1]:c===0?[0,3,6]:[2,5,8]}else{e.sel.fill(0);for(const t of p.type==='W'?SIMPLE.W[h.idx]:[h.idx])e.sel[t]=1}
+  confirmEdit()}
 function toggleEdit(){
-  if(editing){confirmEdit();return}
-  if(P.mode!=='build'){/* switching into build mode to edit is allowed */ setMode('build')}
-  let p=lookedPiece(14);if(!p)p=nearestPiece(10);if(p&&p.prog>0)startEdit(p);
-}
+  if(editing&&editing.closing)cancelEdit(); // refused a moment ago, start over right away
+  if(editing){if(editDrag)editAim();confirmEdit();return}
+  if(P.dead)return;const p=pickPiece();if(!p)return;
+  if(!canEdit(p)){SND.play('empty');return}
+  const gun=P.mode==='weapon';if(gun)setMode('build');
+  startEdit(p);if(!editing)return;editing.back=gun;
+  if(SET.simpleEdit&&!Net.ranked){simpleEdit(p);return}
+  editing.pre=!!btn[0]} // click already held: start selecting right away
 
 /* =====================================================================
    BOTS / PROPS
@@ -2425,7 +2601,7 @@ function setMode(m){
 }
 function selectWeapon(w){
   if(P.mode==='build')P.mode='weapon';
-  if(w!==P.cur){P.weap[P.cur].rel=P.weap[P.cur].rel>0?0:P.weap[P.cur].rel;P.cur=w;P.swapT=w==='pick'?.1:.35;P.swingT=0;P.swHit=0}
+  if(w!==P.cur){P.weap[P.cur].rel=P.weap[P.cur].rel>0?0:P.weap[P.cur].rel;P.cur=w;P.swapT=w==='pick'?.08:.24;P.swingT=0;P.swHit=0}
   cancelEdit();syncHud();
 }
 function selectPiece(t){if(P.mode!=='build'){P.mode='build';P.swapT=.05;cancelEdit()}P.piece=t;syncHud()}
@@ -2454,7 +2630,7 @@ function hudInit(){
   updateBuildKeys();
   HUDapi.onMapDraw=drawMinimap;
   try{const dm=[],g0=new THREE.BoxGeometry(.01,.01,.01);
-    for(const m of [...Object.values(pieceMats),...Object.values(buildMats),ghostMat.ok,ghostMat.bad,editMatBase,editMatSel,editMatHov,editMatBad]){const o=new THREE.Mesh(g0,m);o.frustumCulled=false;o.position.set(P.pos.x,P.pos.y+1,P.pos.z);scene.add(o);dm.push(o)}
+    for(const m of [...Object.values(pieceMats),...Object.values(buildMats),ghostMat.ok,ghostMat.bad,...Object.values(EM)]){const o=new THREE.Mesh(g0,m);o.frustumCulled=false;o.position.set(P.pos.x,P.pos.y+1,P.pos.z);scene.add(o);dm.push(o)}
     renderer.render(scene,camera);for(const o of dm)scene.remove(o);g0.dispose()}catch(e){}
   try{const d=win.document;
     // anchor HUD groups to screen corners (fortnite style) instead of one centred 16:9 box
@@ -2546,7 +2722,7 @@ function onAction(a){
     case 'edit':toggleEdit();break;
     case 'crouch':if(SET.toggleCrouch&&P.grounded&&P.sliding<=0)P.crouchTog=!P.crouchTog;
       break;
-    case 'ads':if(editing){editing.didReset=true;for(let i=0;i<editing.sel.length;i++)editing.sel[i]=0;if(editing.path){editing.path=[];editing.reset=true}refreshEditVisual()}break;
+    case 'ads':if(editing)resetEdit(false);break;
   }
 }
 function onActionUp(a){
@@ -2570,15 +2746,14 @@ canvas.addEventListener('mousedown',e=>{
   if(!locked)lockPointer();
   btn[e.button]=true;
   for(const a of actionsFor('Mouse'+e.button))onAction(a);
-  if(e.button===0&&editing&&!editing.closing){if(editing.hover>=0)beginEditDrag(editing.hover);else editing.pre=true}
+  if(e.button===0&&editing&&!editing.closing){editAim();if(editing.hover>=0)beginEditDrag(editing.hover);else editing.pre=true}
   e.preventDefault();
 });
-function beginEditDrag(h){if(editing.path){editDrag={val:1};stairDrag(h,true)}else{SND.play('build_select');editDrag={val:editing.sel[h]?0:1};editing.sel[h]=editDrag.val;refreshEditVisual()}}
-function endEditDrag(){const d=editDrag;editDrag=null;if(d&&editing&&SET.editRelease&&!editing.closing)confirmEdit()}
 addEventListener('mouseup',e=>{btn[e.button]=false;if(e.button===0)endEditDrag();
   if(e.button===2&&editing&&editing.didReset&&SET.editRelease&&!editDrag&&!editing.closing)confirmEdit()});
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('wheel',e=>{if(!started||menuOpen())return;e.preventDefault();
+  if(editing){if(SET.wheelReset!==false)resetEdit(true);return}
   const order=['pick','scar','pump','sniper'];let i=order.indexOf(P.cur);i=(i+(e.deltaY>0?1:-1)+4)%4;selectWeapon(order[i])},{passive:false});
 document.addEventListener('mousemove',e=>{
   if(!locked)return;
@@ -2721,7 +2896,7 @@ function update(dt){
   const rr=Math.min(1,dt*9);
   if(P.recoilY||P.recoilX){const sY=P.recoilY*rr;camPitch=clamp(camPitch+sY,-1.25,1.25);P.recoilY-=sY;P.recoilX-=P.recoilX*rr;camYaw+=P.recoilX*rr*.5}
   updateGhost();
-  if(editing){editHover();const q=editing.piece,bb=pieceBounds(q),far=Math.hypot(P.pos.x-(bb.x0+bb.x1)/2,P.pos.z-(bb.z0+bb.z1)/2)>T*2.6;if(q.dead||far)cancelEdit()}
+  if(editing){{const q=editing.piece,bb=pieceBounds(q),far=Math.hypot(P.pos.x-(bb.x0+bb.x1)/2,P.pos.z-(bb.z0+bb.z1)/2)>T*2.4;if(q.dead||far||P.dead)cancelEdit()}}
   updatePieces(dt);
   updateDebris(dt);updateTracers(dt);updateFloaters(dt);
   const alive=updateBots(dt);
@@ -2740,6 +2915,7 @@ function update(dt){
   try{const _c=document.getElementById('cross');if(_c)_c.style.setProperty('--g',(P.ads?3:6+Math.min(7,Math.hypot(P.vel.x,P.vel.z)*.9)+(P.grounded?0:4)).toFixed(1)+'px')}catch(e){}
   // camera
   updateCamera(dt);
+  if(editing){camera.updateMatrixWorld();editHover()}
 }
 function applyUpperBody(){
   if(!modelReady)return;
@@ -2902,7 +3078,7 @@ const Draw=(()=>{
   const cl=u=>Math.max(0,Math.min(1,u)),sm=u=>{u=cl(u);return u*u*(3-2*u)};
   // `prev` is what was in the hands before (null after building)
   function start(S,bn,x,y,z,yaw,want,prev){axes(yaw);
-    S.wt=want;S.drT=S.drD=prev?.42:.34;
+    S.wt=want;S.drT=S.drD=prev?.25:.2;
     if(!prev||!S.hr){S.hr=loc(V(),bn.hand_r,x,y,z);S.hl=loc(V(),bn.hand_l,x,y,z)}
     S.fr=S.hr.clone();S.fl=S.hl.clone()}
   function keep(S,bn,x,y,z,yaw){axes(yaw);if(!S.hr){S.hr=V();S.hl=V()}loc(S.hr,bn.hand_r,x,y,z);loc(S.hl,bn.hand_l,x,y,z)}
@@ -3162,7 +3338,6 @@ $('play').addEventListener('click',()=>{if(S27.lobby){closeMenu();return}started
 /* =====================================================================
    BOOT
    ===================================================================== */
-window.__TOUCH=(matchMedia('(pointer:coarse)').matches&&matchMedia('(hover:none)').matches)||/[?&]touch=1/.test(location.search)||!!window.__forceTouch;
 
 /* ================================================================
    v27 :: ONLINE (lobby codes), REMOTE PLAYERS, LOBBY
@@ -3395,17 +3570,14 @@ const Net={
 window.Net=Net;
 
 function pieceHash(){let h=pieces.size;for(const [k,p] of pieces){let x=0;for(let i=0;i<k.length;i++)x=(x*31+k.charCodeAt(i))|0;h=(h+x)|0}return h}
-function snapPieces(){return [...pieces.values()].map(p=>({type:p.type,i:p.i,j:p.j,k:p.k,o:p.o,dir:p.dir,mat:p.mat,cells:Array.from(p.cells)}))}
+function snapPieces(){return [...pieces.values()].map(p=>({type:p.type,i:p.i,j:p.j,k:p.k,o:p.o,dir:p.dir,mat:p.mat,ow:p.ow||'',cells:Array.from(p.cells)}))}
 function applyRemotePiece(d){
   const key=pieceKey(d.type,d.i,d.j,d.k,d.o);if(pieces.has(key))return;
-  const p=makePiece(d.type,d.i,d.j,d.k,d.o,d.dir,d.mat);
-  if(d.cells){p.cells=Uint8Array.from(d.cells);p.edges=pieceEdgesP(p);if(d.cells.some(c=>!c))p.t0=performance.now()/1000-999}
+  const p=makePiece(d.type,d.i,d.j,d.k,d.o,d.dir,d.mat);p.ow=d.ow||d.from||'';
+  if(d.cells&&d.cells.length===p.cells.length){p.cells=Uint8Array.from(d.cells);p.edges=pieceEdgesP(p);if(d.cells.some(c=>!c))p.t0=performance.now()/1000-999}
   addPiece(p)}
 function applyRemoteEdit(m){
-  const p=pieces.get(m.key);if(!p)return;p.cells=Uint8Array.from(m.cells);
-  for(const e of p.edges){const q=edgeMap.get(e);if(q){q.delete(p);if(!q.size)edgeMap.delete(e)}}
-  p.edges=pieceEdgesP(p);for(const e of p.edges){let q=edgeMap.get(e);if(!q){q=new Set();edgeMap.set(e,q)}q.add(p)}
-  pieceRebuild(p);p._mm=null;integrityCheck()}
+  const p=pieces.get(m.key);if(!p||!Array.isArray(m.cells)||m.cells.length!==p.cells.length)return;setCells(p,Uint8Array.from(m.cells,v=>Math.max(0,Math.min(9,v|0))))}
 function onKill(m){
   const k=m.by?Net.nameOf(m.by):'The storm',v=Net.nameOf(m.victim);
   const verb={pump:'shotgunned',scar:'assaulted',sniper:'sniped',pick:'harvested'}[m.w]||'eliminated';
@@ -3800,7 +3972,7 @@ function makeLand(){
   const mat=new THREE.MeshLambertMaterial({vertexColors:true});
   const land=new THREE.Mesh(geo(pos,col),mat);land.frustumCulled=false;g.add(land);
   // two kinds of tree, each one mesh drawn many times
-  const join=parts=>{const p=[],k=[];for(const [o,hex,sh] of parts){const q=o.toNonIndexed().attributes.position;c.setHex(hex);let lo=1e9,hi=-1e9;for(let i=0;i<q.count;i++){lo=Math.min(lo,q.getY(i));hi=Math.max(hi,q.getY(i))}
+  const join=parts=>{const p=[],k=[];for(const [o,hex,sh] of parts){const q=(o.index?o.toNonIndexed():o).attributes.position;c.setHex(hex);let lo=1e9,hi=-1e9;for(let i=0;i<q.count;i++){lo=Math.min(lo,q.getY(i));hi=Math.max(hi,q.getY(i))}
     for(let i=0;i<q.count;i++){p.push(q.getX(i),q.getY(i),q.getZ(i));const f=1-sh+sh*1.5*(q.getY(i)-lo)/(hi-lo||1);k.push(c.r*f,c.g*f,c.b*f)}}return geo(p,k)};
   const at=(o,x,y,z,sx=1,sy=1)=>{o.scale(sx,sy,sx);o.translate(x,y,z);return o};
   const pine=join([[at(new THREE.CylinderGeometry(.16,.3,3,5),0,1.2,0),0x4a2c1a,.3],...[[1.75,2.6,2.6],[1.45,2.4,4],[1.1,2.2,5.4],[.7,2,6.8]].map(([r,h,y])=>[at(new THREE.ConeGeometry(r,h,7),(rnd()-.5)*.3,y,(rnd()-.5)*.3),0x2c4419,.55])]);
@@ -4145,7 +4317,7 @@ const Touch=(()=>{
     const c=$('editcur');c.style.transform=`translate(${editCursor.x}px,${editCursor.y}px)`;
     if(start)requestAnimationFrame(()=>requestAnimationFrame(()=>{
       if(!editing||editing.closing)return;const h=editing.hover;
-      if(h>=0){editDrag={val:editing.sel[h]?0:1};editing.sel[h]=editDrag.val;refreshEditVisual()}}))}
+      if(h>=0)beginEditDrag(h)}))}
   const joy=$q('#tjoy'),knob=$q('#tjk');
   let jc={x:0,y:0},jr=60;
   function joyMove(x,y){
@@ -4408,6 +4580,8 @@ const TAB_FN={
     toggle(box,'Toggle aim','toggleAds','Click once to aim, again to stop (instead of holding)');
     toggle(box,'Mouse wheel swaps weapons','wheelSwap');
     toggle(box,'Confirm edit when you let go of the mouse','editRelease','Drag over the tiles, release, done. Also confirms a right-click reset');
+    toggle(box,'Scroll wheel resets an edit','wheelReset','While editing, one scroll puts the piece back to full');
+    toggle(box,'Simple edit','simpleEdit','One press of the edit key edits the tile you look at, another press resets it. Off in ranked');
     toggle(box,'Place on key press','quickPlace','Wall, floor, stairs and roof keys place straight away. Hold the key to keep placing');
   },
   keys(box){
@@ -5340,173 +5514,11 @@ setInterval(()=>{try{
 }catch(e){}},80);
 }
 
-/* stairs: Fortnite path editing. cells[i]=0 removed, cells[i]=k means the k-th tile of the climb path (all 1s = default ramp) */
-const STAIR_RING=[0,1,2,5,8,7,6,3];
-function stairPath(p){const c=p.cells;if(!c||c.length!==9)return null;let n=0,mx=0;for(const v of c)if(v){n++;if(v>mx)mx=v}
-  if(n<3||n>7||mx!==n)return null;const path=new Array(n).fill(-1);
-  for(let i=0;i<9;i++)if(c[i]){if(path[c[i]-1]!==-1)return null;path[c[i]-1]=i}
-  return path.includes(-1)?null:path}
-function stairPathValid(path){const n=path.length;if(n<3)return false;
-  if(n===3&&path[1]===4&&path[0]+path[2]===8&&(path[0]&1))return true;   // full-width ramp through the centre
-  const pos=STAIR_RING.indexOf(path[0]);if(pos<0||(pos&1)||!(n===3||n===5||n===7))return false; // half / L / U start on a corner and hug the edge
-  for(const dir of [1,-1]){let ok=true;for(let k=0;k<n;k++)if(path[k]!==STAIR_RING[((pos+dir*k)%8+8)%8]){ok=false;break}if(ok)return true}
-  return false}
-function stairModel(path){const n=path.length,rc=i=>[(i/3)|0,i%3],cl=[];
-  for(let k=0;k<n;k++){const a=rc(path[k]),nx=k<n-1?rc(path[k+1]):null,pv=k>0?rc(path[k-1]):null;
-    const dout=nx?[nx[0]-a[0],nx[1]-a[1]]:null,din=pv?[a[0]-pv[0],a[1]-pv[1]]:null,di=din||dout,dou=dout||din;
-    cl.push({r:a[0],c:a[1],d:di,corner:di[0]!==dou[0]||di[1]!==dou[1]})}
-  const m=cl.filter(x=>!x.corner).length||1;let h=0;for(const x of cl){x.h0=h;x.h1=x.corner?h:h+H/m;h=x.h1}return cl}
-function stairBoxes(p,path){const out=[],dir=p.dir||0,x0=p.i*T,z0=p.j*T,y0=p.k*H,t3=T/3;
-  for(const cl of stairModel(path)){const slope=cl.h1>cl.h0,S=slope?6:1,r0=cl.r*t3,c0=cl.c*t3;
-    for(let s=0;s<S;s++){let a0=r0,a1=r0+t3,b0=c0,b1=c0+t3;
-      if(slope){const f0=s/S,f1=(s+1)/S;
-        if(cl.d[0]){const q=cl.d[0]>0?[r0+f0*t3,r0+f1*t3]:[r0+t3-f1*t3,r0+t3-f0*t3];a0=q[0];a1=q[1]}
-        else{const q=cl.d[1]>0?[c0+f0*t3,c0+f1*t3]:[c0+t3-f1*t3,c0+t3-f0*t3];b0=q[0];b1=q[1]}}
-      const top=y0+cl.h0+(s+1)/S*(cl.h1-cl.h0),bot=slope?y0+cl.h0+s/S*(cl.h1-cl.h0):Math.max(y0,top-H/6);let b;
-      if(dir===0)b={x0:x0+b0,x1:x0+b1,z0:z0+a0,z1:z0+a1};
-      else if(dir===1)b={x0:x0+a0,x1:x0+a1,z0:z0+T-b1,z1:z0+T-b0};
-      else if(dir===2)b={x0:x0+T-b1,x1:x0+T-b0,z0:z0+T-a1,z1:z0+T-a0};
-      else b={x0:x0+T-a1,x1:x0+T-a0,z0:z0+b0,z1:z0+b1};
-      b.y0=bot;b.y1=top;out.push(b)}}
-  return out}
-function stairSurface(p,path){const pos=[],uv=[],idx=[],dir=p.dir||0,x=p.i*T,z=p.j*T,y=p.k*H,t3=T/3;
-  const Wp=(run,side,hh)=>{let X,Z;if(dir===0){X=x+side;Z=z+run}else if(dir===1){X=x+run;Z=z+T-side}else if(dir===2){X=x+T-side;Z=z+T-run}else{X=x+T-run;Z=z+side}return [X,y+hh,Z]};
-  const tri=(a,b,c)=>{const ux=b[0]-a[0],uz=b[2]-a[2],vx=c[0]-a[0],vz=c[2]-a[2];if(uz*vx-ux*vz<0){const t=b;b=c;c=t}
-    const n=pos.length/3;for(const q of [a,b,c]){pos.push(...q);uv.push(q[0]/T,q[2]/T)}idx.push(n,n+1,n+2)};
-  for(const cl of stairModel(path)){const r0=cl.r*t3,r1=r0+t3,c0=cl.c*t3,c1=c0+t3;
-    const hAt=(run,side)=>{const tr=(run-r0)/t3,tc=(side-c0)/t3,t=cl.d[0]?(cl.d[0]>0?tr:1-tr):(cl.d[1]>0?tc:1-tc);return cl.h0+t*(cl.h1-cl.h0)};
-    const q=[[r0,c0],[r0,c1],[r1,c1],[r1,c0]].map(v=>Wp(v[0],v[1],hAt(v[0],v[1])));tri(q[0],q[1],q[2]);tri(q[0],q[2],q[3])}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return g}
-function stairAdj(a,b){return Math.abs(((a/3)|0)-((b/3)|0))+Math.abs(a%3-b%3)===1}
-function stairDrag(idx,click){const e=editing;if(!e||!e.path||idx<0)return;const P_=e.path,last=P_[P_.length-1];e.reset=false;
-  if(click){if(!P_.length||(!stairAdj(last,idx)&&idx!==last)){if(idx!==4){e.path=[idx];stairSync();SND.play('build_select')}return}}
-  if(idx===last)return;
-  if(P_.length>=2&&idx===P_[P_.length-2]){P_.pop()}
-  else if(P_.length&&!P_.includes(idx)&&stairAdj(last,idx)){P_.push(idx)}else return;
-  stairSync();SND.play('build_select')}
-function stairSync(){const e=editing;e.sel.fill(0);for(const c of e.path)e.sel[c]=1;refreshEditVisual()}
 /* unified competitive building core.
    Keep the existing renderer, movement controller, and network transport; route
    placement, edit masks, and collision through the same deterministic grid. */
 {
   const placeLegacy=tryPlace;
-  const NGRID={W:3,F:2,S:3,R:2};
-  cellCount=function(type){return NGRID[type]*NGRID[type]};
-  editDim=function(p){return NGRID[p.type]||3};
-  editPlane=function(p){
-    const n=NGRID[p.type]||3,O=new THREE.Vector3(),U=new THREE.Vector3(),V=new THREE.Vector3();
-    if(p.type==='W'){const r=wallRect(p);if(r.ax==='x'){O.set(r.a0,p.k*H,r.c);U.set(T,0,0)}else{O.set(r.c,p.k*H,r.a0);U.set(0,0,T)}V.set(0,H,0)}
-    else if(p.type==='F'){O.set(p.i*T,p.k*H+0.02,p.j*T);U.set(T,0,0);V.set(0,0,T)}
-    else if(p.type==='S'){
-      const x=p.i*T,z=p.j*T,y=p.k*H,d=p.dir||0;
-      if(d===0){O.set(x,y,z);U.set(T,0,0);V.set(0,H,T)}
-      else if(d===1){O.set(x,y,z+T);U.set(0,0,-T);V.set(T,H,0)}
-      else if(d===2){O.set(x+T,y,z+T);U.set(-T,0,0);V.set(0,H,-T)}
-      else{O.set(x+T,y,z);U.set(0,0,T);V.set(-T,H,0)}
-    }else{O.set(p.i*T,p.k*H+H*.5,p.j*T);U.set(T,0,0);V.set(0,0,T)}
-    return {O,U,V,nU:n,nV:n};
-  };
-  computeBoxes=function(p){
-    if(p.type==='S'){const sp=stairPath(p);if(sp)return stairBoxes(p,sp)}
-    const out=[],m=p.cells||new Uint8Array(cellCount(p.type)).fill(1),x0=p.i*T,z0=p.j*T,y0=p.k*H;
-    if(p.type==='W'){
-      const r=wallRect(p),n=3;
-      for(let row=0;row<n;row++)for(let col=0;col<n;col++)if(m[row*n+col]){
-        const a0=r.a0+col*T/n,a1=r.a0+(col+1)*T/n,b0=y0+row*H/n,b1=y0+(row+1)*H/n;
-        out.push(r.ax==='x'?{x0:a0,x1:a1,y0:b0,y1:b1,z0:r.c-TH/2,z1:r.c+TH/2}:{z0:a0,z1:a1,y0:b0,y1:b1,x0:r.c-TH/2,x1:r.c+TH/2});
-      }
-    }else if(p.type==='F'){
-      const n=2;for(let row=0;row<n;row++)for(let col=0;col<n;col++)if(m[row*n+col])
-        out.push({x0:x0+col*T/n,x1:x0+(col+1)*T/n,z0:z0+row*T/n,z1:z0+(row+1)*T/n,y0:y0-TH,y1:y0});
-    }else if(p.type==='S'){
-      // Twelve shallow collision treads keep the ramp walkable without showing
-      // or colliding like a staircase. The edit mask remains Fortnite 3x3.
-      const n=3,N=12,dir=p.dir||0;
-      for(let run=0;run<N;run++)for(let side=0;side<n;side++)if(m[Math.floor(run*n/N)*n+side]){
-        const a0=run*T/N,a1=(run+1)*T/N,c0=side*T/n,c1=(side+1)*T/n;let b;
-        if(dir===0)b={x0:x0+c0,x1:x0+c1,z0:z0+a0,z1:z0+a1};
-        else if(dir===1)b={x0:x0+a0,x1:x0+a1,z0:z0+T-c1,z1:z0+T-c0};
-        else if(dir===2)b={x0:x0+T-c1,x1:x0+T-c0,z0:z0+T-a1,z1:z0+T-a0};
-        else b={x0:x0+T-a1,x1:x0+T-a0,z0:z0+c0,z1:z0+c1};
-        b.y0=y0+run*H/N;b.y1=y0+(run+1)*H/N;out.push(b);
-      }
-    }else{
-      const rd=rampDirOf(p);
-      if(rd>=0)return computeBoxes({type:'S',i:p.i,j:p.j,k:p.k,dir:rd,cells:new Uint8Array(9).fill(1)}); // two adjacent tiles kept = ramp
-      const L=8;
-      for(let l=0;l<L;l++){const ins=l*(T/2)/L,rx0=x0+ins,rx1=x0+T-ins,rz0=z0+ins,rz1=z0+T-ins,yy0=y0+l*H/L,yy1=y0+(l+1)*H/L;
-        for(let row=0;row<2;row++)for(let col=0;col<2;col++){if(!m[row*2+col])continue;
-          const cx0=x0+col*T/2,cx1=x0+(col+1)*T/2,cz0=z0+row*T/2,cz1=z0+(row+1)*T/2;
-          const ax0=Math.max(rx0,cx0),ax1=Math.min(rx1,cx1),az0=Math.max(rz0,cz0),az1=Math.min(rz1,cz1);
-          if(ax1-ax0>1e-4&&az1-az0>1e-4)out.push({x0:ax0,x1:ax1,z0:az0,z1:az1,y0:yy0,y1:yy1})}}
-    }
-    return out;
-  };
-  rampDirOf=function(p){
-    if(p.type!=='R'||!p.cells||p.cells.length!==4)return -1;
-    const c=p.cells;let n=0;for(let i=0;i<4;i++)n+=c[i]?1:0;if(n!==2)return -1;
-    if(c[0]&&c[1])return 2;if(c[2]&&c[3])return 0;if(c[1]&&c[3])return 1;if(c[0]&&c[2])return 3;return -1;
-  };
-  const rampSurface=(p)=>{
-    {const sp=stairPath(p);if(sp)return stairSurface(p,sp)}
-    const pos=[],uv=[],idx=[],dir=p.dir||0,x=p.i*T,z=p.j*T,y=p.k*H,m=p.cells||new Uint8Array(9).fill(1);
-    const point=(run,side,drop=0)=>{
-      let X,Z;if(dir===0){X=x+side;Z=z+run}else if(dir===1){X=x+run;Z=z+T-side}else if(dir===2){X=x+T-side;Z=z+T-run}else{X=x+T-run;Z=z+side}
-      return [X,y+run/T*H-drop,Z];
-    };
-    const tri=(a,b,c)=>{const ux=b[0]-a[0],uz=b[2]-a[2],vx=c[0]-a[0],vz=c[2]-a[2];if(uz*vx-ux*vz<0){const t=b;b=c;c=t}
-      const n=pos.length/3;for(const q of [a,b,c]){pos.push(...q);uv.push(q[0]/T,q[2]/T)}idx.push(n,n+1,n+2)};
-    for(let r=0;r<3;r++)for(let c=0;c<3;c++)if(m[r*3+c]){const a=r*T/3,b=(r+1)*T/3,u=c*T/3,v=(c+1)*T/3;const A=point(a,u),B=point(a,v),C=point(b,v),D=point(b,u);tri(A,B,C);tri(A,C,D)}
-    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return g;
-  };
-  const coneSurface=(p)=>{
-    const pos=[],uv=[],idx=[],x=p.i*T,z=p.j*T,y=p.k*H,m=p.cells||new Uint8Array(4).fill(1),SUB=4;
-    const point=(u,v)=>[x+u*T,y+H*(1-2*Math.max(Math.abs(u-.5),Math.abs(v-.5))),z+v*T];
-    const tri=(a,b,c)=>{const ux=b[0]-a[0],uz=b[2]-a[2],vx=c[0]-a[0],vz=c[2]-a[2];if(uz*vx-ux*vz<0){const t=b;b=c;c=t}
-      const n=pos.length/3;for(const q of [a,b,c]){pos.push(...q);uv.push(q[0]/T,q[2]/T)}idx.push(n,n+1,n+2)};
-    for(let r=0;r<2;r++)for(let c=0;c<2;c++)if(m[r*2+c])for(let i=0;i<SUB;i++)for(let j=0;j<SUB;j++){
-      const u0=(c+i/SUB)/2,u1=(c+(i+1)/SUB)/2,v0=(r+j/SUB)/2,v1=(r+(j+1)/SUB)/2,A=point(u0,v0),B=point(u1,v0),C=point(u1,v1),D=point(u0,v1);tri(A,B,C);tri(A,C,D)}
-    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return g;
-  };
-  geoFor=function(p,bs){if(p.type==='S')return rampSurface(p);if(p.type==='R'){const rd=rampDirOf(p);if(rd>=0)return rampSurface({type:'S',i:p.i,j:p.j,k:p.k,dir:rd,cells:new Uint8Array(9).fill(1)});return coneSurface(p)}return boxesGeometry(bs||computeBoxes(p))};
-  startEdit=function(p){
-    editGroup.visible=true;cancelEdit();editing={piece:p,sel:new Uint8Array(p.cells.length),hover:-1,plane:editPlane(p),quads:[]};
-    for(let i=0;i<p.cells.length;i++)editing.sel[i]=p.cells[i]?0:1;
-    if(p.type==='S'){editing.path=[];editing.sel.fill(0)}
-    const pl=editing.plane;
-    for(let row=0;row<pl.nV;row++)for(let col=0;col<pl.nU;col++){
-      let g;
-      if(p.type==='R'){
-        const x=p.i*T,z=p.j*T,y=p.k*H,n=pl.nU,u0=col/n,u1=(col+1)/n,v0=row/n,v1=(row+1)/n;
-        const pt=(u,v)=>[x+u*T,y+H*(1-2*Math.max(Math.abs(u-.5),Math.abs(v-.5)))+.035,z+v*T];
-        const vs=[...pt(u0,v0),...pt(u1,v0),...pt(u1,v1),...pt(u0,v1)];
-        g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(vs,3));g.setIndex([0,2,1,0,3,2]);g.computeVertexNormals();
-      }else g=new THREE.PlaneGeometry(1,1);
-      const q=new THREE.Mesh(g,editMatBase),cu=(col+.5)/pl.nU,cv=(row+.5)/pl.nV;
-      if(p.type==='R'){q.renderOrder=20;q.material=editMatBase}
-      else{q.position.copy(pl.O).addScaledVector(pl.U,cu).addScaledVector(pl.V,cv);const ux=pl.U.clone().normalize(),vx=pl.V.clone().normalize(),nx=new THREE.Vector3().crossVectors(ux,vx);q.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(ux,vx,nx));q.scale.set(pl.U.length()/pl.nU*.94,pl.V.length()/pl.nV*.94,1);q.renderOrder=20}
-      {const ln=new THREE.LineSegments(p.type==='R'?new THREE.EdgesGeometry(g):editLineGeo,editLineMat);ln.renderOrder=21;q.add(ln)}
-      editGroup.add(q);editing.quads.push(q);
-    }
-    $('editcur').style.display='block';editCursor.x=innerWidth/2;editCursor.y=innerHeight/2;$('editcur').style.transform=`translate(${editCursor.x}px,${editCursor.y}px)`;refreshEditVisual();
-  };
-  editHover=function(){
-    if(!editing)return;const pl=editing.plane,ndc=new THREE.Vector2(editCursor.x/innerWidth*2-1,-(editCursor.y/innerHeight*2-1)),rc=new THREE.Raycaster();rc.setFromCamera(ndc,camera);
-    let O=pl.O,U=pl.U,V=pl.V,n=new THREE.Vector3().crossVectors(U,V).normalize();
-    if(editing.piece.type==='R'){O=new THREE.Vector3(editing.piece.i*T,editing.piece.k*H+H*.5,editing.piece.j*T);U.set(T,0,0);V.set(0,0,T);n.set(0,1,0)}
-    const den=rc.ray.direction.dot(n);let idx=-1,uu=null,vv=null;
-    if(Math.abs(den)>1e-5){const t=O.clone().sub(rc.ray.origin).dot(n)/den;if(t>0){const pt=rc.ray.origin.clone().addScaledVector(rc.ray.direction,t).sub(O),u=pt.dot(U)/U.lengthSq(),v=pt.dot(V)/V.lengthSq();if(u>=0&&u<1&&v>=0&&v<1)idx=Math.floor(v*pl.nV)*pl.nU+Math.floor(u*pl.nU);uu=u;vv=v}}
-    if(editing.pre&&!btn[0])editing.pre=false;
-    if(editing.pre&&idx>=0&&!editDrag){editing.pre=false;editing.hover=idx;beginEditDrag(idx)}
-    if(editDrag&&uu!=null&&!editing.closing){
-      const fill=i=>{if(editing.path)stairDrag(i,false);else if(editing.sel[i]!==editDrag.val){SND.play('build_select');editing.sel[i]=editDrag.val}};
-      const l=editing.uv;
-      if(l&&l.d===editDrag){const n=Math.min(60,Math.ceil(Math.max(Math.abs(uu-l.u)*pl.nU,Math.abs(vv-l.v)*pl.nV)*6));let was=-1;
-        for(let q=1;q<=n;q++){const u=l.u+(uu-l.u)*q/n,v=l.v+(vv-l.v)*q/n;if(u<0||u>=1||v<0||v>=1)continue;const i=Math.floor(v*pl.nV)*pl.nU+Math.floor(u*pl.nU);if(i!==was){was=i;fill(i)}}}
-      else if(idx>=0&&idx!==editing.hover)fill(idx);
-      editing.uv={d:editDrag,u:uu,v:vv}}
-    if(idx!==editing.hover||editDrag){editing.hover=idx;refreshEditVisual()}
-  };
   let faceX=false;
   computeCandidate=function(type){
     const L=standLevel(),pi=Math.floor(P.pos.x/T),pj=Math.floor(P.pos.z/T),fx=Math.sin(camYaw),fz=Math.cos(camYaw),ax=faceX=Math.abs(fx)*(faceX?1.13:1)>Math.abs(fz)*(faceX?1:1.13);
@@ -5531,7 +5543,7 @@ function stairSync(){const e=editing;e.sel.fill(0);for(const c of e.path)e.sel[c
     if(held&&!cand._p0)return false;
     return placeLegacy();
   };
-  window.__buildingCore={version:2,grid:NGRID,place:()=>tryPlace(),edit:p=>startEdit(p),reset:p=>{if(!p||p.dead)return false;p.cells=new Uint8Array(cellCount(p.type)).fill(1);pieceRebuild(p);return true},validate:(p,mask)=>editValid(p,mask),colliders:p=>computeBoxes(p)};
+  window.__buildingCore={version:3,grid:NG,place:()=>tryPlace(),edit:p=>startEdit(p),reset:p=>{if(!p||p.dead)return false;p.cells=new Uint8Array(cellCount(p.type)).fill(1);pieceRebuild(p);return true},validate:(p,mask)=>editValid(p,mask),colliders:p=>computeBoxes(p)};
 }
 
 /* safety nets: never get stuck inside builds, builds always reach the other players */
@@ -5595,28 +5607,6 @@ updateRemote=function(r,dt){
   const s=r.s;if(!s||s.d||!r.root||!r.root.visible)return;
   const sp=Math.hypot(s.vx||0,s.vz||0);
   if(s.g&&sp>1.2){r._sd=(r._sd||0)+sp*dt;const stride=s.c?1.6:(sp>5.2?2.5:2.1);if(r._sd>stride){r._sd=0;if(Math.hypot(r.pos.x-P.pos.x,r.pos.z-P.pos.z)<45)SND.play('step',{p:r.pos.clone().setY(r.pos.y+.2),v:s.c?.6:1.5})}}else r._sd=0};
-}
-/* Fortnite-style edit rules. Stairs allow only the classic single-shape edits (half, L, U, corner); walls and floors keep one connected piece */
-{
-const _ev=editValid;
-editValid=function(p,sel){
-  if(p.type==='F'||p.type==='R'){const N=sel.length;let kept=0,st=-1;for(let i=0;i<N;i++)if(!sel[i]){kept++;if(st<0)st=i}
-    if(!kept)return false;const seen=new Uint8Array(N),stk=[st];seen[st]=1;let c=0;
-    while(stk.length){const a=stk.pop();c++;for(let b=0;b<N;b++)if(!sel[b]&&!seen[b]&&Math.abs(((a/2)|0)-((b/2)|0))<=1&&Math.abs(a%2-b%2)<=1){seen[b]=1;stk.push(b)}}
-    return c===kept}   // diagonal floors and tent roofs are legal Fortnite edits
-  if(p.type==='S'&&editing&&editing.path)return !editing.path.length||stairPathValid(editing.path);
-  if(!_ev(p,sel))return false;
-  if(p.type!=='S')return true;
-  const n=editDim(p),N=n*N0(n);let st=-1,cnt=0;
-  for(let i=0;i<N;i++)if(sel[i]){cnt++;if(st<0)st=i}
-  if(!cnt)return true;
-  const seen=new Uint8Array(N),stack=[st];seen[st]=1;let c=0;
-  while(stack.length){const a=stack.pop();c++;const r=(a/n)|0,col=a%n;
-    for(const [dr,dc] of [[1,0],[-1,0],[0,1],[0,-1]]){const rr=r+dr,cc=col+dc;if(rr<0||cc<0||rr>=n||cc>=n)continue;const b=rr*n+cc;if(sel[b]&&!seen[b]){seen[b]=1;stack.push(b)}}}
-  if(c!==cnt)return false;           // stairs: one opening only
-  return N-cnt>=2;                   // and at least two steps' worth of stair must remain
-};
-function N0(n){return n}
 }
 /* ranked 1v1 (rank points, tiers, first to 5, rating-based matchmaking on the server) */
 {
@@ -5888,38 +5878,8 @@ const FXE=(()=>{
       if(hT>0){hT=Math.max(0,hT-dt);const k=1-hT/hD,z=.4*Math.min(1,k*5)*Math.min(1,(1-k)*5);hole.visible=ring.visible=hT>0&&z>.001;hole.position.copy(hP);ring.position.copy(hP);hole.scale.setScalar(z||.001);ring.scale.setScalar((z||.001)*(1+k*.25));ring.rotation.set(-1.25,0,0)}else hole.visible=ring.visible=false}}
 })();
 {const f=FXP.tick;FXP.tick=function(dt){f(dt);FXE.tick(dt*(Rep.on?Rep.speed:1))}}
-/* ---- choosing what to edit, and going back to your gun afterwards ---- */
+/* ---- picking a build while editing leaves the edit, and builds kick up dust ---- */
 {
-// where the view ray meets a piece: the sloped face for stairs and the real body for roofs, so aiming past them works
-const _pd=new THREE.Vector3(),_po=new THREE.Vector3(),_pn=new THREE.Vector3(),_pp=new THREE.Vector3();
-function pieceHit(p,maxT){
-  const o=_po,d=_pd;
-  if(p.type==='S'){const pl=editPlane(p);_pn.crossVectors(pl.U,pl.V).normalize();const den=d.dot(_pn);if(Math.abs(den)<1e-5)return -1;
-    const t=_pp.copy(pl.O).sub(o).dot(_pn)/den;if(t<0||t>maxT)return -1;
-    _pp.copy(o).addScaledVector(d,t).sub(pl.O);const u=_pp.dot(pl.U)/pl.U.lengthSq(),v=_pp.dot(pl.V)/pl.V.lengthSq();return u>=0&&u<=1&&v>=0&&v<=1?t:-1}
-  if(p.type==='R'){let best=-1;for(const b of computeBoxes({type:'R',i:p.i,j:p.j,k:p.k,cells:new Uint8Array(4).fill(1)})){const t=rayBox(o.x,o.y,o.z,d.x,d.y,d.z,b,maxT);if(t>=0&&(best<0||t<best))best=t}return best}
-  return rayBox(o.x,o.y,o.z,d.x,d.y,d.z,pieceBounds(p),maxT)}
-function pickPiece(){
-  _po.copy(camera.position);camera.getWorldDirection(_pd);
-  // the camera sits behind you: ignore anything between it and your body
-  const near=Math.max(0,(P.pos.x-_po.x)*_pd.x+(P.pos.y+1.2-_po.y)*_pd.y+(P.pos.z-_po.z)*_pd.z-.45);
-  let best=near+T*2.2,bp=null;
-  for(const p of pieces.values()){if(!(p.prog>0)||p.dead)continue;const b=pieceBounds(p);
-    if(Math.hypot(P.pos.x-(b.x0+b.x1)/2,P.pos.z-(b.z0+b.z1)/2)>T*2)continue;
-    const t=pieceHit(p,best);if(t>=near&&t<best){best=t;bp=p}}
-  if(!bp){const n=nearestPiece(6);if(n){const b=pieceBounds(n);if(Math.hypot(P.pos.x-(b.x0+b.x1)/2,P.pos.z-(b.z0+b.z1)/2)<T*1.6)bp=n}}
-  return bp}
-window.__pickPiece=pickPiece;
-toggleEdit=function(){
-  if(editing){confirmEdit();return}
-  const p=pickPiece();if(!p)return;
-  const gun=P.mode==='weapon';if(gun)setMode('build');
-  startEdit(p);if(!editing)return;
-  editing.back=gun;editing.pre=!!btn[0]; // click already held: start selecting right away
-};
-const _c=cancelEdit;cancelEdit=function(){const e=editing;_c();
-  if(!e)return;P.noFire=!!btn[0];
-  if(e.back&&!e.stay&&P.mode==='build'){P.mode='weapon';P.swapT=.05;syncHud()}};
 const _s=selectPiece;selectPiece=function(t){if(editing){editing.stay=true;cancelEdit()}return _s(t)};
 // a little dust at the foot of what you just built
 const _t=tryPlace;tryPlace=function(held){const ok=_t(held);if(ok&&cand)try{const p=pieces.get(pieceKey(cand.type,cand.i,cand.j,cand.k,cand.o));if(p)FXP.built(pieceBounds(p))}catch(e){}return ok};
@@ -6245,4 +6205,4 @@ const loadBar=$('lp');
 })();
 })();
 </script>
-<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.27.0 (build 66)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
+<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.28.0 (build 67)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
