@@ -135,7 +135,7 @@ body.touch{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-t
 #tres .r{display:flex;align-items:center;gap:.7vh;opacity:.75}#tres .r.sel{opacity:1}
 #tres b{display:inline-block;width:2.4vh;height:2.4vh;border-radius:3px;border:1.5px solid #fff}
 #tres .w b{background:#b98446}#tres .b b{background:#cc5a38}#tres .m b{background:#9aa3b2}
-#tjoy{position:absolute;left:calc(13vw + var(--sl));top:68vh;width:26vmin;height:26vmin;margin:-13vmin 0 0 -13vmin;border-radius:50%;border:2px solid rgba(255,255,255,.4);background:rgba(20,24,40,.2);pointer-events:none}
+#tjoy{position:absolute;left:calc(13vw + var(--sl));top:72vh;width:26vmin;height:26vmin;margin:-13vmin 0 0 -13vmin;border-radius:50%;border:2px solid rgba(255,255,255,.4);background:rgba(20,24,40,.2);pointer-events:none}
 #tjoy.act{border-color:rgba(255,255,255,.8);background:rgba(20,24,40,.3)}
 #tjk{position:absolute;left:50%;top:50%;width:11vmin;height:11vmin;margin:-5.5vmin 0 0 -5.5vmin;border-radius:50%;background:rgba(255,255,255,.4)}
 #tammo{position:absolute;left:calc(50% - 7vh);transform:translateX(-50%);bottom:15.5vh;font:800 4.2vh/9vh system-ui;color:#fff;text-shadow:0 1px 4px #000;pointer-events:none}
@@ -1151,7 +1151,7 @@ body.cmty #lobby#lobby#lobby #lbpanel,body.cmty #lobby#lobby#lobby #lbslots,body
     <p id="lbjoined"></p></div></div>
 </div>
 <div id="rot">rotate your phone sideways ↻</div>
-<div class="loading" id="loading"><small id="ldver">Version 2.19.0, build 51</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
+<div class="loading" id="loading"><small id="ldver">Version 2.20.0, build 52</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
   <div id="menu"><div class="card">
     <header><h1>LimeLite</h1><p><span id="resumehint">Paused.</span> Click Play to jump in.</p><button id="play" type="button" disabled>Loading…</button></header>
     <div id="menubody"></div>
@@ -5857,7 +5857,10 @@ function finishReload(w){
 }
 function swingPick(){
   const st=P.weap.pick;if(st.cd>0||P.swapT>0)return false;st.cd=1/WEAP.pick.rate;
-  P.swingT=.25;
+  P.swingT=Pick.TIME;P.swN=(P.swN|0)+1;P.swHit=Pick.HIT;
+  return true;
+}
+function pickHit(){
   camera.updateMatrixWorld();const o=camera.position.clone();camera.getWorldDirection(aimDir);
   // aim from the player's chest along the camera aim point (range limited from the player)
   const start=new THREE.Vector3(P.pos.x,P.pos.y+1.3,P.pos.z);
@@ -5876,7 +5879,6 @@ function swingPick(){
     if(wh.box.piece)damagePiece(wh.box.piece,WEAP.pick.structDmg*(crit?1.5:1));
     else if(wh.box.prop)damageProp(wh.box.prop,wh,crit);
     hitmarker(crit)}
-  return true;
 }
 
 /* =====================================================================
@@ -5891,7 +5893,7 @@ function setMode(m){
 }
 function selectWeapon(w){
   if(P.mode==='build')P.mode='weapon';
-  if(w!==P.cur){P.weap[P.cur].rel=P.weap[P.cur].rel>0?0:P.weap[P.cur].rel;P.cur=w;P.swapT=w==='pick'?.1:.35}
+  if(w!==P.cur){P.weap[P.cur].rel=P.weap[P.cur].rel>0?0:P.weap[P.cur].rel;P.cur=w;P.swapT=w==='pick'?.1:.35;P.swingT=0;P.swHit=0}
   cancelEdit();syncHud();
 }
 function selectPiece(t){if(P.mode!=='build'){P.mode='build';P.swapT=.05;cancelEdit()}P.piece=t;syncHud()}
@@ -6165,7 +6167,7 @@ function update(dt){
   if(!P.dead&&started){
     if(P.mode==='weapon'){
       const w=P.cur;
-      if(w==='pick'){if(wantFire)swingPick()}
+      if(w==='pick'){if(P.swHit>0&&(P.swHit-=dt)<=0){P.swHit=0;pickHit()}if(wantFire)swingPick()}
       else{
         const ws=WEAP[w];
         if(wantFire&&(w==='scar'||!P._firedHeld))fireWeapon();
@@ -6261,39 +6263,15 @@ function holdItemsOld(dt){
   if(!want)return;
   const yaw=camYaw,pitch=camPitch;
   const fx=Math.sin(yaw),fz=Math.cos(yaw),rx=-Math.cos(yaw),rz=Math.sin(yaw);
-  const cd=chestDelta();
-  const hr=bones['hand_r'];
+    const hr=bones['hand_r'];
   if(want==='pick'){
-    if(P.swingT>0)P.swingT-=dt;
-    if(holdFree('pick',pickMesh))return;
-    setClav('pick');
-    const k=P.swingT>0?1-P.swingT/.25:0;const sw=P.swingT>0?Math.sin(k*Math.PI)*1.9:0;
-    const right=new THREE.Vector3(rx,0,rz),fw=new THREE.Vector3(fx,0,fz),up=new THREE.Vector3(0,1,0);
-    const tb=performance.now()/1000,run=/Run|Sprint|Walk|Jog/.test(animLabel)?Math.abs(Math.sin(tb*9))*.016:0,bobR=Math.sin(tb*2.4)*.012+run,bobL=Math.sin(tb*2.4-.7)*.012+run*.8; // Fortnite-style: hands just bob gently, no run swing
-    const grip=new THREE.Vector3(P.pos.x,P.visY+PK.g[1]+bobR,P.pos.z).add(cd).addScaledVector(right,PK.g[0]).addScaledVector(fw,PK.g[2]);
-    const d=new THREE.Vector3().addScaledVector(right,PK.d[0]).addScaledVector(up,PK.d[1]).addScaledVector(fw,PK.d[2]).normalize();
-    if(sw){const ax=up.clone().cross(fw).normalize();d.applyAxisAngle(ax,sw)}
-    _Q.setFromUnitVectors(new THREE.Vector3(0,0,1),d);
-    const roll=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),PK.roll);
-    _Q.multiply(roll);_Q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),Math.PI*(PK.flip??0)));
-    pickMesh.quaternion.copy(_Q);pickMesh.position.copy(grip).addScaledVector(d,(PK.off??.5)*1.1);pickMesh.scale.setScalar(1.1);pickMesh.updateMatrixWorld(true);
-    // torso: slight twist toward the tool hand, only upper body
-    for(const n of ['spine_02','spine_03','spine_04','spine_05']){const bn=bones[n];if(bn)bn.rotation.y+=PK.tw}
-    playerRoot.updateMatrixWorld(true);
-    const R=bones['hand_r'],L=bones['hand_l'];
-    if(R&&L&&bones['upperarm_r']){
-      ik2(bones['upperarm_r'],bones['lowerarm_r'],R,grip,right.clone().multiplyScalar(.9).add(new THREE.Vector3(0,-.5,0)).addScaledVector(fw,-.3));
-      {playerRoot.updateMatrixWorld(true);const hp=R.getWorldPosition(new THREE.Vector3());pickMesh.position.copy(hp).sub(new THREE.Vector3(0,-.077,PK.rz*1.1).applyQuaternion(pickMesh.quaternion));pickMesh.updateMatrixWorld(true)}
-      const lt=new THREE.Vector3(0,-.077,PK.lz*1.1).applyQuaternion(pickMesh.quaternion).add(pickMesh.position).addScaledVector(up,bobL-bobR);
-      ik2(bones['upperarm_l'],bones['lowerarm_l'],L,lt,right.clone().multiplyScalar(-.9).add(new THREE.Vector3(0,-.4,0)).addScaledVector(fw,-.2));
-    }
-    fixHands('pick',pickMesh);
-    holdCal('pick',pickMesh);
+    if(P.swingT>0)P.swingT=Math.max(0,P.swingT-dt);
+    Pick.hold(bones,playerRoot,pickMesh,P.pos.x,P.visY,P.pos.z,yaw,Pose.me,P.swingT>0?1-P.swingT/Pick.TIME:0,P.swN||0,/Run|Sprint|Walk/.test(animLabel)?1:0);
     return;
   }
   const g=weaponMeshes[want];
   const ads=P.ads;
-  const _ga=(!ads&&GA[want])?GA[want]:null;const ax=_ga?P.pos.x+rx*_ga.r+fx*_ga.f:P.pos.x+rx*(ads?.12:.22)+fx*(ads?.3:.1),ay=(_ga?P.visY+_ga.u:P.visY+(ads?1.42:1.27))+cd.y*(1-Math.min(1,Math.abs(pitch)*2))+(LIFT[want]||0),az=_ga?P.pos.z+rz*_ga.r+fz*_ga.f:P.pos.z+rz*(ads?.12:.22)+fz*(ads?.3:.1);
+  const _ga=(!ads&&GA[want])?GA[want]:null;const ax=_ga?P.pos.x+rx*(_ga.r+.03)+fx*(_ga.f+OUT):P.pos.x+rx*(ads?.12:.22)+fx*(ads?.3:.1),ay=ads?P.visY+(ADSY[want]||1.4):P.visY+(_ga?_ga.u:1.4)+(LIFT[want]||0),az=_ga?P.pos.z+rz*(_ga.r+.03)+fz*(_ga.f+OUT):P.pos.z+rz*(ads?.12:.22)+fz*(ads?.3:.1);
   _E.set(-pitch*.95,yaw,0);_Q.setFromEuler(_E);
   g.quaternion.copy(_Q);g.position.set(ax,ay,az);Pose.carry(Pose.me,g.position,P.pos.x,P.visY,P.pos.z,yaw);g.updateMatrixWorld(true);
   if(holdFree(want,g))return;
@@ -6315,7 +6293,7 @@ function holdItemsOld(dt){
 }
 
 
-const GA={},hCal={},LIFT={pump:.11,sniper:.11};let _idleT=0;
+const GA={},hCal={},LIFT={scar:-.08,pump:-.06,sniper:-.05},OUT=.05,ADSY={scar:1.36,pump:1.42,sniper:1.39};let _idleT=0;
 const HQ={},FQ={};let _FN=null;const fnames=()=>_FN&&_FN.length?_FN:(_FN=Object.keys(bones).filter(k=>/(index|middle|ring|pinky|thumb)_(metacarpal|0\d)_[lr]$/.test(k)));
 const CQ={};function setClav(want){const c=CQ[want];if(!c)return;for(const n in c){bones[n].quaternion.copy(c[n])}playerRoot.updateMatrixWorld(true)}
 function fixHands(want,m){for(const n in bones){if(/^(deform_upperarm|upperarm_twist|lowerarm_twist)/.test(n)){const b=bones[n];if(b.userData.rq)b.quaternion.copy(b.userData.rq)}}playerRoot.updateMatrixWorld(true);const h=HQ[want];if(!h)return;const R=bones['hand_r'],L=bones['hand_l'];if(!R||!L)return;
@@ -6341,7 +6319,7 @@ function squareChest(bn,root,want,yaw,w){
    and the body leans into starts, stops and direction changes. */
 const Pose=(()=>{
   const AIM=.5,PIVOT=1.15,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),q1=new THREE.Quaternion(),q2=new THREE.Quaternion(),q3=new THREE.Quaternion(),tw=new THREE.Quaternion(),rt=new THREE.Vector3(),up=new THREE.Vector3(0,1,0);
-  const make=()=>({fy:null,turn:0,tw:0,lp:0,lr:0,vx:0,vz:0,pitch:0});
+  const make=()=>({fy:null,turn:0,tw:0,lp:0,lr:0,vx:0,vz:0,pitch:0,low:0,cd:new THREE.Vector3()});
   function step(S,dt,yaw,pitch,vx,vz,idle,ground){
     if(S.fy==null)S.fy=yaw;
     let d=wrap(yaw-S.fy);
@@ -6363,13 +6341,78 @@ const Pose=(()=>{
     tw.setFromAxisAngle(rt,S.pitch*AIM/5).multiply(q3.setFromAxisAngle(up,S.tw/5));
     for(const n of SPINE)turnBone(bn[n],tw);
     tw.setFromAxisAngle(rt,S.pitch*.16);turnBone(bn.neck_01,tw);turnBone(bn.head,tw)}
-  // carry a gun position along with the shoulders
-  const v=new THREE.Vector3();
+  // how far the chest has moved from its standing spot (sprint, crouch, lean), measured before the aim bend
+  const v=new THREE.Vector3(),w=new THREE.Vector3();
+  function chest(bn,root,S,x,y,z){const b=bn.spine_04;if(!b||!_chRef)return;root.updateMatrixWorld(true);b.getWorldPosition(w);
+    const c=Math.cos(root.rotation.y),n=Math.sin(root.rotation.y),r=_chRef;S.cd.set(w.x-x-(r.x*c+r.z*n),w.y-y-r.y,w.z-z-(r.z*c-r.x*n))}
+  // carry something you hold along with the chest
   function carry(S,pos,x,y,z,yaw){rt.set(-Math.cos(yaw),0,Math.sin(yaw));
     v.set(pos.x-x,pos.y-y-PIVOT,pos.z-z).applyAxisAngle(rt,S.pitch*AIM);
-    const f=Math.sin(S.lp)*1.35,r=Math.sin(S.lr)*1.35;
-    pos.set(x+v.x+Math.sin(yaw)*f+rt.x*r,y+PIVOT+v.y,z+v.z+Math.cos(yaw)*f+rt.z*r)}
-  return{make,step,bend,carry,AIM,me:make()}})();
+    pos.set(x+v.x+S.cd.x,y+PIVOT+v.y+S.cd.y-S.low,z+v.z+S.cd.z)}
+  // extra twist and bend on top, used by the pickaxe swing
+  function flex(bn,root,yaw,twist,pitch){root.updateMatrixWorld(true);rt.set(-Math.cos(yaw),0,Math.sin(yaw));
+    tw.setFromAxisAngle(rt,pitch/5).multiply(q3.setFromAxisAngle(up,twist/5));for(const n of SPINE)turnBone(bn[n],tw)}
+  return{make,step,bend,carry,chest,flex,AIM,me:make()}})();
+/* Two-handed pickaxe hold and swing. Everything is described as: where the right hand is, which way the handle points
+   and which way the head faces, all in "right, up, forward" of the player. Both arms are then solved onto the handle. */
+const Pick=(()=>{
+  const TIME=.48,HIT=.17,SC=1.1,ZR=-.24,ZL=-.57,CY=-.07; // swing length, moment of impact, mesh scale, hands along the handle, handle centre line
+  const K=(t,g,d,b,tw,pt)=>({t,g,d,b,tw,pt});
+  const REST=K(0,[.23,1.13,.37],[.84,.34,.42],[-.25,.85,-.3],0,0);
+  const SWINGS=[
+    // over the right shoulder and down across the body
+    [REST,K(.2,[.3,1.5,.12],[.3,.8,-.5],[0,-.5,-.85],-.75,.2),K(.36,[.13,1.17,.5],[-.12,-.05,.99],[.25,.95,.1],.4,-.3),K(.52,[-.02,.95,.42],[-.72,-.5,.48],[.3,.6,.7],.7,-.36),K(1,...['g','d','b','tw','pt'].map(k=>REST[k]))],
+    // flatter, from the right side
+    [REST,K(.2,[.36,1.32,.14],[.86,.42,-.3],[-.2,-.1,-.97],-.85,.08),K(.36,[.12,1.18,.5],[.1,.02,1],[.98,.15,0],.4,-.16),K(.52,[-.06,1.1,.4],[-.93,-.08,.36],[.35,.1,.93],.85,-.14),K(1,...['g','d','b','tw','pt'].map(k=>REST[k]))]];
+  const V=()=>new THREE.Vector3(),g=V(),d=V(),b=V(),a1=V(),a2=V(),R_=V(),F_=V(),U=new THREE.Vector3(0,1,0),x=V(),G=V(),GL=V(),t1=V(),f=V(),l=V(),n=V(),el=V(),wr=V(),m=new THREE.Matrix4(),q=new THREE.Quaternion(),q2=new THREE.Quaternion();
+  const arr=(o,a)=>o.set(a[0],a[1],a[2]);
+  const ease=[u=>1-(1-u)*(1-u),u=>u*u,u=>1-(1-u)*(1-u),u=>u*u*(3-2*u)];
+  function sample(ph,kind){
+    if(ph<=0){arr(g,REST.g);arr(d,REST.d);arr(b,REST.b);return{tw:0,pt:0,on:0}}
+    const S=SWINGS[kind&1];let i=0;while(i<S.length-2&&ph>=S[i+1].t)i++;
+    const A=S[i],B=S[i+1],u=ease[i](Math.min(1,(ph-A.t)/(B.t-A.t)));
+    arr(g,A.g).lerp(arr(a1,B.g),u);
+    // turn the handle along the arc between the two directions so the head travels in a real swing
+    arr(d,A.d).normalize();arr(a2,B.d).normalize();q.setFromUnitVectors(d,a2);q2.identity().slerp(q,u);d.applyQuaternion(q2);
+    arr(b,A.b).lerp(arr(a1,B.b),u);
+    return{tw:A.tw+(B.tw-A.tw)*u,pt:A.pt+(B.pt-A.pt)*u,on:Math.min(1,ph/.15,(1-ph)/.3)}}
+  // hand axes in the hand's own space: along the fingers, from index to little finger, and out of the palm
+  const ax={};
+  function learn(bn){for(const s of ['r','l']){const h=bn['hand_'+s],iq=h.getWorldQuaternion(new THREE.Quaternion()).invert(),w=k=>bn[k+'_'+s].getWorldPosition(V());
+      const o=w('hand'),fi=w('middle_01').sub(o).applyQuaternion(iq).normalize(),la=w('pinky_01').sub(w('index_01')).applyQuaternion(iq);la.addScaledVector(fi,-la.dot(fi)).normalize();
+      const no=V().crossVectors(fi,la),cu=w('middle_03').sub(w('middle_01')).applyQuaternion(iq);const sg=cu.dot(no)>=0?1:-1;
+      ax[s]={sg,inv:new THREE.Quaternion().setFromRotationMatrix(m.makeBasis(fi,la,no)).invert()}}}
+  function arm(bn,s,pt,pole,flip){
+    const A=bn['upperarm_'+s],B=bn['lowerarm_'+s],H=bn['hand_'+s],c=ax[s];
+    l.copy(d).multiplyScalar(-flip); // index finger towards the head of the pick
+    for(let k=0;k<3;k++){
+      if(k===0)f.copy(pt).sub(A.getWorldPosition(t1));else f.copy(H.getWorldPosition(wr)).sub(B.getWorldPosition(el));
+      f.normalize();f.addScaledVector(d,-f.dot(d)).normalize();n.crossVectors(f,l);
+      t1.copy(pt).addScaledVector(f,-.085).addScaledVector(n,-.03*c.sg);ik2(A,B,H,t1,pole)}
+    q.setFromRotationMatrix(m.makeBasis(f,l,n)).multiply(c.inv);H.quaternion.copy(H.parent.getWorldQuaternion(q2).invert().multiply(q));H.updateMatrixWorld(true)}
+  function hold(bn,root,mesh,X,Y,Z,yaw,S,ph,kind,run){
+    if(!ax.r||!bn.hand_r||!bn.hand_l||!bn.upperarm_r||!bn.upperarm_l)return;
+    const o=sample(ph,kind);
+    if(o.tw||o.pt)Pose.flex(bn,root,yaw,o.tw,o.pt);
+    const cq=CQ.pick;if(cq)for(const k in cq)if(bn[k])bn[k].quaternion.copy(cq[k]);root.updateMatrixWorld(true);
+    R_.set(-Math.cos(yaw),0,Math.sin(yaw));F_.set(Math.sin(yaw),0,Math.cos(yaw));
+    const world=v=>{const r=v.x,u=v.y,w=v.z;return v.set(0,0,0).addScaledVector(R_,r).addScaledVector(U,u).addScaledVector(F_,w)};
+    // hands only bob, they never pump with the run
+    const t=performance.now()/1000,bob=(1-o.on)*(Math.sin(t*2.4)*.008+(run?Math.abs(Math.sin(t*9))*.014:0));
+    world(g);world(d).normalize();world(b);G.set(X+g.x,Y+g.y+bob,Z+g.z);Pose.carry(S,G,X,Y,Z,yaw);
+    const tilt=S.pitch*(.2+.6*o.on);d.applyAxisAngle(R_,tilt);b.applyAxisAngle(R_,tilt);
+    b.addScaledVector(d,-b.dot(d)).normalize();x.crossVectors(b,d);
+    // keep both hands reachable: pull the whole tool in if an arm would have to stretch
+    for(const [k,z] of [['upperarm_r',0],['upperarm_l',ZL-ZR]]){bn[k].getWorldPosition(t1);el.copy(G).addScaledVector(d,z*SC).sub(t1);const L=el.length();if(L>.56)G.addScaledVector(el,-(L-.56)/L)}
+    mesh.quaternion.setFromRotationMatrix(m.makeBasis(x,b,d));mesh.scale.setScalar(SC);
+    mesh.position.copy(G).addScaledVector(d,-ZR*SC).addScaledVector(b,-CY*SC);mesh.updateMatrixWorld(true);
+    GL.copy(G).addScaledVector(d,(ZL-ZR)*SC);const P1=G.clone();
+    arm(bn,'r',P1,R_.clone().multiplyScalar(.8).addScaledVector(U,-.7).addScaledVector(F_,-.3),1);
+    arm(bn,'l',GL,R_.clone().multiplyScalar(-.8).addScaledVector(U,-.6).addScaledVector(F_,-.2),1);
+    for(const k in bn)if(/^(deform_upperarm|upperarm_twist|lowerarm_twist)/.test(k)&&bn[k].userData.rq)bn[k].quaternion.copy(bn[k].userData.rq);
+    const fq=FQ.pick;if(fq)for(const k in fq)if(bn[k])bn[k].quaternion.copy(fq[k]);
+    root.updateMatrixWorld(true)}
+  return{hold,learn,TIME,HIT,ready:()=>!!ax.r}})();
 // leaning into a sprint brings the shoulder up to the grip and folds the arm shut: slide the gun forward to keep room
 function keepReach(sh,tgt,fx,fz){const m=.27,v=sh.getWorldPosition(new THREE.Vector3());const x=tgt.x-v.x,y=tgt.y-v.y,z=tgt.z-v.z,r2=x*x+y*y+z*z;if(r2>=m*m)return;
   const a=x*fx+z*fz,t=-a+Math.sqrt(a*a+m*m-r2);tgt.x+=fx*t;tgt.z+=fz*t}
@@ -6400,6 +6443,7 @@ function calibrateGrips(){
     acts[id].time=0;acts[id].setEffectiveWeight(1);mixer.update(0);retarget();playerRoot.updateMatrixWorld(true);
     const q=weaponMeshes[w].quaternion,old=q.clone();q.identity();holdCal3(w);q.copy(old);
     if(w==='scar')_chRef=playerRoot.worldToLocal(bones.spine_04.getWorldPosition(new THREE.Vector3()))}
+  if(acts.I_pick){P.cur='pick';for(const [a] of keep)a.setEffectiveWeight(0);acts.I_pick.time=0;acts.I_pick.setEffectiveWeight(1);mixer.update(0);retarget();playerRoot.updateMatrixWorld(true);holdCal3('pick');Pick.learn(bones)}
   P.cur=cur;P.yaw=py;camYaw=cy;playerRoot.rotation.copy(rot);playerRoot.position.copy(pos);
   for(const [a,w,t] of keep){a.time=t;a.setEffectiveWeight(w)}
   mixer.update(0);retarget();playerRoot.updateMatrixWorld(true)}
@@ -6748,8 +6792,8 @@ const Net={
   tick(dt,now){
     if(!this.inMatch)return;
     if(this.hasPeers&&now-S27.lastSend>33){S27.lastSend=now;const f=v=>+v.toFixed(2);
-      const sg=f(P.pos.x)+','+f(P.pos.y)+','+f(P.pos.z)+','+f(P.yaw)+','+f(camYaw)+','+f(camPitch)+','+P.vel.x.toFixed(1)+','+P.vel.z.toFixed(1)+(P.grounded?'g':'a')+(P.crouch?'c':'')+(P.sprinting?'p':'')+(P.ads?'d':'')+P.cur+P.mode+Math.round(P.hp)+Math.round(P.sh)+(P.dead?'x':'')+(P.swingT>0?'s':'')+(P.sliding>0?'l':'')+(P.landT>0?'n':'');
-      if(sg===this._sg&&now-this._sgT<100){/* nothing changed: idle heartbeat only every 100 ms */}else{this._sg=sg;this._sgT=now;this.send({t:'s',T:Math.round(performance.now()),x:f(P.pos.x),y:f(P.pos.y),z:f(P.pos.z),r:f(P.yaw),cy:f(camYaw),p:f(camPitch),vx:f(P.vel.x),vz:f(P.vel.z),g:P.grounded?1:0,c:P.crouch?1:0,sp:P.sprinting?1:0,w:P.cur,m:P.mode,a:P.ads?1:0,hp:Math.round(P.hp),sh:Math.round(P.sh),d:P.dead?1:0,sw:P.swingT>0?1:0,st:window.__look?__look():'default',sl:P.sliding>0?1:0,ar:(!P.grounded&&(P.airT>0.16||P.vy>1.5))?1:0,ln:P.landT>0?1:0,vy:f(P.vy),vY:f(P.visY)})}}
+      const sg=f(P.pos.x)+','+f(P.pos.y)+','+f(P.pos.z)+','+f(P.yaw)+','+f(camYaw)+','+f(camPitch)+','+P.vel.x.toFixed(1)+','+P.vel.z.toFixed(1)+(P.grounded?'g':'a')+(P.crouch?'c':'')+(P.sprinting?'p':'')+(P.ads?'d':'')+P.cur+P.mode+Math.round(P.hp)+Math.round(P.sh)+(P.dead?'x':'')+(P.swingT>0?'s'+(P.swN&1):'')+(P.sliding>0?'l':'')+(P.landT>0?'n':'');
+      if(sg===this._sg&&now-this._sgT<100){/* nothing changed: idle heartbeat only every 100 ms */}else{this._sg=sg;this._sgT=now;this.send({t:'s',T:Math.round(performance.now()),x:f(P.pos.x),y:f(P.pos.y),z:f(P.pos.z),r:f(P.yaw),cy:f(camYaw),p:f(camPitch),vx:f(P.vel.x),vz:f(P.vel.z),g:P.grounded?1:0,c:P.crouch?1:0,sp:P.sprinting?1:0,w:P.cur,m:P.mode,a:P.ads?1:0,hp:Math.round(P.hp),sh:Math.round(P.sh),d:P.dead?1:0,sw:P.swingT>0?1+(P.swN&1):0,st:window.__look?__look():'default',sl:P.sliding>0?1:0,ar:(!P.grounded&&(P.airT>0.16||P.vy>1.5))?1:0,ln:P.landT>0?1:0,vy:f(P.vy),vY:f(P.visY)})}}
     for(const [id,r] of this.rem){if(!this.roster.some(x=>x.id===id)&&this.roster.length){this._removeRem(id);continue}updateRemote(r,dt)}}
 };
 window.Net=Net;
@@ -6901,18 +6945,17 @@ function updateRemote(r,dt){
   r.mix.update(dt);
   if(pkh&&!(s.sp&&s.g&&!s.c&&!s.sl))pkh.apply(r.root.children[0],s.c);
   r.rt();
+  PS.low+=((s.sp&&s.g&&!s.c?.07:0)-PS.low)*(1-Math.exp(-dt*10));Pose.chest(r.rBones,r.root,PS,r.pos.x,r.pos.y,r.pos.z);
   Pose.bend(r.rBones,r.root,PS,r.yaw);
   // held item
   const want=(!s.d&&s.m==='weapon')?s.w:null;
   if(want!==r.cur){if(r.cur)scene.remove(r.wm[r.cur]);if(want){scene.add(r.wm[want]);r.wm[want].scale.setScalar(1.1)}r.cur=want}
   if(want){const g=r.wm[want],yaw=s.cy,pitch=s.p,fx=Math.sin(yaw),fz=Math.cos(yaw),rx=-Math.cos(yaw),rz=Math.sin(yaw),X=r.pos.x,Y=r.pos.y,Z=r.pos.z;
-    if(want==='pick'&&pkh&&!s.sw&&pkh.place(r.fbx.getObjectByName('hand_r'),g,r.root)){}
-    else if(want==='pick'){const right=new THREE.Vector3(rx,0,rz),fw=new THREE.Vector3(fx,0,fz),up=new THREE.Vector3(0,1,0);
-      const d=new THREE.Vector3().addScaledVector(right,PK.d[0]).addScaledVector(up,PK.d[1]).addScaledVector(fw,PK.d[2]).normalize();
-      if(s.sw){const ax=up.clone().cross(fw).normalize();d.applyAxisAngle(ax,Math.sin(((performance.now()%250)/250)*Math.PI)*1.9)}
-      _Q.setFromUnitVectors(new THREE.Vector3(0,0,1),d);_Q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),PK.roll));
-      g.quaternion.copy(_Q);g.position.set(X+rx*PK.g[0]+fx*PK.g[2],Y+PK.g[1],Z+rz*PK.g[0]+fz*PK.g[2])}
-    else{const ga=GA[want]||{r:.22,u:1.27,f:.1};_E.set(-pitch*.95,yaw,0);g.quaternion.setFromEuler(_E);g.position.set(X+rx*ga.r+fx*ga.f,Y+ga.u+(LIFT[want]||0),Z+rz*ga.r+fz*ga.f);Pose.carry(PS,g.position,X,Y,Z,yaw);r.sq=(r.sq||0)+((s.sl||s.d||(s.sp&&!s.c&&s.g)||!s.g||Math.hypot(s.vx,s.vz)<.5?0:1)-(r.sq||0))*.18;squareChest(r.rBones,r.root,want,yaw,r.sq);remoteWeaponIK(r,want,g,yaw,pitch)}}
+    if(want==='pick'){
+      // s.sw is 0 when idle and flips between 1 and 2 on every swing
+      if(s.sw&&s.sw!==r.swk){r.swT=Pick.TIME}r.swk=s.sw;if(r.swT>0)r.swT=Math.max(0,r.swT-dt);
+      Pick.hold(r.rBones,r.root,g,X,Y,Z,yaw,PS,r.swT>0?1-r.swT/Pick.TIME:0,s.sw||0,Math.hypot(s.vx,s.vz)>1?1:0)}
+    else{const ga=GA[want]||{r:.22,u:1.27,f:.1};_E.set(-pitch*.95,yaw,0);g.quaternion.setFromEuler(_E);g.position.set(X+rx*(ga.r+.03)+fx*(ga.f+OUT),Y+ga.u+(LIFT[want]||0),Z+rz*(ga.r+.03)+fz*(ga.f+OUT));if(s.a)g.position.set(X+rx*.12+fx*.3,Y+(ADSY[want]||1.4),Z+rz*.12+fz*.3);Pose.carry(PS,g.position,X,Y,Z,yaw);r.sq=(r.sq||0)+((s.sl||s.d||(s.sp&&!s.c&&s.g)||!s.g||Math.hypot(s.vx,s.vz)<.5?0:1)-(r.sq||0))*.18;squareChest(r.rBones,r.root,want,yaw,r.sq);remoteWeaponIK(r,want,g,yaw,pitch)}}
 }
 function remoteWeaponIK(r,w,g,yaw,pitch){
   const b=r.rBones,R=b.hand_r,L=b.hand_l,ur=b.upperarm_r,lr=b.lowerarm_r,ul=b.upperarm_l,ll=b.lowerarm_l;
@@ -7380,7 +7423,8 @@ addEventListener('keydown',()=>SND.init(),{passive:true});
   requestAnimationFrame(tick)})();
   const _rel=startReload;startReload=function(){const w=P.cur,st=P.weap[w],b=st.rel;_rel();if(!(b>0)&&st.rel>0&&w!=='pick')SND.play(w+'_reload')};
   let inSwing=false;
-  const _sw=swingPick;swingPick=function(){inSwing=true;let r=false;try{r=_sw()}finally{inSwing=false}if(r)SND.play('pick_swing');return r};
+  const _sw=swingPick;swingPick=function(){const r=_sw();if(r)SND.play('pick_swing');return r};
+  const _ph=pickHit;pickHit=function(){inSwing=true;try{_ph()}finally{inSwing=false}};
   const _dp=damagePiece;damagePiece=function(p,d){if(inSwing&&p&&!p.dead)SND.play('pick_hit_'+p.mat);if(!Net.fromRemote&&p&&!p.dead)try{Net.pieceDamage(p,d)}catch(e){}return _dp(p,d)};
   const _dpr=damageProp;damageProp=function(pr,h,c){if(inSwing)SND.play('pick_hit_'+(pr.res||'wood'));return _dpr(pr,h,c)};
   const _hm=hitmarker;hitmarker=function(head){SND.play(head?'hitmarker_head':'hitmarker');return _hm(head)};
@@ -7576,7 +7620,7 @@ const Touch=(()=>{
     const bag=rd*1.3;place(hot.querySelector('[data-x=bag]'),Math.min(W*.25*u,left-bag-10)+fr.left,(H*u)-bag-8+fr.top,bag,bag);
     place(hot.querySelector('[data-x=mode]'),fr.left+rEdge*u-rd,fr.top+(mY+74*km)*u+10,rd,rd);
     const mt=$q('#tmat');place(mt,fr.left+mX*u,fr.top+mY*u,mW*u,74*km*u);
-    const rl=$q('#treload');rl.style.left=(W/2+80*k)*u+fr.left+'px';rl.style.bottom=(H-slotY+4)*u+'px';
+    const rl=$q('#treload');rl.style.left=(W/2+122*k)*u+fr.left+'px';rl.style.bottom=(H-slotY+4)*u+'px';
   }
   T.tick=()=>{
     if(!T.hudCss){try{const d=$('hudframe').contentDocument;if(d&&d.head&&d.getElementById('slots')){const s=d.createElement('style');
@@ -7853,7 +7897,9 @@ const Body=(()=>{
         const wq=b.getWorldQuaternion(new THREE.Quaternion()).premultiply(tw);
         const pq=b.parent.getWorldQuaternion(new THREE.Quaternion()).invert();
         b.quaternion.copy(pq.multiply(wq));b.updateMatrixWorld(true)}
-    }    Pose.bend(bones,playerRoot,S,P.yaw);
+    }    S.low+=((P.sprinting&&P.grounded&&!P.crouch?.07:0)-S.low)*(1-Math.exp(-dt*10));
+    Pose.chest(bones,playerRoot,S,P.pos.x,P.visY,P.pos.z);
+    Pose.bend(bones,playerRoot,S,P.yaw);
     // sprint keeps its own upper body; everything else on foot is squared up to the gun
     const sq=P.mode==='weapon'&&P.cur!=='pick'&&!P.dead&&P.sliding<=0&&/^(Run|CrouchWalk)/.test(animLabel)?1:0;
     B.sq=(B.sq||0)+(sq-(B.sq||0))*(1-Math.exp(-dt*12));
@@ -9279,4 +9325,4 @@ const loadBar=$('lp');
 })();
 })();
 </script>
-<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.19.0 (build 51)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
+<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.20.0 (build 52)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>

@@ -5,6 +5,7 @@
     "options": ["Bots that fill empty queues", "More outfits", "A second map", "Weekend tournaments"]
   },
   "updates": [
+    { "v": "2.20", "date": "Dec 23", "items": ["New pickaxe hold with two real swings, and the hit lands when the pick does", "Guns are held at the chest instead of next to your face"] },
     { "v": "2.19", "date": "Dec 23", "items": ["Feet stay planted while you look around, and you aim up and down with your whole body", "Fast edits no longer skip tiles", "You go back to your gun after an edit", "Community tab: daily challenges, votes and a weekly top 10"] },
     { "v": "2.18", "date": "Dec 23", "items": ["Muzzle flash, bullet impacts and landing dust", "Build preview no longer flickers"] },
     { "v": "2.17", "date": "Dec 23", "items": ["Same Wi-Fi mode for bad internet", "See who is talking", "Shoulders and gun grips fixed"] },
