@@ -5,6 +5,7 @@
     "options": ["Bots that fill empty queues", "More outfits", "A second map", "Weekend tournaments"]
   },
   "updates": [
+    { "v": "2.26", "date": "Dec 23", "items": ["Sunset sky with purple storm clouds", "The arena is a grass field with hills and trees around it", "Warmer lighting"] },
     { "v": "2.25", "date": "Dec 23", "items": ["Weapons come off your back and over the shoulder when you switch", "New pickaxe hold and smoother swings"] },
     { "v": "2.24", "date": "Dec 23", "items": ["The last elimination of a ranked match is replayed in slow motion", "The winner stands on the result screen", "Pick how players go out in the locker: limes, pixels, lightning and three to unlock"] },
     { "v": "2.23", "date": "Dec 23", "items": ["New lobby and menus", "The locker is its own page: drag to spin your character", "Today's challenges on the play page"] },
