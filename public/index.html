@@ -1351,7 +1351,7 @@ body.locker #lbtoast{z-index:60!important}
     <p id="lbjoined"></p></div></div>
 </div>
 <div id="rot">rotate your phone sideways ↻</div>
-<div class="loading" id="loading"><small id="ldver">Version 2.26.0, build 63</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
+<div class="loading" id="loading"><small id="ldver">Version 2.26.1, build 64</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
   <div id="menu"><div class="card">
     <header><h1>LimeLite</h1><p><span id="resumehint">Paused.</span> Click Play to jump in.</p><button id="play" type="button" disabled>Loading…</button></header>
     <div id="menubody"></div>
@@ -7413,7 +7413,7 @@ function frame(dt,now){
 let worldGroup=null;
 const SUNDIR=new THREE.Vector3(.82,.52,-.24).normalize();
 // one set of lights for the match and one for the lobby, which has its own studio look
-const MOOD={game:{h:0xffe2cc,g:0x7a6844,hi:1.9,s:0xffcf94,si:2.85,r:0xf2d2d0,ri:.95,rp:[-40,26,16]},lobby:{h:0xa7b0ff,g:0x8a7650,hi:1.15,s:0xfff0da,si:2.7,r:0x8fb2ff,ri:.75,rp:[-30,26,-40]}};
+const MOOD={game:{h:0xffb887,g:0x8a5a34,hi:2.05,s:0xffa04e,si:3.5,r:0xffb08a,ri:1.05,rp:[-40,26,16]},lobby:{h:0xa7b0ff,g:0x8a7650,hi:1.15,s:0xfff0da,si:2.7,r:0x8fb2ff,ri:.75,rp:[-30,26,-40]}};
 let _mood='',rimSun=null;
 function setMood(k){if(_mood===k)return;_mood=k;const m=MOOD[k];hemi.color.setHex(m.h);hemi.groundColor.setHex(m.g);hemi.intensity=m.hi;sun.color.setHex(m.s);sun.intensity=m.si;rimSun.color.setHex(m.r);rimSun.intensity=m.ri;rimSun.position.set(...m.rp);
   if(k==='lobby'){sun.position.set(40,70,25);sun.target.position.set(0,0,0);sun.target.updateMatrixWorld()}}
@@ -7426,7 +7426,7 @@ function setMood(k){if(_mood===k)return;_mood=k;const m=MOOD[k];hemi.color.setHe
   for(const k in pieceMats){pieceMats[k].shadowSide=THREE.DoubleSide;groundShade(pieceMats[k])}
   // the preview sits exactly on finished builds, so pull it slightly forward to stop the flicker
   for(const m of [ghostMat.ok,ghostMat.bad]){m.polygonOffset=true;m.polygonOffsetFactor=-2;m.polygonOffsetUnits=-4}
-  scene.fog={isFog:true,name:'',color:new THREE.Color(0xe58a4e),near:55,far:430};
+  scene.fog={isFog:true,name:'',color:new THREE.Color(0xf0843c),near:30,far:330};
 }
 function sunFollow(){const tx=Math.round(P.pos.x),tz=Math.round(P.pos.z);
   sun.target.position.set(tx,0,tz);sun.position.set(tx+SUNDIR.x*90,SUNDIR.y*90,tz+SUNDIR.z*90);sun.target.updateMatrixWorld()}
@@ -7603,7 +7603,7 @@ function layoutWorld(){
   worldGroup=new THREE.Group();scene.add(worldGroup);
   const S=WORLD;
   const ft=floorTexture();ft.repeat.set(2*S/T,2*S/T);const off=1-((S/T)%1);ft.offset.set(off,off);
-  const floor=new THREE.Mesh(new THREE.PlaneGeometry(2*S,2*S),new THREE.MeshStandardMaterial({map:ft,roughness:.92,metalness:0}));
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(2*S,2*S),new THREE.MeshStandardMaterial({map:ft,color:0xffcf98,roughness:.92,metalness:0}));
   floor.material.onBeforeCompile=sh=>{
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vFl;').replace('#include <begin_vertex>','#include <begin_vertex>\nvFl=position.xy;');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vFl;').replace('#include <map_fragment>',
@@ -8596,7 +8596,7 @@ function disc(x,z,r,col,op,ring){const m=new THREE.Mesh(ring?new THREE.RingGeome
 function cv(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;return t}
 // glowing lime fence + corner pylons: same arena, just nicer to look at
 function border(){
-  const tex=cv(128,128,(x,w,h)=>{const g=x.createLinearGradient(0,h,0,0);g.addColorStop(0,'rgba(179,255,107,.55)');g.addColorStop(.35,'rgba(179,255,107,.12)');g.addColorStop(1,'rgba(179,255,107,0)');x.fillStyle=g;x.fillRect(0,0,w,h);
+  const tex=cv(128,128,(x,w,h)=>{const g=x.createLinearGradient(0,h,0,0);g.addColorStop(0,'rgba(255,190,96,.5)');g.addColorStop(.35,'rgba(255,170,80,.12)');g.addColorStop(1,'rgba(255,170,80,0)');x.fillStyle=g;x.fillRect(0,0,w,h);
     x.fillStyle='rgba(255,255,255,.55)';x.fillRect(0,h-4,w,4);x.fillStyle='rgba(255,255,255,.25)';x.fillRect(0,0,3,h)});
   tex.repeat.set(WORLD/6,1);
   const mat=new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,side:THREE.DoubleSide});
@@ -9964,4 +9964,4 @@ const loadBar=$('lp');
 })();
 })();
 </script>
-<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.26.0 (build 63)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
+<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.26.1 (build 64)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
