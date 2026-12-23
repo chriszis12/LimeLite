@@ -1,4 +1,8 @@
-/game-data.json
+/game.*
+  Cache-Control: public, max-age=31536000, immutable
+/lib/*
   Cache-Control: public, max-age=31536000, immutable
 /tex/*
   Cache-Control: public, max-age=31536000, immutable
+/sfx/*
+  Cache-Control: public, max-age=604800

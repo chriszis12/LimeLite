@@ -4,7 +4,8 @@
 
 ## run locally
     npm install
-    python3 tools/split.py path/to/yardNN.html   # builds public/index.html + public/game-data.json
+    node tools/build.mjs      # src/ -> public/index.html
+    python3 tools/pack.py     # only when assets/game-data.json changed, then build again
     npm start                                     # http://localhost:8080
 
 Open it in two browsers (or two machines on your network), copy the lobby code from one and join with it in the other.
@@ -17,7 +18,7 @@ For auto-deploy from GitHub: `fly tokens create deploy`, add it as repo secret `
 **Keep ONE machine.** Lobbies live in server memory, so two machines = players on different ones can't find each other (`--ha=false`, already in the workflow).
 
 ## updating the game
-Drop in the new monolithic html, rerun `tools/split.py`, commit. `game-data.json` is fingerprinted and cached forever by browsers, so the big file only downloads when it changes.
+Edit `src/game.html`, run `node tools/build.mjs`, commit both. `public/` is what gets deployed. The packed models and the 3D library have their hash in the name and are cached by browsers, so they only download again when they change.
 
 ## building and editing
 The build system uses grid-aligned wall, floor, ramp, and cone pieces. Wall, ramp, and cone edits use 3×3 selection grids; floors use 2×2. Ramp and cone surfaces are lightweight custom geometry, and the same edit mask rebuilds their collision.
