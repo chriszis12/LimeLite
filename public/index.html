@@ -1090,6 +1090,9 @@ body.touch #talk{left:50%;transform:translateX(-50%);top:44px;font-size:11px}
 #lobby#lobby#lobby #lblan{display:block;align-self:flex-end;width:auto;height:auto;min-height:26px;margin:0 0 4px;padding:5px 12px!important;background:rgba(8,16,12,.82)!important;color:#fff!important;border:0!important;border-radius:3px;transform:skewX(-6deg);font:italic 800 clamp(11px,1.9vh,14px) var(--ll-f,sans-serif)!important;letter-spacing:.06em;text-transform:uppercase}
 #lobby#lobby#lobby #lblan.on{background:#fff!important;color:#08100c!important}
 @media (min-width:900px) and (max-width:1200px){#lobby#lobby#lobby #lbnav{gap:9px!important}#lobby#lobby#lobby #lbnav .act,#lobby#lobby#lobby #lbnav button{font-size:13px!important}}
+
+.vig{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,transparent 58%,rgba(10,4,28,.26) 100%)}
+body.inlobby .vig{display:none}
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&display=swap" rel="stylesheet"></noscript></head><body>
 <div id="stage">
   <div id="lbbg"><div id="lbscene"><div class="rays"></div><div id="lbwm"></div><div id="lbnb"></div>
@@ -1099,7 +1102,7 @@ body.touch #talk{left:50%;transform:translateX(-50%);top:44px;font-size:11px}
 <canvas id="c" aria-label="3D game view"></canvas>
   <iframe id="hudframe" title="HUD" scrolling="no"></iframe>
   <div id="cross"><i class="h l"></i><i class="h r"></i><i class="v u"></i><i class="v d"></i></div>
-  <div id="hm"></div><div id="hurt"></div><div id="floats"></div><div id="editcur"></div>
+  <div class="vig"></div><div id="hm"></div><div id="hurt"></div><div id="floats"></div><div id="editcur"></div>
   <div id="feed"></div>
   
 <div id="lobby">
@@ -1123,7 +1126,7 @@ body.touch #talk{left:50%;transform:translateX(-50%);top:44px;font-size:11px}
     <p id="lbjoined"></p></div></div>
 </div>
 <div id="rot">rotate your phone sideways ↻</div>
-<div class="loading" id="loading"><small id="ldver">Version 2.17.0, build 49</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
+<div class="loading" id="loading"><small id="ldver">Version 2.18.0, build 50</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
   <div id="menu"><div class="card">
     <header><h1>LimeLite</h1><p><span id="resumehint">Paused.</span> Click Play to jump in.</p><button id="play" type="button" disabled>Loading…</button></header>
     <div id="menubody"></div>
@@ -5215,6 +5218,18 @@ const TEXMAP={F_MED_ASN_Sarah_Head_02:'face',F_MED_Commando_Body_TV21:'skin',M_M
   MI_FORT_Rifles_MachineGun_Halloween:'rifle',MI_Pickaxe_ChOnePickaxe:'pick'};
 const FLAT={F_MED_ASN_Sarah_Head_02:0xd8b196,F_MED_ASN_Sarah_Hair_01:0x3a2c22,MI_AmmoSet02_Inst:0xb5342a};
 function loadTex(uri){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const t=new THREE.Texture(im);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;t.needsUpdate=true;res(t)};im.onerror=rej;im.src=uri})}
+// thin sky-coloured edge light so characters and guns stand out from the background
+function rimLight(sh){sh.fragmentShader=sh.fragmentShader.replace('#include <opaque_fragment>',
+  `{float nv=dot(normalize(vViewPosition),normal),rf=(1.-saturate(nv))*smoothstep(.02,.16,nv);vec3 up=(viewMatrix*vec4(0.,1.,0.,0.)).xyz;
+    outgoingLight+=vec3(.62,.55,1.)*pow(rf,3.5)*(.16+.24*saturate(dot(normal,up)));}
+  #include <opaque_fragment>`)}
+// a little darkness where walls and props meet the floor of each storey
+function groundShade(m){m.onBeforeCompile=sh=>{
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec4 vGs;').replace('#include <project_vertex>','#include <project_vertex>\nvGs=vec4((modelMatrix*vec4(transformed,1.)).xyz,abs(normalize(mat3(modelMatrix)*objectNormal).y));');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 vGs;').replace('#include <map_fragment>',
+  `#include <map_fragment>
+  {float gy=mod(vGs.y+.02,${H.toFixed(2)});diffuseColor.rgb*=1.-.26*(1.-smoothstep(0.,.75,gy))*(1.-smoothstep(.3,.6,vGs.w));}`)};
+  m.customProgramCacheKey=()=>'gshade'}
 function mkMat(m,opt){
   const nm=m&&m.name,key=TEXMAP[nm];
   const mat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:(opt&&opt.rough)||.7,metalness:(opt&&opt.metal)||0});
@@ -5222,6 +5237,7 @@ function mkMat(m,opt){
   if(key&&TEX[key])mat.map=TEX[key];
   else if(FLAT[nm]!==undefined)mat.color.setHex(FLAT[nm]);
   else mat.vertexColors=true;
+  mat.onBeforeCompile=rimLight;mat.customProgramCacheKey=()=>'rim';
   return mat;
 }
 let driverRest=null;
@@ -7006,6 +7022,7 @@ function frame(dt,now){
   }
   if(skyGroup)skyGroup.position.copy(camera.position);
   if(modelReady&&!_charSh){_charSh=true;charModel.traverse(o=>{if(o.isMesh||o.isSkinnedMesh)o.castShadow=true});for(const k in weaponMeshes)weaponMeshes[k].traverse(o=>{if(o.isMesh)o.castShadow=true})}
+  FXP.tick(dt);
   qualityTick(dt*1000);
   renderer.render(scene,camera);
 }
@@ -7023,13 +7040,23 @@ const SUNDIR=new THREE.Vector3(.42,.78,.3).normalize();
   const sc=sun.shadow.camera;sc.left=-38;sc.right=38;sc.top=38;sc.bottom=-38;sc.near=10;sc.far=200;sc.updateProjectionMatrix();
   sun.shadow.bias=-.0004;sun.shadow.normalBias=.035;sun.shadow.radius=2.5;
   const rim=new THREE.DirectionalLight(0x8fb2ff,.75);rim.position.set(-30,26,-40);scene.add(rim);
-  for(const k in pieceMats)pieceMats[k].shadowSide=THREE.DoubleSide;
+  for(const k in pieceMats){pieceMats[k].shadowSide=THREE.DoubleSide;groundShade(pieceMats[k])}
+  // the preview sits exactly on finished builds, so pull it slightly forward to stop the flicker
+  for(const m of [ghostMat.ok,ghostMat.bad]){m.polygonOffset=true;m.polygonOffsetFactor=-2;m.polygonOffsetUnits=-4}
+  scene.fog={isFog:true,name:'',color:new THREE.Color(0x5a4a78),near:40,far:330};
 }
 function sunFollow(){const tx=Math.round(P.pos.x),tz=Math.round(P.pos.z);
   sun.target.position.set(tx,0,tz);sun.position.set(tx+SUNDIR.x*90,SUNDIR.y*90,tz+SUNDIR.z*90);sun.target.updateMatrixWorld()}
 
 let skyGroup=null;
-function makeNebula(){const t=new THREE.TextureLoader().load(window.__NEB);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t}
+function makeNebula(){
+  // the two ends of the sky picture don't match, so fade one into the other to hide the join
+  const t=new THREE.CanvasTexture(document.createElement('canvas')),im=new Image();
+  im.onload=()=>{const W=im.width,H0=im.height,w=W>>3,c=document.createElement('canvas'),e=document.createElement('canvas');c.width=W-w;e.width=w;c.height=e.height=H0;
+    const x=c.getContext('2d'),y=e.getContext('2d');x.drawImage(im,0,0);
+    y.drawImage(im,W-w,0,w,H0,0,0,w,H0);y.globalCompositeOperation='destination-in';const g=y.createLinearGradient(0,0,w,0);g.addColorStop(0,'#000');g.addColorStop(1,'rgba(0,0,0,0)');y.fillStyle=g;y.fillRect(0,0,w,H0);
+    x.drawImage(e,0,0);t.dispose();t.image=c;t.needsUpdate=true};
+  im.src=window.__NEB;t.wrapS=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t}
 function makeSkyGroup(){
   const grp=new THREE.Group();
   const dome=new THREE.Mesh(new THREE.SphereGeometry(500,96,48),new THREE.MeshBasicMaterial({map:makeNebula(),side:THREE.BackSide,depthWrite:false,fog:false,toneMapped:false,color:0xd0d0d0}));
@@ -7083,7 +7110,7 @@ function wbox(b,th,ox,oz){ // local box -> world box (group rotated by th about 
   return {x0:Math.min(a[0],d[0]),x1:Math.max(a[0],d[0]),z0:Math.min(a[1],d[1]),z1:Math.max(a[1],d[1]),y0:b.y0,y1:b.y1}}
 let _steel=null,_stone=null;
 function propMats(){
-  if(!_steel){_steel=steelTexture();_stone=new THREE.MeshStandardMaterial({map:_steel,color:0xe6dccb,roughness:.85,metalness:.05});
+  if(!_steel){_steel=steelTexture();_stone=new THREE.MeshStandardMaterial({map:_steel,color:0xe6dccb,roughness:.85,metalness:.05});groundShade(_stone);
     _stone.userData.edge=new THREE.LineBasicMaterial({color:0x2b3342,transparent:true,opacity:.55})}
   return _stone}
 function rampAt(ox,oz,th){ // low end at (ox,oz), rises toward local +x, rotated th
@@ -7119,6 +7146,12 @@ function layoutWorld(){
   const S=WORLD;
   const ft=floorTexture();ft.repeat.set(2*S/T,2*S/T);const off=1-((S/T)%1);ft.offset.set(off,off);
   const floor=new THREE.Mesh(new THREE.PlaneGeometry(2*S,2*S),new THREE.MeshStandardMaterial({map:ft,roughness:.92,metalness:0}));
+  floor.material.onBeforeCompile=sh=>{
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vFl;').replace('#include <begin_vertex>','#include <begin_vertex>\nvFl=position.xy;');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vFl;').replace('#include <map_fragment>',
+    `#include <map_fragment>
+    {float n=sin(vFl.x*.11+1.7*sin(vFl.y*.07))*sin(vFl.y*.13+1.3*sin(vFl.x*.09));diffuseColor.rgb*=1.+.07*n;
+     vec2 e=abs(vFl)/${S.toFixed(1)};diffuseColor.rgb*=1.-.18*smoothstep(.55,1.,max(e.x,e.y));}`)};
   floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;worldGroup.add(floor);
   const body=new THREE.Mesh(new THREE.BoxGeometry(2*S,6,2*S),new THREE.MeshStandardMaterial({color:0x2c313c,roughness:.6,metalness:.35}));
   body.position.y=-3.02;worldGroup.add(body);
@@ -8994,6 +9027,41 @@ setInterval(()=>{const names=[];
   for(const [id,r] of Net.rem)if(r.tag)r.tag.material.color.set(live.has(id)?0x7dff2a:0xffffff);
   showTalk(names)},100);
 }
+/* ---- small effects: muzzle flash, bullet impacts, landing dust and a soft shadow under everyone's feet ---- */
+const FXP=(()=>{
+  const tex=(draw)=>{const c=document.createElement('canvas');c.width=c.height=64;draw(c.getContext('2d'));const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t};
+  const rad=(x,stops)=>{const g=x.createRadialGradient(32,32,0,32,32,32);for(const [a,c] of stops)g.addColorStop(a,c);x.fillStyle=g;x.fillRect(0,0,64,64)};
+  const tFlash=tex(x=>{rad(x,[[0,'rgba(255,255,240,1)'],[.18,'rgba(255,225,140,.9)'],[.5,'rgba(255,150,40,.25)'],[1,'rgba(255,120,20,0)']]);
+    x.translate(32,32);x.fillStyle='rgba(255,235,170,.85)';for(let i=0;i<6;i++){x.rotate(Math.PI/3);x.beginPath();x.moveTo(-3,0);x.lineTo(0,-30);x.lineTo(3,0);x.fill()}});
+  const tDust=tex(x=>rad(x,[[0,'rgba(255,255,255,.75)'],[.45,'rgba(255,255,255,.35)'],[1,'rgba(255,255,255,0)']]));
+  const tBlob=tex(x=>rad(x,[[0,'rgba(0,0,0,.85)'],[.4,'rgba(0,0,0,.5)'],[1,'rgba(0,0,0,0)']]));
+  // a fixed pool: nothing is created while you play
+  const pool=[];for(let i=0;i<28;i++){const m=new THREE.Sprite(new THREE.SpriteMaterial({map:tDust,transparent:true,depthWrite:false,fog:false}));m.visible=false;m.renderOrder=30;scene.add(m);pool.push({m,t:0,life:1,s0:0,s1:0,o:0,vx:0,vy:0,vz:0})}
+  let at=0;
+  const puff=(p,o)=>{const q=pool[at++%pool.length],mt=q.m.material,fl=!!o.flash;mt.map=fl?tFlash:tDust;mt.blending=fl?THREE.AdditiveBlending:THREE.NormalBlending;mt.color.setHex(o.c||0xffffff);mt.rotation=Math.random()*6.28;
+    q.m.position.copy(p);q.t=q.life=o.life;q.s0=o.s0;q.s1=o.s1;q.o=o.o;q.vx=o.vx||0;q.vy=o.vy||0;q.vz=o.vz||0;q.m.scale.setScalar(o.s0);mt.opacity=o.o;q.m.visible=true};
+  let lastM=0;const lp=new THREE.Vector3(),tmp=new THREE.Vector3();
+  const _tr=tracer;tracer=function(a,b,c){const r=_tr(a,b,c);
+    const now=performance.now();if(now-lastM>35||lp.distanceToSquared(a)>1){lastM=now;lp.copy(a);puff(a,{flash:1,life:.055,s0:.34,s1:.5,o:.95})}
+    // a miss into the sky has no surface to mark
+    if(a.distanceToSquared(b)<120*120){tmp.copy(a).sub(b).normalize();const p=tmp.clone().multiplyScalar(.06).add(b);
+      puff(p,{flash:1,life:.07,s0:.16,s1:.26,o:.8});puff(p,{life:.38,s0:.1,s1:.42,o:.5,c:0xcbbfae,vx:tmp.x*.7,vy:.5+tmp.y*.4,vz:tmp.z*.7})}
+    return r};
+  const land=(p,v)=>{const n=v>.6?6:4;for(let i=0;i<n;i++){const a=i/n*6.283+Math.random()*.6;tmp.set(p.x+Math.cos(a)*.25,p.y+.08,p.z+Math.sin(a)*.25);puff(tmp,{life:.42,s0:.14,s1:.5,o:.28,c:0xd8c8a8,vx:Math.cos(a)*1.3,vy:.35,vz:Math.sin(a)*1.3})}};
+  const bg=new THREE.PlaneGeometry(1.15,1.15);bg.rotateX(-Math.PI/2);const blobs=[];
+  const blob=(i,x,y,z,on,big)=>{let b=blobs[i];if(!b){b=blobs[i]=new THREE.Mesh(bg,new THREE.MeshBasicMaterial({map:tBlob,transparent:true,depthWrite:false,opacity:0,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}));b.renderOrder=2;scene.add(b)}
+    // light touch when real shadows are on, stronger on phones where they are off
+    const want=on?(big?.62:.34):0,m=b.material;m.opacity+=(want-m.opacity)*.25;b.visible=m.opacity>.01;b.position.set(x,y+.025,z)};
+  let air=0;
+  return{tick(dt){
+    for(const q of pool){if(q.t<=0)continue;q.t-=dt;if(q.t<=0){q.m.visible=false;continue}const k=1-q.t/q.life;q.m.position.x+=q.vx*dt;q.m.position.y+=q.vy*dt;q.m.position.z+=q.vz*dt;q.m.scale.setScalar(q.s0+(q.s1-q.s0)*Math.sqrt(k));q.m.material.opacity=q.o*(1-k)}
+    if(!P.grounded)air+=dt;else{if(air>.3&&started&&!P.dead)land(P.pos,air);air=0}
+    const big=!renderer.shadowMap.enabled;let i=0;
+    blob(i++,P.pos.x,P.visY,P.pos.z,started&&P.grounded&&!P.dead,big);
+    for(const b of bots)blob(i++,b.pos.x,b.pos.y,b.pos.z,!b.dead&&b.grounded!==false&&b.g.visible,big);
+    for(const r of Net.rem.values())blob(i++,r.pos.x,r.pos.y,r.pos.z,r.seen&&!r.dead&&!!r.s.g,big);
+    for(;i<blobs.length;i++)blobs[i].visible=false}}
+})();
 const t0=performance.now();
 function resize(){const r=canvas.getBoundingClientRect(),w=r.width,h=r.height;if(!(w>8&&h>8))return;const pr=renderer.getPixelRatio();if(canvas.width!==Math.floor(w*pr)||canvas.height!==Math.floor(h*pr)||Math.abs(camera.aspect-w/h)>1e-3){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}}
 let last=performance.now(),fpsN=0,fpsT=0;
@@ -9026,4 +9094,4 @@ const loadBar=$('lp');
 })();
 })();
 </script>
-<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.17.0 (build 49)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
+<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.18.0 (build 50)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
