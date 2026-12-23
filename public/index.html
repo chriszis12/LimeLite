@@ -1111,7 +1111,7 @@ body.locker #lobby#lobby#lobby #lbpanel,body.locker #lobby#lobby#lobby #lbslots,
     <p id="lbjoined"></p></div></div>
 </div>
 <div id="rot">rotate your phone sideways ↻</div>
-<div class="loading" id="loading"><small id="ldver">Version 2.15.0, build 46</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
+<div class="loading" id="loading"><small id="ldver">Version 2.15.1, build 47</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
   <div id="menu"><div class="card">
     <header><h1>LimeLite</h1><p><span id="resumehint">Paused.</span> Click Play to jump in.</p><button id="play" type="button" disabled>Loading…</button></header>
     <div id="menubody"></div>
@@ -8815,7 +8815,7 @@ body.touch #chat{width:min(260px,32vw);font-size:12px}`;
 document.head.appendChild(css);
 const mk=(tag,id,parent)=>{const e=document.createElement(tag);e.id=id;(parent||document.body).appendChild(e);return e};
 const bar=mk('div','cvb'),cbtn=mk('button','chbtn',bar),vbtn=mk('button','vcbtn',bar),box=mk('div','chat'),log=mk('div','chlog',box),inp=mk('input','chin',box);
-cbtn.type=vbtn.type='button';cbtn.textContent='CHAT';vbtn.textContent='MIC OFF';
+cbtn.type=vbtn.type='button';cbtn.textContent='CHAT (ENTER)';vbtn.textContent='MIC OFF (N)';
 inp.maxLength=120;inp.placeholder='Message your lobby';inp.autocomplete='off';
 const add=(name,text)=>{const d=document.createElement('div'),b=document.createElement('b');b.textContent=name+': ';d.appendChild(b);d.appendChild(document.createTextNode(text));log.appendChild(d);
   while(log.children.length>7)log.firstChild.remove();setTimeout(()=>d.classList.add('old'),9000)};
@@ -8856,12 +8856,24 @@ async function onRtc(from,k,data){
     else if(k==='ice'){const p=peer(from);if(p.pc.remoteDescription)await p.pc.addIceCandidate(data);else p.wait.push(data)}
   }catch(e){console.warn('voice',e)}
 }
-const voiceOff=()=>{if(!V.on)return;V.on=false;try{Net.send({t:'rtc',k:'bye'})}catch(e){}for(const id of [...V.peers.keys()])drop(id);if(V.mic){for(const t of V.mic.getTracks())t.stop();V.mic=null}vbtn.textContent='MIC OFF';vbtn.classList.remove('on')};
+const voiceOff=()=>{if(!V.on)return;V.on=false;try{Net.send({t:'rtc',k:'bye'})}catch(e){}for(const id of [...V.peers.keys()])drop(id);if(V.mic){for(const t of V.mic.getTracks())t.stop();V.mic=null}vbtn.textContent='MIC OFF (N)';vbtn.classList.remove('on')};
 const voiceOn=async()=>{
   if(!Net.hasPeers)return UI.toast('Voice works once someone is in your lobby');
   if(!navigator.mediaDevices||!window.RTCPeerConnection)return UI.toast('This browser has no voice chat support');
-  try{V.mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){return UI.toast('Microphone permission was blocked')}
-  V.on=true;vbtn.textContent='MIC ON';vbtn.classList.add('on');Net.send({t:'rtc',k:'hi'});UI.toast('Voice on: players near you can hear you')};
+  if(V.asking)return;V.asking=true;
+  try{V.mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}
+  catch(e){const n=e&&e.name;return UI.toast(n==='NotAllowedError'?'Mic blocked: allow it in the address bar and in your computer privacy settings':n==='NotFoundError'?'No microphone found':n==='NotReadableError'?'Another app is using your mic':'Could not start the mic ('+n+')')}
+  finally{V.asking=false}
+  V.on=true;vbtn.textContent='MIC ON (N)';vbtn.classList.add('on');Net.send({t:'rtc',k:'hi'});UI.toast('Voice on: players near you can hear you');watchMic(V.mic)};
+// a PC often defaults to the wrong input, which records pure silence, so say so
+async function watchMic(mic){try{const ac=new (window.AudioContext||window.webkitAudioContext)();await ac.resume();const an=ac.createAnalyser(),buf=new Float32Array(an.fftSize);ac.createMediaStreamSource(mic).connect(an);
+  let peak=0,n=0;const t=setInterval(()=>{an.getFloatTimeDomainData(buf);for(const x of buf)peak=Math.max(peak,Math.abs(x));
+    if(V.mic!==mic||peak>.01||++n>=40){clearInterval(t);if(V.mic===mic&&peak<=.01&&ac.state==='running')UI.toast('Your mic is silent: check the input picked in your computer and browser settings');ac.close()}},200)}catch(e){}}
+// the mouse is locked during a match, so the mic needs a key
+addEventListener('keydown',e=>{if(e.code!=='KeyN'||e.repeat||e.ctrlKey||e.metaKey||!Net.hasPeers||/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||''))return;V.on?voiceOff():voiceOn()});
+// if the browser refused to play someone, try again on the next click or key
+const replay=()=>{for(const p of V.peers.values())if(p.audio.srcObject&&p.audio.paused)p.audio.play().catch(()=>{})};
+addEventListener('pointerdown',replay,true);addEventListener('keydown',replay,true);
 vbtn.onclick=()=>V.on?voiceOff():voiceOn();
 {const _on=Net._on;Net._on=function(m){
   if(m.t==='chat'){if(typeof m.text==='string'&&m.from!==this.id)add(this.nameOf(m.from),censor(m.text.slice(0,120)));return}
@@ -8912,4 +8924,4 @@ const loadBar=$('lp');
 })();
 })();
 </script>
-<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.15.0 (build 46)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
+<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.15.1 (build 47)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
