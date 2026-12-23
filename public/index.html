@@ -1051,14 +1051,20 @@ body.touch #itemchips,#tbars,#tres,#tammo{display:none!important}
 #tc.bm #thotb [data-a].on{opacity:1;background:transparent!important;border:3px solid #f2f2f2!important;border-radius:3px}
 #tc.bm #thotb [data-a].on>*,#tc .hot button[data-w]>*{visibility:hidden}
 #tc .hot button.dn{opacity:.5}
-/* controls share the slot style: dark glass, thin white edge, white selected frame */
-#tc button.tb,#tc .hot button.rd,#tfire{background:rgba(0,0,0,.35)!important;border:1.5px solid rgba(255,255,255,.4)!important;box-shadow:none!important;backdrop-filter:none}
-#tc button.tb.dn,#tc .hot button.rd.dn{background:rgba(255,255,255,.25)!important;border-color:#f2f2f2!important}
-#tc button.tb.on{background:rgba(94,170,245,.45)!important;border:3px solid #f2f2f2!important}
-#tjoy,#tjoy.act{background:rgba(0,0,0,.3);border:1.5px solid rgba(255,255,255,.35);box-shadow:inset 0 0 0 6px rgba(3,15,50,.35)}
-#tjoy.act{border-color:#f2f2f2}
-#tjoy::before{content:'';position:absolute;inset:7%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='white' stroke-width='3' opacity='.7'%3E%3Cpath d='M44 9l6-6 6 6M44 91l6 6 6-6M9 44l-6 6 6 6M91 44l6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat}
-#tjk{background:linear-gradient(160deg,#65bff3,#4c89f1);border:3px solid #f2f2f2;box-sizing:border-box;box-shadow:0 2px 4px rgba(0,0,0,.5);opacity:1}
+/* touch controls: see-through white discs with white silhouettes */
+#tc button.tb,#tc .hot button.rd,#tfire{background:rgba(255,255,255,.13)!important;border:2px solid rgba(255,255,255,.45)!important;box-shadow:none!important;backdrop-filter:none}
+#tc button.tb svg,#tc .hot button.rd svg{width:64%;height:64%;opacity:.88;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
+#tc button.tb.dn,#tc .hot button.rd.dn,#tc button.tb.on{background:rgba(255,255,255,.38)!important;border-color:#fff!important}
+#tjoy,#tjoy.act{background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.22);box-shadow:none}
+#tjoy.act{border-color:rgba(255,255,255,.5)}
+#tjk{width:13vmin;height:13vmin;margin:-6.5vmin 0 0 -6.5vmin;background:rgba(225,228,232,.55);border:2px solid rgba(255,255,255,.55);box-sizing:border-box;box-shadow:none;opacity:1}
+body.touch #cvb{left:auto;right:var(--vbr,130px);top:6px;flex-direction:row;gap:8px}
+body.touch #cvb button{width:11vh;height:11vh;min-width:0;padding:0;border-radius:50%;font-size:0;border:2px solid rgba(255,255,255,.45);background:rgba(255,255,255,.13) center/58% no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='white'%3E%3Cpath d='M8 8h32q4 0 4 4v18q0 4-4 4H22l-11 9v-9H8q-4 0-4-4V12q0-4 4-4z'/%3E%3C/svg%3E")}
+body.touch #cvb button+button{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='white'%3E%3Crect x='17' y='4' width='14' height='26' rx='7'/%3E%3Cpath d='M10 22h4q1 11 10 11t10-11h4q-1 13-12 15v5h7v4H15v-4h7v-5q-11-2-12-15z'/%3E%3Cpath d='M7 5l36 36-3 3L4 8z'/%3E%3C/svg%3E")}
+body.touch #cvb button.on{background-color:rgba(94,170,245,.6);border-color:#fff;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='white'%3E%3Crect x='17' y='4' width='14' height='26' rx='7'/%3E%3Cpath d='M10 22h4q1 11 10 11t10-11h4q-1 13-12 15v5h7v4H15v-4h7v-5q-11-2-12-15z'/%3E%3C/svg%3E")}
+body.touch #chat{left:var(--chx,150px);top:var(--chy,70px)}
+body.touch #pingbox{top:auto;bottom:6px}
+#tc:not(.bm) #tads .ei{display:none}
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&display=swap" rel="stylesheet"></noscript></head><body>
 <div id="stage">
   <div id="lbbg"><div id="lbscene"><div class="rays"></div><div id="lbwm"></div><div id="lbnb"></div>
@@ -1090,7 +1096,7 @@ body.touch #itemchips,#tbars,#tres,#tammo{display:none!important}
     <p id="lbjoined"></p></div></div>
 </div>
 <div id="rot">rotate your phone sideways ↻</div>
-<div class="loading" id="loading"><small id="ldver">Version 2.14.1, build 43</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
+<div class="loading" id="loading"><small id="ldver">Version 2.14.2, build 44</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
   <div id="menu"><div class="card">
     <header><h1>LimeLite</h1><p><span id="resumehint">Paused.</span> Click Play to jump in.</p><button id="play" type="button" disabled>Loading…</button></header>
     <div id="menubody"></div>
@@ -7251,11 +7257,11 @@ const Touch=(()=>{
     pick:'<svg viewBox="0 0 24 24"><path d="M4 8 Q12 1 20 8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M12 5 V22" stroke="#e7c27a" stroke-width="3" stroke-linecap="round"/></svg>',
     ar:'<svg viewBox="0 0 24 24"><path d="M1 10 H17 V13 H12 L11 18 H8 L9 13 H1Z M17 9 H23 V12 H17Z" fill="#fff"/></svg>',
     sg:'<svg viewBox="0 0 24 24"><path d="M1 9 H21 V12 H14 L13 17 H9 L10 12 H1Z" fill="#fff"/></svg>',
-    bag:'<svg viewBox="0 0 24 24"><path d="M6 9 Q6 3 12 3 Q18 3 18 9 M5 9 H19 V21 H5Z" fill="rgba(255,255,255,.2)" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>',
-    jump:'<svg viewBox="0 0 24 24"><path d="M12 3 L5 12 H10 V21 H14 V12 H19Z" fill="#fff"/></svg>',
-    crouch:'<svg viewBox="0 0 24 24"><path d="M12 21 L5 12 H10 V3 H14 V12 H19Z" fill="#fff"/></svg>',
-    aim:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="none" stroke="#fff" stroke-width="2"/><path d="M12 1V7M12 17V23M1 12H7M17 12H23" stroke="#fff" stroke-width="2"/></svg>',
-    fire:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="#fff" stroke-width="2"/><circle cx="12" cy="12" r="2.6" fill="#fff"/><path d="M12 0V5M12 19V24M0 12H5M19 12H24" stroke="#fff" stroke-width="2"/></svg>',
+    bag:'<svg viewBox="0 0 48 48"><path d="M17 12q0-8 7-8t7 8h-4q0-4-3-4t-3 4zM12 16q0-3 3-3h18q3 0 3 3l3 24q0 4-4 4H13q-4 0-4-4zM16 28v10h16V28z" fill="#fff" fill-rule="evenodd"/></svg>',
+    jump:'<svg viewBox="0 0 48 48"><path d="M24 4L7 23h10v10h14V23h10zM17 37h14v5H17z" fill="#fff"/></svg>',
+    crouch:'<svg viewBox="0 0 48 48"><g fill="#fff"><circle cx="28" cy="12" r="5"/><path d="M20 18l9 3 4 7 10 1v4l-13 1-3-4-4 7 9 5-2 10h-5l1-7-13-6-4 7H3v-5l5-1 5-13z"/></g></svg>',
+    aim:'<svg viewBox="0 0 48 48"><g fill="none" stroke="#fff" stroke-width="3.5"><circle cx="22" cy="26" r="15"/><path d="M22 5v14M22 33v14M1 26h14M29 26h14"/></g><path d="M39 3v12M33 9h12" stroke="#fff" stroke-width="3.5"/></svg>',
+    fire:'<svg viewBox="0 0 48 48"><g fill="#fff"><circle cx="26" cy="8" r="5"/><path d="M19 15l11 1 3 8h13v4H30l-3-3-2 9 8 7 2 11h-6l-3-9-8-5-5 8-10 4-2-5 9-4 4-13-7 3-3-4 9-7z"/></g></svg>',
     place:'<svg viewBox="0 0 24 24"><path d="M12 2 V12 M7 8 L12 13 L17 8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M3 16 L12 12 L21 16 L12 21Z" fill="rgba(255,255,255,.3)" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>',
     spr:'<svg viewBox="0 0 24 24"><path d="M4 20 L10 14 M9 21 L17 11 M14 21 L21 5 L13 8Z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     reload:'<svg viewBox="0 0 24 24"><path d="M19 12 A7 7 0 1 1 15 5.6 M19 3 V8 H14" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -7276,7 +7282,7 @@ const Touch=(()=>{
    <button id="tjump" class="tb big2">${ic.jump}</button>
    <button id="tcrouch" class="tb">${ic.crouch}</button>
    <button id="tads" class="tb"><span class="ai">${ic.aim}</span><span class="ei">${ic.edit}</span></button>`;
-  const ICON_PICK=ic.pick,ICON_PLACE=ic.place,ICON_FIRE=ic.fire,ICON_BUILD=ic.wall;
+  const ICON_PICK='<svg viewBox="0 0 48 48"><path d="M10 38L31 17" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M14 8Q34 4 41 34Q31 16 14 8z" fill="#fff" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>',ICON_PLACE=ic.place,ICON_FIRE=ic.fire,ICON_BUILD='<svg viewBox="0 0 48 48"><path d="M25 5h14l5 8-6 2-3-3-4 3-6-6zM24 16l6 6L11 43l-6-6z" fill="#fff"/></svg>';
   document.body.appendChild(root);
   const $q=s=>root.querySelector(s);
   const buzz=()=>{if(SET.haptics!==false&&navigator.vibrate)try{navigator.vibrate(8)}catch(e){}};
@@ -7364,7 +7370,7 @@ const Touch=(()=>{
   root.addEventListener('contextmenu',e=>e.preventDefault());
   function releaseAll(){for(const id of [...touches.keys()])end({identifier:id});for(const k in keys)keys[k]=false;btn[0]=btn[2]=false;}
   // phones use the same HUD art as PC: its pieces are regrouped for touch, with invisible buttons on top
-  const MW={slots:['#slots'],build:['#sp_b1','#sp_b2','#sp_b3','#sp_b4'],mats:['#sp_wood','#sp_brick','#sp_metal','#sp_divider','#t_wood','#t_brick','#t_metal'],
+  const MW={map:['#minimapCanvas','#sp_storm','#sp_person','#sp_skull','#t_stormT','#t_players','#t_elims'],fps:['#sp_fpsframe','#t_fps60','#t_fpsF'],slots:['#slots'],build:['#sp_b1','#sp_b2','#sp_b3','#sp_b4'],mats:['#sp_wood','#sp_brick','#sp_metal','#sp_divider','#t_wood','#t_brick','#t_metal'],
     bars:['#shieldBar','#healthBar','#sepSh','#sepHp','#sp_shieldI','#sp_plusI','#t_shCur','#t_shMax','#t_hpCur','#t_hpMax'],ammo:['#sp_bullet','#sp_adiv','#t_ammoMag','#t_ammoRes']};
   let layKey='';
   function place(el,x,y,w,h){const q=el.style;q.position='fixed';q.left=x+'px';q.top=y+'px';q.width=w+'px';q.height=h+'px';q.margin='0';q.right=q.bottom='auto';q.transform='none'}
@@ -7384,10 +7390,16 @@ const Touch=(()=>{
     put('slots',slotX,slotY,ks,1187,808);
     const bW=232*kb,bX=(W-bW)/2,bY=base-60*kb;
     put('build',bX,bY,kb,1371,726);
-    put('bars',W*.02+sl,H*.025,Math.min(k*.82,.5),638,815);
-    const mX=W*.02+sl,mY=H*.17;
+    const sa=Math.max(0,W-$q('#tjump').offsetLeft-$q('#tjump').offsetWidth-W*.03),msc=Math.min(k*.82,.55),mapW=256*msc,edge=10+sl,rEdge=W-10-sa,rd=H*.105*u;
+    put('map',edge,8,msc,1409,9);
+    const bx=edge+mapW+10,bsc=Math.min(k*.8,.46);
+    put('bars',bx,8,bsc,638,815);
+    put('fps',bx,8+400*.14*bsc+4,bsc*1.1,1332,9);
+    const mW=160*km,mX=rEdge-mW,mY=8;
     put('mats',mX,mY,km,1503,547);
     put('ammo',W/2-80*k*1.1,slotY-48*k*1.1,k*1.1,780,744);
+    // top-left stack and the chat buttons left of the materials
+    const vs=document.documentElement.style;vs.setProperty('--chx',(fr.left+bx*u)+'px');vs.setProperty('--chy',(8+400*.14*bsc+40)*u+'px');vs.setProperty('--vbr',(innerWidth-fr.left-mX*u+10)+'px');
     wr.slots.style.display=wr.ammo.style.display=build?'none':'';wr.build.style.display=build?'':'none';
     // hit areas
     const box=e=>{const r=e.getBoundingClientRect();return[fr.left+r.left*u,fr.top+r.top*u,r.width*u,r.height*u]};
@@ -7395,9 +7407,10 @@ const Touch=(()=>{
     const keys=build?['wall','floor','stairs','roof'].map((a,i)=>[hot.querySelector(`[data-a=${a}]`),d.getElementById('sp_b'+(i+1))])
       :['pick','scar','pump','sniper','shield','med'].map((a,i)=>[hot.querySelector(`[data-w=${a}]`),d.getElementById('slot'+(i+1))]);
     for(const [btn_,art] of keys)if(btn_&&art)place(btn_,...box(art));
-    const cy=(base-30*k*1.4)*u+fr.top,rd=H*.095*u,left=(build?bX:slotX)*u+fr.left,right=left+(build?bW:slotW)*u;
-    place(hot.querySelector('[data-x=bag]'),left-rd-10,cy-rd/2,rd,rd);place(hot.querySelector('[data-x=mode]'),right+10,cy-rd/2,rd,rd);
-    const mt=$q('#tmat');place(mt,fr.left+mX*u,fr.top+mY*u,170*km*u,74*km*u);
+    const cy=(base-30*k*1.4)*u+fr.top,left=(build?bX:slotX)*u+fr.left,right=left+(build?bW:slotW)*u;
+    const bag=rd*1.3;place(hot.querySelector('[data-x=bag]'),Math.min(W*.25*u,left-bag-10)+fr.left,(H*u)-bag-8+fr.top,bag,bag);
+    place(hot.querySelector('[data-x=mode]'),fr.left+rEdge*u-rd,fr.top+(mY+74*km)*u+10,rd,rd);
+    const mt=$q('#tmat');place(mt,fr.left+mX*u,fr.top+mY*u,mW*u,74*km*u);
     const rl=$q('#treload');rl.style.left=(W/2+80*k)*u+fr.left+'px';rl.style.bottom=(H-slotY+4)*u+'px';
   }
   T.tick=()=>{
@@ -8789,7 +8802,7 @@ css.textContent=`#cvb{position:fixed;left:10px;top:42%;z-index:70;display:none;f
 #chlog b{color:#b3ff3a}
 #chin{display:none;pointer-events:auto;width:100%;box-sizing:border-box;padding:7px 10px;border-radius:6px;border:2px solid #b3ff3a;background:rgba(8,16,12,.9);color:#fff;font:inherit;outline:none}
 #chat.open #chin{display:block}
-body.touch #cvb{left:196px;top:8px;flex-direction:row;gap:6px}body.touch #cvb button{height:30px;font-size:11px}body.touch #chat{left:196px;top:44px;width:min(260px,32vw);font-size:12px}`;
+body.touch #chat{width:min(260px,32vw);font-size:12px}`;
 document.head.appendChild(css);
 const mk=(tag,id,parent)=>{const e=document.createElement(tag);e.id=id;(parent||document.body).appendChild(e);return e};
 const bar=mk('div','cvb'),cbtn=mk('button','chbtn',bar),vbtn=mk('button','vcbtn',bar),box=mk('div','chat'),log=mk('div','chlog',box),inp=mk('input','chin',box);
@@ -8890,4 +8903,4 @@ const loadBar=$('lp');
 })();
 })();
 </script>
-<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.14.1 (build 43)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
+<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.14.2 (build 44)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
