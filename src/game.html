@@ -3506,7 +3506,7 @@ const Net={
     c.on('away',()=>{const x=cur();if(!x)return;x.aw=1;this._away(c,c.peer);this._roster()});
     c.on('back',()=>{const x=cur();if(!x)return;x.aw=0;clearTimeout(c._aw);this._roster();this._catchUp(c)})},
   // somebody's phone went to sleep or they opened another app. They keep their place, but not their body in the match
-  _away(c,id){clearTimeout(c._aw);if(this.ranked&&this.inMatch)c._aw=setTimeout(()=>c.close(),30000);else this._removeRem(id)},
+  _away(c,id){clearTimeout(c._aw);if(this.ranked&&this.inMatch)c._aw=setTimeout(()=>c.close(),30000);else{const r=this.rem.get(id);if(r){r.away=1;r.seen=false;r.root.visible=r.tag.visible=false;for(const k in r.wm)r.wm[k].visible=false}}},
   // everything a returning player may have missed
   _catchUp(c){const x=this.members.get(c.peer);if(!this.inMatch||x&&x.out)return;c.send({t:'start',order:this.order,teams:this.team,rules:this.rules,mode:this.mode==='classic'||!this.mode?undefined:this.mode,rk:this.ranked?1:0,late:1});c.send({t:'snap',full:1,list:snapPieces()})},
   // we are the ones coming back
@@ -3634,6 +3634,7 @@ const Net={
   _state(id,m){
     let r=this.rem.get(id);
     if(!r){if(!modelReady)return;r=makeRemote(id);this.rem.set(id,r)}
+    if(r.away){r.away=0;for(const k in r.wm)r.wm[k].visible=true}
     r.tp.set(m.x,m.vY!=null?m.vY:m.y,m.z);r.s={vx:m.vx,vz:m.vz,cy:m.cy,p:m.p,g:m.g,c:m.c,sp:m.sp,w:m.w,m:m.m,a:m.a,d:m.d,sw:m.sw,sl:m.sl,ar:m.ar,ln:m.ln,vy:m.vy,vY:m.vY};
     r.style=m.st||'default';r.yawT=m.r;r.dead=!!m.d;r.hp=m.hp;r.sh=m.sh;netPush(r,m,performance.now());if(!r.seen){r.pos.copy(r.tp);r.seen=true}},
   _removeRem(id){const r=this.rem.get(id);if(r){disposeRemote(r);this.rem.delete(id)}},
@@ -3642,7 +3643,7 @@ const Net={
     if(this.hasPeers&&now-S27.lastSend>33){S27.lastSend=now;const f=v=>+v.toFixed(2);
       const sg=f(P.pos.x)+','+f(P.pos.y)+','+f(P.pos.z)+','+f(P.yaw)+','+f(camYaw)+','+f(camPitch)+','+P.vel.x.toFixed(1)+','+P.vel.z.toFixed(1)+(P.grounded?'g':'a')+(P.crouch?'c':'')+(P.sprinting?'p':'')+(P.ads?'d':'')+P.cur+P.mode+Math.round(P.hp)+Math.round(P.sh)+(P.dead?'x':'')+(P.swingT>0?'s'+(P.swN&1):'')+(P.sliding>0?'l':'')+(P.landT>0?'n':'');
       if(sg===this._sg&&now-this._sgT<100){/* nothing changed: idle heartbeat only every 100 ms */}else{this._sg=sg;this._sgT=now;this.send({t:'s',T:Math.round(performance.now()),x:f(P.pos.x),y:f(P.pos.y),z:f(P.pos.z),r:f(P.yaw),cy:f(camYaw),p:f(camPitch),vx:f(P.vel.x),vz:f(P.vel.z),g:P.grounded?1:0,c:P.crouch?1:0,sp:P.sprinting?1:0,w:P.cur,m:P.mode,a:P.ads?1:0,hp:Math.round(P.hp),sh:Math.round(P.sh),d:P.dead?1:0,sw:P.swingT>0?1+(P.swN&1):0,st:window.__look?__look():'default',sl:P.sliding>0?1:0,ar:(!P.grounded&&(P.airT>0.16||P.vy>1.5))?1:0,ln:P.landT>0?1:0,vy:f(P.vy),vY:f(P.visY)})}}
-    for(const [id,r] of this.rem){if(!this.roster.some(x=>x.id===id)&&this.roster.length){this._removeRem(id);continue}updateRemote(r,dt)}}
+    for(const [id,r] of this.rem){if(!this.roster.some(x=>x.id===id)&&this.roster.length){this._removeRem(id);continue}if(!r.away)updateRemote(r,dt)}}
 };
 window.Net=Net;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)Net._keep()});addEventListener('pagehide',()=>Net._keep());
