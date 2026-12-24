@@ -1368,7 +1368,7 @@ body.locker #lbtoast{z-index:60!important}
     <p id="lbjoined"></p></div></div>
 </div>
 <div id="rot">rotate your phone sideways ↻</div>
-<div class="loading" id="loading"><small id="ldver">Version 2.30.0, build 71</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
+<div class="loading" id="loading"><small id="ldver">Version 2.30.1, build 72</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
   <div id="menu"><div class="card">
     <header><h1>LimeLite</h1><p><span id="resumehint">Paused.</span> Click Play to jump in.</p><button id="play" type="button" disabled>Loading…</button></header>
     <div id="menubody"></div>
@@ -3399,7 +3399,7 @@ class BCConn{constructor(p,peer,cid){this.p=p;this.peer=peer;this.cid=cid;this.h
   _open(){this.open=true;this._emit('open')}
   send(d){this.p._post({k:'d',to:this.peer,from:this.p.id,cid:this.cid,d})}
   close(){if(!this.open)return;this.p._post({k:'x',to:this.peer,from:this.p.id,cid:this.cid});this._close()}
-  _close(){if(!this.open)return;this.open=false;this._emit('close')}}
+  _close(why){if(!this.open)return;this.open=false;this._emit('close',why)}}
 class BCPeer{
   constructor(id){this.id=id;this.h={};this.conns=new Map();this.ch=new BroadcastChannel('limelite-yard');this.taken=false;
     this.ch.onmessage=e=>this._m(e.data);this.ch.postMessage({k:'q',id});
@@ -3419,32 +3419,42 @@ class BCPeer{
 }
 /* ---- real online transport: WebSocket switchboard (server.js) ---- */
 class WSPeer{
-  constructor(id,own){this.id=id;this.own=own;this.h={};this.conns=new Map();this.opened=false;this.dead=false;this._connect();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!this.dead&&this.ws&&this.ws.readyState===1)this.ws.send('{"k":"p","n":'+Date.now()+'}')})}
+  constructor(id,own){this.id=id;this.own=own;this.h={};this.conns=new Map();this.opened=false;this.dead=false;this._connect();this.fails=0;
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)this._wake()});addEventListener('pageshow',e=>{if(e.persisted)this._wake()});addEventListener('online',()=>this._wake());
+    addEventListener('pagehide',e=>{if(!e.persisted)this._post({k:'by'})})}
+  // back from another app: the old connection often looks open but is dead, so ask for an answer and start over if none comes
+  _wake(){if(this.dead||!this.opened)return;this._wk=Date.now();const ws=this.ws;if(!ws||ws.readyState>1){clearTimeout(this._rt);this._connect();return}
+    if(ws.readyState===0){if(Date.now()-this._ct>1200){this._stale(ws);clearTimeout(this._rt);this._connect()}return}
+    {const t=Date.now();this._lt=t;try{ws.send('{"k":"p","n":'+t+'}')}catch(e){}setTimeout(()=>{if(this.ws===ws&&this.lastRx<t&&!document.hidden)this._stale(ws)},2500)}}
   on(ev,f){this.h[ev]=f;return this}_emit(ev,a){this.h[ev]&&this.h[ev](a)}
   _post(m){if(this.ws&&this.ws.readyState===1)this.ws.send(JSON.stringify(m))}
   _connect(){
     let ws;try{ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws')}catch(e){this._emit('error',{type:'network'});return}
-    this.ws=ws;
-    ws.onopen=()=>{this.lastRx=Date.now();this._lt=Date.now();ws.send(JSON.stringify(this._reg()));clearInterval(this._pg);this._pg=setInterval(()=>{if(ws.readyState!==1)return;const n=Date.now();if(n-this._lt<6000&&n-this.lastRx>10000&&this.opened){this._stale(ws);return}this._lt=n;ws.send('{"k":"p","n":'+n+'}')},3000)};
+    this.ws=ws;this._ct=Date.now();
+    // after a pause some phones leave a new connection hanging forever
+    const hang=setTimeout(()=>{if(this.ws!==ws||ws.readyState!==0||this.dead)return;this.fails++;if(!document.hidden&&this.opened&&this.fails>=3)this._emit('stuck');this._stale(ws)},6000);
+    ws.onopen=()=>{clearTimeout(hang);if(this.ws!==ws){try{ws.close()}catch(e){}return}this.lastRx=Date.now();this._lt=Date.now();ws.send(JSON.stringify(this._reg()));clearInterval(this._pg);this._pg=setInterval(()=>{if(ws.readyState!==1)return;const n=Date.now();if(n-this._lt<6000&&n-this.lastRx>10000&&this.opened){this._stale(ws);return}this._lt=n;ws.send('{"k":"p","n":'+n+'}')},3000)};
     ws.onmessage=e=>{this.lastRx=Date.now();let m;try{m=JSON.parse(e.data)}catch(_){return}if(m.k==='q'){window.__ping=Math.max(1,Date.now()-m.n);return}if(m.k==='o'){window.__onFriendsOnline&&window.__onFriendsOnline(m.on||[],m.nm||{});return}if(m.k==='fsr'||m.k==='fri'||m.k==='frl'||m.k==='fra'||m.k==='frs'||m.k==='inv'||m.k==='ivl'||m.k==='ivs'||m.k==='fls'||m.k==='vk'||m.k==='psr'){window.__onFriendMsg&&window.__onFriendMsg(m);return}if(m.k==='cmd'){window.__onCommunity&&window.__onCommunity(m);return}this._m(m)};
-    ws.onclose=this._oc=()=>{if(this._cl===ws)return;this._cl=ws;clearInterval(this._pi);clearInterval(this._pg);for(const c of this.conns.values())c._close();this.conns.clear();if(this.dead)return;
-      if(!this.opened)this._emit('error',{type:'network'});else{this._emit('disconnected');setTimeout(()=>{if(!this.dead)this._connect()},1500)}};
+    ws.onclose=this._oc=()=>{if(this._cl===ws)return;this._cl=ws;clearTimeout(hang);clearInterval(this._pi);clearInterval(this._pg);if(this.dead||!this.opened){for(const c of this.conns.values())c._close();this.conns.clear()}if(this.dead)return;
+      if(!this.opened)this._emit('error',{type:'network'});else{this._emit('disconnected');clearTimeout(this._rt);this._rt=setTimeout(()=>{if(!this.dead&&this.ws===ws)this._connect()},this.fails&&Date.now()-(this._wk||0)>8000?1500:300);this.fails=Math.max(1,this.fails)}};
     ws.onerror=()=>{};
     this._pi=setInterval(()=>{if(ws.readyState===1)ws.send('{"k":"p"}')},20000);
   }
-  _reg(){return{k:'reg',id:this.id,tok:NETTOK,key:NETKEY,own:this.own?1:0,nm:Net.name}}
+  _reg(){return{k:'reg',id:this.id,tok:NETTOK,key:NETKEY,own:this.own?1:0,nm:Net.name,res:this.opened?1:0}}
   _stale(ws){if(ws!==this.ws)return;try{ws.close()}catch(e){}this._oc&&this._oc()}
   connect(to){const cid=Math.random().toString(36).slice(2),c=new BCConn(this,to,cid);this.conns.set(cid,c);this._post({k:'c',to,cid});return c}
   _m(m){
-    if(m.k==='ok'){this._tk=0;if(!this.opened){this.opened=true;this._emit('open',this.id)}else this._emit('reconnected');return}
+    if(m.k==='ok'){this._tk=0;if(!this.opened){this.opened=true;this._emit('open',this.id)}else{ // the party members the server still has us connected to
+        this.fails=0;const l=m.cids||[];for(const [id,c] of [...this.conns])if(!l.includes(id)){this.conns.delete(id);Net._gone=true;try{c._close('gone')}finally{Net._gone=false}}this._emit('reconnected')}return}
+    if(m.k==='aw'||m.k==='bk'){const c=this.conns.get(m.cid);c&&c._emit(m.k==='aw'?'away':'back');return}
     if(m.k==='taken'){if(this.opened&&(this._tk=(this._tk||0)+1)<=20){const w=this.ws;setTimeout(()=>{if(this.ws===w&&w.readyState===1)w.send(JSON.stringify(this._reg()))},2000);return}this.dead=true;try{this.ws.close()}catch(e){}this._emit('error',{type:'unavailable-id',live:m.why==='live'});return}
-    if(m.k==='moved'){this.dead=true;clearInterval(this._pi);this._emit('moved');return}
+    if(m.k==='moved'){this.dead=true;clearInterval(this._pi);for(const c of this.conns.values())c._close();this.conns.clear();this._emit('moved');return}
     if(m.k==='m'||m.k==='qa'||m.k==='qn'||m.k==='qx'){this._emit('mm',m);return}
     if(m.k==='nf'){const c=this.conns.get(m.cid);if(c){this.conns.delete(m.cid);c._emit('error',{type:'peer-unavailable'})}return}
     if(m.k==='c'){const c=new BCConn(this,m.from,m.cid);this.conns.set(m.cid,c);this._post({k:'a',to:m.from,cid:m.cid});this._emit('connection',c);setTimeout(()=>c._open(),0)}
     else if(m.k==='a'){const c=this.conns.get(m.cid);c&&c._open()}
     else if(m.k==='d'){const c=this.conns.get(m.cid);c&&c._emit('data',m.d)}
-    else if(m.k==='x'){const c=this.conns.get(m.cid);c&&c._close()}}
+    else if(m.k==='x'){const c=this.conns.get(m.cid);this.conns.delete(m.cid);c&&c._close(m.why)}}
   destroy(){this.dead=true;clearInterval(this._pi);try{this.ws.close()}catch(e){}}
 }
 // word filter for names and chat: undoes leet spelling, repeated letters and spacing tricks
@@ -3464,13 +3474,13 @@ function censor(text){
   return isBadName(out.replace(/\*/g,' ').replace(/(?<=\b\w)\s+(?=\w\b)/g,''))?'***':out;
 }
 const Net={
-  code:Store.get('ll_code')||genCode(),mode:'none',peer:null,ready:false,isHost:true,hc:null,hostCode:null,
+  code:Store.get('ll_code')||genCode(),mode:'none',peer:null,ready:false,isHost:true,hc:null,hostCode:null,net:'none',
   gm:'1v1',rules:defRules(),members:new Map(),roster:[],team:{},qmode:null,grp:null,mm:null,inMatch:false,fromRemote:false,rem:new Map(),order:[],lastAtt:null,
   get id(){return NETP+this.code},
   get name(){const n=Store.get('ll_name')||'Player';return isBadName(n)?'Player':n},
   async start(){
     const useWS=/^https?:$/.test(location.protocol)&&!window.__forceBC;
-    this.mode=useWS?'online':'local';
+    this.net=useWS?'online':'local';
     let tmp=false; // a second tab plays under a throwaway code and leaves your real one alone
     for(let tries=0;tries<(useWS?1e4:8);tries++){
       const own=useWS&&!tmp&&!(await tabHas(this.code));if(useWS&&!own&&!tmp){tmp=true;this.code=genCode()}
@@ -3482,31 +3492,54 @@ const Net={
         p.on('connection',c=>this._incoming(c));p.on('mm',m=>this._mm(m));
         p.on('disconnected',()=>{this.ready=false;UI.refresh()});
         p.on('moved',()=>{this.ready=false;this.moved=true;UI.refresh();window.__onMoved&&window.__onMoved()});
-        p.on('reconnected',()=>{this.ready=true;window.__onOnline&&window.__onOnline();const q=this.qmode;this._toSolo();UI.refresh();if(q){this.qmode=null;this.queue(q)}});
+        p.on('reconnected',()=>{this.ready=true;window.__onOnline&&window.__onOnline();const q=this.qmode;this._resume();if(q){this.qmode=null;this.queue(q)}});
+        p.on('stuck',()=>this._reload());
         setTimeout(()=>{if(!done){try{p&&p.destroy()}catch(e){}}fin(false)},15000)});
-      if(ok){this.ready=true;this.tmp=tmp;if(!tmp)Store.set('ll_code',this.code);window.__onOnline&&window.__onOnline();this._roster();UI.refresh();return}
-      if(useWS&&tries>=2&&!this.peer){const up=await fetch('/healthz',{cache:'no-store'}).then(r=>r.ok).catch(()=>false);if(!up){this.mode='local';return this.startLocal()}}
+      if(ok){this.ready=true;this.tmp=tmp;if(!tmp)Store.set('ll_code',this.code);window.__onOnline&&window.__onOnline();this._roster();UI.refresh();this._backIn();return}
+      if(useWS&&tries>=2&&!this.peer){const up=await fetch('/healthz',{cache:'no-store'}).then(r=>r.ok).catch(()=>false);if(!up){this.net='local';return this.startLocal()}}
       await new Promise(r=>setTimeout(r,Math.min(600+tries*400,5000)));
     }
   },
   async startLocal(){const p=new BCPeer(this.id);p.on('open',()=>{this.peer=p;this.ready=true;this._roster();UI.refresh()});p.on('connection',c=>this._incoming(c))},
-  _incoming(c){c.on('data',m=>this._hostData(c,m));c.on('close',()=>this._drop(c.peer));c.on('error',()=>this._drop(c.peer))},
+  _incoming(c){c.on('data',m=>this._hostData(c,m));const cur=()=>{const x=this.members.get(c.peer);return x&&x.conn===c?x:null};
+    c.on('close',()=>{if(cur())this._drop(c.peer)});c.on('error',()=>{if(cur())this._drop(c.peer)});
+    c.on('away',()=>{const x=cur();if(!x)return;x.aw=1;this._away(c,c.peer);this._roster()});
+    c.on('back',()=>{const x=cur();if(!x)return;x.aw=0;clearTimeout(c._aw);this._roster();this._catchUp(c)})},
+  // somebody's phone went to sleep or they opened another app. They keep their place, but not their body in the match
+  _away(c,id){clearTimeout(c._aw);if(this.ranked&&this.inMatch)c._aw=setTimeout(()=>c.close(),30000);else this._removeRem(id)},
+  // everything a returning player may have missed
+  _catchUp(c){const x=this.members.get(c.peer);if(!this.inMatch||x&&x.out)return;c.send({t:'start',order:this.order,teams:this.team,rules:this.rules,mode:this.mode==='classic'||!this.mode?undefined:this.mode,rk:this.ranked?1:0,late:1});c.send({t:'snap',full:1,list:snapPieces()})},
+  // we are the ones coming back
+  _resume(){
+    if(this.isHost){this._roster();if(this.inMatch&&this.members.size){const [id,x]=[...this.members].find(([,x])=>!x.aw)||[];if(x)x.conn.send({t:'pq',full:1,from:this.id,to:id})}}
+    else if(this.hc)this.pushProfile();
+    UI.refresh()},
+  // remember the party for a moment, because phones often reload a page that was in the background
+  _keep(){try{if(!this.isHost&&this.hc)sessionStorage.setItem('ll_party',JSON.stringify({h:this.hostCode,t:Date.now(),rk:this.ranked&&this.inMatch?1:0}));else sessionStorage.removeItem('ll_party')}catch(e){}},
+  async _backIn(){let q=null;try{q=JSON.parse(sessionStorage.getItem('ll_party')||'null');sessionStorage.removeItem('ll_party')}catch(e){}
+    if(!q||q.rk||!/^[A-Z0-9]{4,10}$/.test(q.h||'')||Date.now()-q.t>3e5||new URLSearchParams(location.search).has('join'))return;this._rejoin(q.h,3)},
+  async _rejoin(code,n){for(let i=0;i<n;i++){if(!this.isHost||this.members.size||this.qmode)return;const r=await this.join(code);if(r==='ok'){UI.toast('Back in the party');return}if(r==='full'||r==='busy')break;await new Promise(z=>setTimeout(z,1200))}UI.toast('The party is gone')},
+  // the browser refuses to connect after a pause. A reload helps, and the party is joined again
+  _reload(){try{const k=+sessionStorage.getItem('ll_rl')||0;if(Date.now()-k<12e4||this.inMatch&&!this.hasPeers)return;sessionStorage.setItem('ll_rl',Date.now())}catch(e){return}
+    this._keep();started=false;location.reload()},
   _hostData(c,m){
     if(m.t==='hello'){
       if(!this.isHost){c.send({t:'busy'});return}
+      {const o=this.members.get(c.peer);if(o&&o.conn!==c){o.conn.h={};this._drop(c.peer)}} // back before the old connection was noticed
       if(this.members.size>=7){c.send({t:'full'});return}
       this.members.set(c.peer,{conn:c,name:isBadName(m.name)?'Player':String(m.name||'Player').slice(0,16),st:String(m.st||'default').slice(0,24),grp:m.grp||c.peer});this._roster();
-      if(this.inMatch){this.order=this.order.concat([c.peer]);c.send({t:'start',order:this.order,teams:this.team,rules:this.rules,late:1});c.send({t:'snap',list:snapPieces()})}
+      if(this.inMatch){if(!this.order.includes(c.peer))this.order=this.order.concat([c.peer]);c.send({t:'start',order:this.order,teams:this.team,rules:this.rules,late:1});c.send({t:'snap',list:snapPieces()})}
       return}
     if(!this.members.has(c.peer))return;
     if(m.t==='name'){const mm=this.members.get(c.peer);mm.name=isBadName(m.name)?'Player':String(m.name||'Player').slice(0,16);if(m.st)mm.st=String(m.st).slice(0,24);if(m.rd!=null)mm.rd=!!m.rd;this._roster();return}
+    if(m.t==='bye')this.members.get(c.peer).out=1;
     m.from=c.peer;
     if(m.to&&m.to!=='*'){if(m.to===this.id)this._on(m);else{const t=this.members.get(m.to);t&&t.conn.send(m)}return}
     for(const [id,x] of this.members)if(id!==c.peer)x.conn.send(m);
     this._on(m)},
   _drop(id){if(!this.members.has(id))return;this.members.delete(id);this._removeRem(id);this._roster()},
   _roster(){
-    const list=[{id:this.id,name:this.name,h:1,lan:SET.lan?1:0,st:window.__look?__look():'default'}];for(const [id,m] of this.members)list.push({id,name:m.name,st:m.st,rd:m.rd?1:0});
+    const list=[{id:this.id,name:this.name,h:1,lan:SET.lan?1:0,st:window.__look?__look():'default'}];for(const [id,m] of this.members)list.push({id,name:m.name,st:m.st,rd:m.rd?1:0,aw:m.aw?1:0});
     this.roster=list;for(const m of this.members.values())m.conn.send({t:'roster',list,rules:this.rules});UI.refresh();this._mmCheck()},
   async join(code){
     code=String(code||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
@@ -3519,12 +3552,16 @@ const Net={
       c.on('data',m=>{
         if(m.t==='busy'||m.t==='full'){clearTimeout(to);this._toSolo();fin(m.t);return}
         m.from=m.from||(NETP+code);if(m.t==='roster'){this.roster=m.list;if(m.rules)this.rules=m.rules;UI.refresh();return}this._on(m)});
-      c.on('close',()=>{if(this.hc===c){this.hc=null;this._toSolo('Party closed')}});
+      c.on('close',why=>{if(this.hc!==c)return;const rk=this.ranked&&this.inMatch;this.hc=null;
+        if(why==='re'&&!rk){if(this.inMatch)leaveMatch();this._toSolo('Reconnecting to the party…');this._rejoin(code,6);return} // the leader's phone reloaded the game
+        this._toSolo(why==='gone'?'You were away too long, the party went on':'Party closed')});
+      c.on('away',()=>{const h=this.roster.find(x=>x.id===NETP+code);if(h)h.aw=1;this._away(c,NETP+code);UI.refresh()});
+      c.on('back',()=>{const h=this.roster.find(x=>x.id===NETP+code);if(h)h.aw=0;clearTimeout(c._aw);UI.refresh()});
       c.on('error',()=>{clearTimeout(to);fin('notfound')})})},
   pushProfile(){const st=window.__look?__look():'default',nm=this.name;if(this.isHost)this._roster();else if(this.hc&&this.hc.open!==false)this.hc.send({t:'name',name:nm,st,rd:this.rdy?1:0})},
   // ---- matchmaking ----
   queue(mode){
-    if(this.mode!=='online'||!this.ready){UI.toast('Matchmaking needs an online connection');return false}
+    if(this.net!=='online'||!this.ready){UI.toast('Matchmaking needs an online connection');return false}
     if(!this.isHost){UI.toast('Only the party leader can queue');return false}
     if(mode==='ranked')mode='1v1r';
     const size=this.members.size+1;if(size>2||((mode==='1v1'||mode==='1v1r')&&size>1)){UI.toast(mode==='2v2'?'2v2 queue takes parties of up to 2':(mode==='1v1r'?'Ranked is solo only':'1v1 is solo only'));return false}
@@ -3563,7 +3600,8 @@ const Net={
     switch(m.t){
       case 'start':if(!this.inMatch||MODES.over){this.ranked=!!m.rk;this.order=m.order||[];this.team=m.teams||{};this.rules=m.rules||defRules();this.mode=m.mode||'classic';beginMatch(this.order,true)}break;
       case 'goto':{const c=this.hc;this.hc=null;try{c&&c.close()}catch(e){}this._toSolo();this.grp=m.grp||null;this.join(m.code);break}
-      case 'snap':this.fromRemote=true;try{for(const d of m.list)applyRemotePiece(d)}finally{this.fromRemote=false}break;
+      case 'snap':this.fromRemote=true;try{if(m.full){const k=new Map(m.list.map(d=>[pieceKey(d.type,d.i,d.j,d.k,d.o),d]));for(const p of [...pieces.values()]){const d=k.get(p.key);if(!d)removePiece(p,false);else if(d.cells&&d.cells.join()!==Array.from(p.cells).join())applyRemoteEdit({key:p.key,cells:d.cells})}}
+        for(const d of m.list)applyRemotePiece(d)}finally{this.fromRemote=false}break;
       case 's':if(this.inMatch)this._state(f,m);break;
       case 'shot':if(this.inMatch)remoteShot(f,m);break;
       case 'hit':if(this.inMatch&&m.to===this.id){
@@ -3579,7 +3617,7 @@ const Net={
       case 'pe':if(this.inMatch)applyRemoteEdit(m);break;
       case 'pd':if(this.inMatch){const p=pieces.get(m.key);if(p){this.fromRemote=true;try{damagePiece(p,m.d)}finally{this.fromRemote=false}}}break;
       case 'ph':if(this.inMatch&&f&&(m.n>pieces.size||(m.n===pieces.size&&m.h!==pieceHash()))){const nw=performance.now();this._pq=this._pq||{};if(nw-(this._pq[f]||0)>5000){this._pq[f]=nw;this.send({t:'pq'},f)}}break;
-      case 'pq':if(this.inMatch&&f)this.send({t:'snap',list:snapPieces()},f);break;
+      case 'pq':if(this.inMatch&&f)this.send({t:'snap',full:m.full?1:0,list:snapPieces()},f);break;
       case 'clr':if(this.inMatch){this.fromRemote=true;try{clearAllPieces()}finally{this.fromRemote=false}}break;
       case 'disband':this._toSolo('Party disbanded');break;
       case 'bye':this._removeRem(f);break;
@@ -3607,6 +3645,7 @@ const Net={
     for(const [id,r] of this.rem){if(!this.roster.some(x=>x.id===id)&&this.roster.length){this._removeRem(id);continue}updateRemote(r,dt)}}
 };
 window.Net=Net;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)Net._keep()});addEventListener('pagehide',()=>Net._keep());
 
 function pieceHash(){let h=pieces.size;for(const [k,p] of pieces){let x=0;for(let i=0;i<k.length;i++)x=(x*31+k.charCodeAt(i))|0;h=(h+x)|0}return h}
 function snapPieces(){return [...pieces.values()].map(p=>({type:p.type,i:p.i,j:p.j,k:p.k,o:p.o,dir:p.dir,mat:p.mat,ow:p.ow||'',cells:Array.from(p.cells)}))}
@@ -3818,7 +3857,7 @@ function leaveMatch(){
 function hostStart(mode){
   if(mode==='1v1r'){Net.ranked=true;mode='1v1'}else Net.ranked=false;
   const order=[Net.id,...Net.members.keys()];let teams=null;
-  for(const m of Net.members.values())m.rd=false;
+  for(const m of Net.members.values())m.rd=false,m.out=0;
   const gm=(mode==='1v1'||mode==='2v2')?'classic':(Net.gmode||'classic');Net.mode=gm;
   if(gm==='practice'){if(Net.hasPeers)return UI.toast('Practice is solo');Net.team={};beginMatch([Net.id],false);return}
   if(mode==='2v2'||mode==='1v1'||gm==='zonewar'){
@@ -3888,9 +3927,9 @@ const UI={
   refresh(){
     try{
       const list=Net.roster.length?Net.roster:[{id:Net.id,name:Net.name,h:1,st:window.__look&&__look()}];const others=list.filter(m=>m.id!==Net.id);
-      document.querySelectorAll('.lbslot').forEach((el,i)=>{const m=others[i];el.classList.toggle('has',!!m);el.innerHTML=m?`<b>${String(m.name).replace(/</g,'&lt;')}</b><i>${m.h?'Party leader':m.rd?'READY ✓':'Not ready'}</i>`:'<span>+</span>'});
+      document.querySelectorAll('.lbslot').forEach((el,i)=>{const m=others[i];el.classList.toggle('has',!!m);el.innerHTML=m?`<b>${String(m.name).replace(/</g,'&lt;')}</b><i>${m.aw?'Away':m.h?'Party leader':m.rd?'READY ✓':'Not ready'}</i>`:'<span>+</span>'});
       $('lbrole').textContent=Net.isHost?(list.length>1?'Party leader':'Ready'):'Member';
-      const st=$('lbstatus');st.textContent=Net.qmode?'searching for '+(Net.qmode==='1v1r'?'ranked':Net.qmode)+' players…':Net.mm?'match found - loading':!Net.ready?'connecting…':Net.mode==='local'?'offline mode - same browser tabs only':(Net.isHost?(list.length>1?'you are the party leader':'solo - share your lobby code'):'waiting for the party leader to start');
+      const st=$('lbstatus');st.textContent=Net.qmode?'searching for '+(Net.qmode==='1v1r'?'ranked':Net.qmode)+' players…':Net.mm?'match found - loading':!Net.ready?'connecting…':Net.net==='local'?'offline mode - same browser tabs only':(Net.isHost?(list.length>1?'you are the party leader':'solo - share your lobby code'):'waiting for the party leader to start');
       const fb=$('lbfind');if(fb){const q=Net.qmode,mm=Net.mm;fb.classList.toggle('q',!!q||!!mm);fb.firstChild.textContent=mm?'STARTING…':q?'SEARCHING… TAP TO CANCEL':'FIND '+(Net.gm==='ranked'?'RANKED 1V1':Net.gm.toUpperCase());fb.disabled=!Net.isHost&&!Net.qmode;
         $('lbm1').classList.toggle('on',Net.gm==='1v1');$('lbm2').classList.toggle('on',Net.gm==='2v2');$('lbm3').classList.toggle('on',Net.gm==='ranked')}
       const cd=$('lbmycode');if(cd)cd.textContent=Net.code;const hc=$('lbjoined');if(hc)hc.textContent=Net.isHost?'':'In lobby '+Net.hostCode;
@@ -3929,7 +3968,7 @@ function extraMenu(box){
   row('Master volume',vs).querySelector('input').style.flex='0 0 260px';
   const sh=document.createElement('input');sh.type='checkbox';sh.checked=SET.shadows!==false;sh.onchange=()=>{SET.shadows=sh.checked;Q.level=0;saveSettings();applyQuality()};row('Shadows',sh);
   sec('Online');
-  const o=document.createElement('div');o.className='help';o.innerHTML=`Your lobby code: <b>${Net.code}</b> &nbsp;·&nbsp; players in party: <b>${Net.roster.length||1}</b> &nbsp;·&nbsp; ${Net.mode==='local'?'offline (same browser only)':Net.ready?'online':'connecting…'}`;box.appendChild(o);
+  const o=document.createElement('div');o.className='help';o.innerHTML=`Your lobby code: <b>${Net.code}</b> &nbsp;·&nbsp; players in party: <b>${Net.roster.length||1}</b> &nbsp;·&nbsp; ${Net.net==='local'?'offline (same browser only)':Net.ready?'online':'connecting…'}`;box.appendChild(o);
   if(started){const b=document.createElement('div');b.className='btns';const lb=document.createElement('button');lb.textContent='Leave match → lobby';lb.onclick=()=>leaveMatch();b.appendChild(lb);box.appendChild(b)}
 }
 function applyUiSettings(){try{SND.setVol(SET.mute?0:(SET.volume??.8));applyQuality()}catch(e){}}
@@ -4774,7 +4813,7 @@ const TAB_FN={
     ni.oninput=()=>{let v=ni.value.slice(0,16)||'Player';if(isBadName(v)){UI.toast('That name is not allowed');v='Player'}Store.set('ll_name',v);if(isBadName(v))UI.toast('That name is not allowed');$('lbnameIn').value=v;Net.isHost?Net._roster():Net.hc&&Net.hc.send({t:'name',name:v})};
     row(box,'Username','Shown above your head and in the party',ni);
     sec(box,'Party');
-    const st=Net.mode==='local'?'Offline - same browser tabs only':Net.ready?'Online':'Connecting…';
+    const st=Net.net==='local'?'Offline - same browser tabs only':Net.ready?'Online':'Connecting…';
     row(box,'Status',null,el('b','pill',st));
     row(box,'Your lobby code','Share it so friends can join you',el('b','pill code',Net.code));
     row(box,'Players in party',null,el('b','pill',String(Net.roster.length||1)));
@@ -5457,7 +5496,7 @@ new MutationObserver(()=>{const e=$('mend');if(e.style.display==='flex'&&!e._c){
 const KEY='ll_friends',PRE=NETP;
 const load=()=>{try{const a=JSON.parse(Store.get(KEY)||'[]');return Array.isArray(a)?a.filter(f=>f&&/^[A-Z0-9]{3,10}$/.test(f.c)).slice(0,60):[]}catch(e){return[]}};
 const NEWHERE=Store.get(KEY)==null;let FR=load(),syncT=0;
-const post=m=>{try{Net.peer._post(m)}catch(e){}},isOn=()=>Net.mode==='online'&&Net.ready&&!!Net.peer;
+const post=m=>{try{Net.peer._post(m)}catch(e){}},isOn=()=>Net.net==='online'&&Net.ready&&!!Net.peer;
 // the server keeps a copy, so it knows whose invites you want
 const sync=()=>{if(isOn()&&!Net.tmp)post({k:'fl',list:FR})};
 const saveF=()=>{Store.set(KEY,JSON.stringify(FR));clearTimeout(syncT);syncT=setTimeout(sync,400)};
@@ -5484,7 +5523,7 @@ let sent=new Set(),reqs=[],sres=[],invs=[];
 const codeOf=id=>String(id).slice(PRE.length);
 const addFriend=(c,n)=>{if(!c||FR.some(f=>f.c===c)||FR.length>=60)return false;FR.push({c,n:clean(n)||c});saveF();return true};
 const request=c=>{c=String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length<3)return UI.toast('Enter a friend code');if(c===Net.code)return UI.toast('That is your own code');
-  if(FR.some(f=>f.c===c))return UI.toast('Already friends');if(Net.mode!=='online'||!Net.peer)return UI.toast('Go online to add friends');
+  if(FR.some(f=>f.c===c))return UI.toast('Already friends');if(Net.net!=='online'||!Net.peer)return UI.toast('Go online to add friends');
   if(FR.length>=60)return UI.toast('Friend list is full');
   const inc=reqs.find(r=>codeOf(r.from)===c);if(inc){accept(inc);return}
   Net.peer._post({k:'fr',to:PRE+c});sent.add(c);UI.toast('Friend request sent');drawExtra();askPush()};
@@ -5502,7 +5541,7 @@ function drawExtra(){
     row.innerHTML='<i></i><div><b></b><small></small></div><button type="button" class="j">ACCEPT</button><button type="button" class="x">✕</button>';
     row.querySelector('b').textContent=clean(r.nm)||codeOf(r.from);row.querySelector('small').textContent='wants to be friends · #'+codeOf(r.from);
     row.querySelector('.j').onclick=()=>accept(r);row.querySelector('.x').onclick=()=>decline(r);freq.appendChild(row)}}
-const search=()=>{const q=clean($('lbfn').value).trim();if(q.length<2)return UI.toast('Type at least 2 letters');if(Net.mode!=='online'||!Net.peer)return UI.toast('Go online to search players');
+const search=()=>{const q=clean($('lbfn').value).trim();if(q.length<2)return UI.toast('Type at least 2 letters');if(Net.net!=='online'||!Net.peer)return UI.toast('Go online to search players');
   try{Net.peer._post({k:'nm',n:Net.name});Net.peer._post({k:'fs',q})}catch(e){}};
 window.__onFriendMsg=m=>{
   if(onSocial(m))return;
@@ -5526,7 +5565,7 @@ fb.onclick=()=>{draw();poll();w.classList.add('on')};
 const refreshNames=()=>{let ch=0;for(const m of Net.roster){if(m.id===Net.id||!String(m.id).startsWith(PRE))continue;const f=FR.find(x=>x.c===m.id.slice(PRE.length));const nn=clean(m.name);if(f&&nn&&f.n!==nn){f.n=nn;ch=1}}if(ch){saveF();if(w.classList.contains('on'))draw()}};
 {const _r=UI.refresh;UI.refresh=function(){_r.apply(this,arguments);refreshNames()}}
 // presence
-function poll(){if(Net.mode!=='online'||!Net.peer)return;try{Net.peer._post({k:'nm',n:Net.name});if(FR.length)Net.peer._post({k:'w',ids:FR.map(f=>PRE+f.c)})}catch(e){}}
+function poll(){if(Net.net!=='online'||!Net.peer)return;try{Net.peer._post({k:'nm',n:Net.name});if(FR.length)Net.peer._post({k:'w',ids:FR.map(f=>PRE+f.c)})}catch(e){}}
 window.__onFriendsOnline=(ids,nm)=>{on=new Set(ids);let ch=0;if(nm)for(const f of FR){const n=clean(nm[PRE+f.c]);if(n&&n!==f.n){f.n=n;ch=1}}if(ch)saveF();badge();if(w.classList.contains('on'))draw();if($('lbmodal').classList.contains('on'))drawModal()};
 setInterval(()=>{if(S27.lobby||w.classList.contains('on'))poll()},7000);setTimeout(()=>{poll();badge()},4000);
 
@@ -5898,7 +5937,7 @@ setInterval(()=>{
   if(P.kills>=TARGET)__finish(true,'first to '+TARGET+' · '+P.kills+'–'+dths);
   else if(dths>=TARGET)__finish(false,'first to '+TARGET+' · '+P.kills+'–'+dths)},150);
 // opponent quits mid-match: you win
-{const _r=Net._removeRem;Net._removeRem=function(id){const r=_r.apply(this,arguments);try{if(Net.ranked&&started&&Net.inMatch&&!MODES.over)__finish(true,'opponent left')}catch(e){}return r}}
+{const _r=Net._removeRem;Net._removeRem=function(id){const r=_r.apply(this,arguments);try{if(Net.ranked&&started&&Net.inMatch&&!MODES.over){const gone=Net._gone;__finish(!gone,gone?'you were away too long':'opponent left')}}catch(e){}return r}}
 setTimeout(()=>{try{__refreshStats()}catch(e){}},300);
 }
 /* text chat and proximity voice chat. Text goes through the party connection like game events;
@@ -6468,9 +6507,9 @@ const loadBar=$('lp');
       setCam:(y,p)=>{camYaw=y;camPitch=p},get camYaw(){return camYaw},computeCandidate,candValid,get cand(){return cand},update,fireWeapon,swingPick,props,MV,hudInit,get HUD(){return HUDapi},bones,weaponMeshes,SET,
       setStarted:()=>{started=true;locked=true},get binds(){return binds},computeCandidate,candValid,get cand(){return cand},edgeMap,pieceEdges,standLevel,Net,S27,SND,Batch,get LITE(){return LITE},beginMatch,showLobby,hideLobby,leaveMatch,hostStart,Q,worldGroup:()=>worldGroup,animLabel:()=>animLabel,clearAllPieces,integrityCheck};
     requestAnimationFrame(tick);
-    UI.init();showLobby();Net.start();setInterval(()=>{document.body.dataset.net=Net.mode==='online'?(Net.ready?'on':'wait'):'off'},700);
+    UI.init();showLobby();Net.start();setInterval(()=>{document.body.dataset.net=Net.net==='online'?(Net.ready?'on':'wait'):'off'},700);
   }catch(err){console.error(err);setLoad('Error: '+(err&&err.message||err))}
 })();
 })();
 </script>
-<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.30.0 (build 71)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
+<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.30.1 (build 72)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>

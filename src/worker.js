@@ -9,6 +9,7 @@ const RANK_TICK = 2500;
 const FR_TTL = 14 * 24 * 3600 * 1000; // pending friend requests expire after two weeks
 const FR_MAX = 25;
 const INV_TTL = 12 * 3600 * 1000; // an invite nobody answered is dropped after half a day
+const AWAY = 5 * 60 * 1000; // someone who drops out (a phone in a pocket) keeps their place in the party this long
 const SITE = "https://limelite.chriszis.workers.dev";
 const codeOf = (id) => id.replace("limelite-yard-", "");
 const sha = async (t) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))].map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -173,11 +174,25 @@ export class Switchboard extends DurableObject {
       if (typeof message.nm === "string") state.nm = message.nm.replace(/[^\w \-.]/g, "").slice(0, 16);
       ws.serializeAttachment(state);
       this.byId.set(state.id, ws);
-      this.send(ws, { k: "ok" });
+      await this.ctx.storage.delete("gone:" + state.id);
+      // the same page coming back keeps its party, a freshly loaded page has to join again
+      const cids = [];
+      if (message.res) {
+        for (const [key, link] of await this.linksOf(state.id)) {
+          cids.push(key.slice(5));
+          this.send(this.peer(link.a === state.id ? link.b : link.a), { k: "bk", from: state.id, cid: key.slice(5) });
+        }
+      } else await this.dropLinks(state.id, "re");
+      this.send(ws, { k: "ok", cids });
       await this.deliverFriends(ws, state.id);
       return;
     }
     if (!state.id) return;
+    if (message.k === "by") {
+      // the page is being closed on purpose
+      await this.dropLinks(state.id);
+      return;
+    }
     if (message.k === "fl" || message.k === "ps" || message.k === "pu" || message.k === "vk" || message.k === "inv" || message.k === "ia" || message.k === "ivd") {
       await this.social(ws, state, message);
       return;
@@ -265,7 +280,7 @@ export class Switchboard extends DurableObject {
       if (message.mode === "1v1r") {
         // ranked: pair by rating; the allowed gap widens the longer someone waits (see alarm)
         while (this.tryRanked(this.queued("1v1r")));
-        if (this.queued("1v1r").length && (await this.ctx.storage.getAlarm()) == null) await this.ctx.storage.setAlarm(Date.now() + RANK_TICK);
+        if (this.queued("1v1r").length) await this.wakeAt(Date.now() + RANK_TICK);
       } else this.tryMatch(message.mode, queued);
       return;
     }
@@ -296,21 +311,32 @@ export class Switchboard extends DurableObject {
     this.unqueue(ws, state);
     if (!state.id) return;
     if (this.byId.get(state.id) === ws) this.byId.delete(state.id);
-    const links = await this.ctx.storage.list({ prefix: "link:" });
-    const removals = [];
-    for (const [key, link] of links) {
-      if (link.a !== state.id && link.b !== state.id) continue;
-      removals.push(this.ctx.storage.delete(key));
-      this.links.delete(key.slice(5));
-      const other = link.a === state.id ? link.b : link.a;
-      this.send(this.peer(other), { k: "x", from: state.id, cid: key.slice(5) });
+    const links = await this.linksOf(state.id);
+    if (links.length && !this.ctx.getWebSockets().some((w) => w !== ws && this.clientState(w).id === state.id)) {
+      const t = Date.now();
+      await this.ctx.storage.put("gone:" + state.id, t);
+      for (const [key, link] of links) this.send(this.peer(link.a === state.id ? link.b : link.a), { k: "aw", from: state.id, cid: key.slice(5) });
+      await this.wakeAt(t + AWAY);
     }
-    await Promise.all(removals);
     if (code >= 1e3 && code < 5e3 && ![1004, 1005, 1006, 1015].includes(code)) {
       ws.close(code, reason);
     } else {
       ws.close();
     }
+  }
+  async linksOf(id) {
+    return [...(await this.ctx.storage.list({ prefix: "link:" }))].filter(([, l]) => l.a === id || l.b === id);
+  }
+  async dropLinks(id, why) {
+    for (const [key, link] of await this.linksOf(id)) {
+      this.links.delete(key.slice(5));
+      await this.ctx.storage.delete(key);
+      this.send(this.peer(link.a === id ? link.b : link.a), { k: "x", from: id, cid: key.slice(5), why });
+    }
+  }
+  async wakeAt(t) {
+    const set = await this.ctx.storage.getAlarm();
+    if (set == null || set > t) await this.ctx.storage.setAlarm(t);
   }
   webSocketError(ws) {
     ws.close(1011, "WebSocket error");
@@ -504,7 +530,16 @@ export class Switchboard extends DurableObject {
   }
   async alarm() {
     while (this.tryRanked(this.queued("1v1r")));
-    if (this.queued("1v1r").length) await this.ctx.storage.setAlarm(Date.now() + RANK_TICK);
+    if (this.queued("1v1r").length) await this.wakeAt(Date.now() + RANK_TICK);
+    for (const [key, t] of await this.ctx.storage.list({ prefix: "gone:" })) {
+      const id = key.slice(5);
+      if (Date.now() < t + AWAY) {
+        await this.wakeAt(t + AWAY);
+        continue;
+      }
+      await this.ctx.storage.delete(key);
+      if (!this.peer(id)) await this.dropLinks(id);
+    }
   }
   tryRanked(queued) {
     const now = Date.now();
