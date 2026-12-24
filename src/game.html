@@ -1378,7 +1378,7 @@ body.locker #lbtoast{z-index:60!important}
     <p id="lbjoined"></p></div></div>
 </div>
 <div id="rot">rotate your phone sideways ↻</div>
-<div class="loading" id="loading"><small id="ldver">Version 2.33.1, build 77</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
+<div class="loading" id="loading"><small id="ldver">Version 2.34.0, build 78</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
   <div id="menu"><div class="card">
     <header><h1>LimeLite</h1><p><span id="resumehint">Paused.</span> Click Play to jump in.</p><button id="play" type="button" disabled>Loading…</button></header>
     <div id="menubody"></div>
@@ -1555,9 +1555,17 @@ const pieceMats={},buildMats={};
 for(const k of MATS){matTex[k]=makeTex(k);const o={map:matTex[k],vertexColors:true,roughness:k==='metal'?.5:.9,metalness:k==='metal'?.05:0};
   pieceMats[k]=new THREE.MeshStandardMaterial(o);
   buildMats[k]=new THREE.MeshStandardMaterial({...o,emissive:0x2a7cff,emissiveIntensity:.75,transparent:true,opacity:.8});}
-const ghostMat={ok:new THREE.MeshBasicMaterial({color:0x3aa0ff,transparent:true,opacity:.38,depthWrite:false}),
+const ghostMat={ok:new THREE.MeshBasicMaterial({color:0x1f86ff,transparent:true,opacity:.42,depthWrite:false}),
                 bad:new THREE.MeshBasicMaterial({color:0xff4a4a,transparent:true,opacity:.38,depthWrite:false})};
 
+// a blueprint: thin grid lines and a slow sweep of light going up
+const holoT={value:0};
+for(const m of Object.values(ghostMat)){m.toneMapped=false;m.onBeforeCompile=sh=>{sh.uniforms.uT=holoT;
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vHp;').replace('#include <begin_vertex>','#include <begin_vertex>\nvHp=position;');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vHp;uniform float uT;').replace('#include <color_fragment>',`#include <color_fragment>
+  {vec3 g=abs(fract(vHp/vec3(${(T/6).toFixed(4)},${(H/6).toFixed(4)},${(T/6).toFixed(4)})+.5)-.5),w=max(fwidth(vHp/vec3(${(T/6).toFixed(4)},${(H/6).toFixed(4)},${(T/6).toFixed(4)})),vec3(1e-4));vec3 l=(1.-smoothstep(vec3(0.),w*1.3,g))*(1.-step(vec3(.5),w));
+  float s=fract((vHp.y+vHp.x*.25+vHp.z*.25)*.16-uT*.55),b=smoothstep(.82,1.,s);
+  float k=min(1.,l.x+l.y+l.z);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.75,.93,1.)*max(diffuseColor.r+.35,.8),k*.5+b*.35);diffuseColor.a+=k*.16+b*.16;}`)};m.customProgramCacheKey=()=>'holo'}
 const ghostLine={ok:new THREE.LineBasicMaterial({color:0xbfe4ff,transparent:true,opacity:.9}),bad:new THREE.LineBasicMaterial({color:0xffb0a8,transparent:true,opacity:.9})};
 function wallRect(p){ // world rect of wall plane
   return p.o==='x'?{ax:'x',c:p.j*T,a0:p.i*T,a1:(p.i+1)*T}:{ax:'z',c:p.i*T,a0:p.j*T,a1:(p.j+1)*T};}
@@ -1648,18 +1656,27 @@ function computeBoxes(p){
   return out}
 
 /* the look: every shape is modelled once per material and shared by all pieces that use it */
-function shapeGeometry(p,mat,plain){
+function shapeGeometry(p,mat,plain,split){
+  const PT=[],loose=new Map();let part=0,parts=0,stick=false; // which board a corner belongs to, only kept for the version that assembles
   const IX=[],P0=[],NR=[],UV=[],CO=[],m=cellsOf(p),lite=!!window.__TOUCH,SV=(TXH-TPAN)/TXH;
-  const face=(q,uv,tint,out)=>{const [a,b,c]=q;let nx=(b[1]-a[1])*(c[2]-a[2])-(b[2]-a[2])*(c[1]-a[1]),ny=(b[2]-a[2])*(c[0]-a[0])-(b[0]-a[0])*(c[2]-a[2]),nz=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);const l=Math.hypot(nx,ny,nz);if(l<1e-9)return;nx/=l;ny/=l;nz/=l;
+  const face=(q,uv,tint,out)=>{
+    // big sheets are cut into boards (bricks into blocks)
+    if(split&&!stick&&q.length===4){const len=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]),nu=Math.max(1,Math.round(len(q[0],q[1])/(mat==='metal'?1.28:mat==='brick'?.86:2.56))),nv=mat==='metal'?1:Math.max(1,Math.round(len(q[1],q[2])/(mat==='brick'?.64:H/8))),mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),at=(w,u,v)=>mix(mix(w[0],w[1],u),mix(w[3],w[2],u),v);
+      for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const c=[[i/nu,j/nv],[(i+1)/nu,j/nv],[(i+1)/nu,(j+1)/nv],[i/nu,(j+1)/nv]],Q=c.map(e=>at(q,e[0],e[1])),mid=[0,1,2].map(k=>(Q[0][k]+Q[2][k])/2);
+        // front and back of a board move together
+        const ax=Math.abs(out[1])>.5?1:Math.abs(out[0])>.5?0:2,key=mid.map((v,k)=>k===ax?'':Math.round(v*20)).join();if(!loose.has(key))loose.set(key,++parts);part=loose.get(key);put(Q,c.map(e=>at(uv,e[0],e[1])),tint,out)}
+      return}
+    if(split&&!stick)part=++parts;put(q,uv,tint,out)};
+  const put=(q,uv,tint,out)=>{const [a,b,c]=q;let nx=(b[1]-a[1])*(c[2]-a[2])-(b[2]-a[2])*(c[1]-a[1]),ny=(b[2]-a[2])*(c[0]-a[0])-(b[0]-a[0])*(c[2]-a[2]),nz=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);const l=Math.hypot(nx,ny,nz);if(l<1e-9)return;nx/=l;ny/=l;nz/=l;
     let flip=nx*out[0]+ny*out[1]+nz*out[2]<0;if(flip){nx=-nx;ny=-ny;nz=-nz}
-    const add=i=>{P0.push(q[i][0],q[i][1],q[i][2]);NR.push(nx,ny,nz);UV.push(uv[i][0],uv[i][1]);CO.push(tint,tint,tint)};
+    const add=i=>{P0.push(q[i][0],q[i][1],q[i][2]);NR.push(nx,ny,nz);UV.push(uv[i][0],uv[i][1]);CO.push(tint,tint,tint);if(split)PT.push(part)};
     const b0=P0.length/3;for(let i=0;i<q.length;i++)add(i);for(let i=1;i+1<q.length;i++)IX.push(b0,b0+(flip?i+1:i),b0+(flip?i:i+1))};
   const U=a=>a/2.56,strip=(k,t)=>1-(TPAN+k*TSTR+4+t*(TSTR-8))/TXH,pan=v=>{const q=v/H;return SV+Math.max(.002,Math.min(.998,q))*(1-SV)};
   // a straight bar from A to B: `s` is half its width (a direction), `h` half its height
-  const bar=(A,B,s,h,k,tint=1)=>{const L=Math.hypot(B[0]-A[0],B[1]-A[1],B[2]-A[2]),c=(e,x,y)=>[e[0]+s[0]*x+h[0]*y,e[1]+s[1]*x+h[1]*y,e[2]+s[2]*x+h[2]*y],neg=v=>[-v[0],-v[1],-v[2]],u0=U((A[0]+A[2])*.37),u1=u0+U(L),d=[(B[0]-A[0])/L,(B[1]-A[1])/L,(B[2]-A[2])/L];
+  const bar=(A,B,s,h,k,tint=1)=>{const was=stick;stick=true;part=++parts;const L=Math.hypot(B[0]-A[0],B[1]-A[1],B[2]-A[2]),c=(e,x,y)=>[e[0]+s[0]*x+h[0]*y,e[1]+s[1]*x+h[1]*y,e[2]+s[2]*x+h[2]*y],neg=v=>[-v[0],-v[1],-v[2]],u0=U((A[0]+A[2])*.37),u1=u0+U(L),d=[(B[0]-A[0])/L,(B[1]-A[1])/L,(B[2]-A[2])/L];
     const side=(x0,y0,x1,y1,o)=>face([c(A,x0,y0),c(B,x0,y0),c(B,x1,y1),c(A,x1,y1)],[[u0,strip(k,1)],[u1,strip(k,1)],[u1,strip(k,0)],[u0,strip(k,0)]],tint,o);
     side(-1,-1,-1,1,neg(s));side(1,-1,1,1,s);side(-1,1,1,1,h);side(-1,-1,1,-1,neg(h));
-    const w=U(.3),cap=(e,o)=>face([c(e,-1,-1),c(e,1,-1),c(e,1,1),c(e,-1,1)],[[0,strip(k,1)],[w,strip(k,1)],[w,strip(k,0)],[0,strip(k,0)]],tint*.85,o);cap(A,neg(d));cap(B,d)};
+    const w=U(.3),cap=(e,o)=>face([c(e,-1,-1),c(e,1,-1),c(e,1,1),c(e,-1,1)],[[0,strip(k,1)],[w,strip(k,1)],[w,strip(k,0)],[0,strip(k,0)]],tint*.85,o);cap(A,neg(d));cap(B,d);stick=was};
   if(p.type==='W'){
     const M=(p.o||'x')==='x'?(a,y,d)=>[a,y,d]:(a,y,d)=>[d,y,a],pr=wallProfile(m),d=plain?TH/2:mat==='brick'?.12:.08,w=.12,D=TH/2;
     const sheet=(pts,dd,o)=>{for(const g of [1,-1])face(pts.map(q=>M(q[0],q[1],dd*g)),pts.map(q=>[U(q[0]*g),pan(q[1])]),1,M(0,0,g))};
@@ -1694,7 +1711,7 @@ function shapeGeometry(p,mat,plain){
   }else if(p.type==='S'){
     const W=runTo(p.dir||0),V=(r,s,y)=>{const q=W(r,s);return[q[0],y,q[1]]},ts=treads({...p,cells:m}),sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],O=V(0,0,0),dirv=(r,s,y)=>sub(V(r,s,y),O);
     const slabs=[]; // {lo,hi} ends of each sloped or flat part
-    for(const t of ts){const dr=t.d[0],dc=t.d[1],mid=[(t.r0+t.r1)/2,(t.c0+t.c1)/2],len=t.flat?t.r1-t.r0:dr?t.r1-t.r0:t.c1-t.c0,wid=t.flat?t.c1-t.c0:dr?t.c1-t.c0:t.r1-t.r0,X=t.flat?[1,0]:t.d,Y=[Math.abs(X[1]),Math.abs(X[0])];
+    stick=true;for(const t of ts){const dr=t.d[0],dc=t.d[1],mid=[(t.r0+t.r1)/2,(t.c0+t.c1)/2],len=t.flat?t.r1-t.r0:dr?t.r1-t.r0:t.c1-t.c0,wid=t.flat?t.c1-t.c0:dr?t.c1-t.c0:t.r1-t.r0,X=t.flat?[1,0]:t.d,Y=[Math.abs(X[1]),Math.abs(X[0])];
       const pt=(f,g,y)=>V(mid[0]+X[0]*f+Y[0]*g,mid[1]+X[1]*f+Y[1]*g,y),l=len/2,q=wid/2;
       if(!plain){const over=t.flat?0:.03,th=t.flat?.09:.045,y=t.y1-th;
         bar(pt(-l-over,0,y),pt(l,0,y),dirv(Y[0]*(q-.02),Y[1]*(q-.02),0),[0,th,0],0); // underside and ends
@@ -1703,7 +1720,7 @@ function shapeGeometry(p,mat,plain){
         quad(-l-over,t.y1+.002,l,t.y1+.002,2,[0,1,0],1);
         if(!t.flat){quad(-l+.005,t.y0-.02,-l+.005,t.y1-th*2,3,dirv(-X[0],-X[1],0),.92);quad(-l-over-.001,t.y1-th*2,-l-over-.001,t.y1,0,dirv(-X[0],-X[1],0),1.02)}}
       const L=slabs[slabs.length-1];if(L&&!t.flat&&!L.flat&&L.d[0]===t.d[0]&&L.d[1]===t.d[1]&&Math.abs(L.y1-t.y0)<1e-6&&((dr&&L.c0===t.c0)||(dc&&L.r0===t.r0))){L.r0=Math.min(L.r0,t.r0);L.r1=Math.max(L.r1,t.r1);L.c0=Math.min(L.c0,t.c0);L.c1=Math.max(L.c1,t.c1);L.y1=t.y1}else slabs.push({...t,y0:t.flat?t.y1:t.y0})}
-    for(const t of slabs){const X=t.flat?[1,0]:t.d,Y=[Math.abs(X[1]),Math.abs(X[0])],mid=[(t.r0+t.r1)/2,(t.c0+t.c1)/2],len=Math.abs(X[0])?t.r1-t.r0:t.c1-t.c0,wid=Math.abs(X[0])?t.c1-t.c0:t.r1-t.r0,l=len/2,q=wid/2;
+    stick=false;for(const t of slabs){const X=t.flat?[1,0]:t.d,Y=[Math.abs(X[1]),Math.abs(X[0])],mid=[(t.r0+t.r1)/2,(t.c0+t.c1)/2],len=Math.abs(X[0])?t.r1-t.r0:t.c1-t.c0,wid=Math.abs(X[0])?t.c1-t.c0:t.r1-t.r0,l=len/2,q=wid/2;
       const pt=(f,g,y)=>V(mid[0]+X[0]*f+Y[0]*g,mid[1]+X[1]*f+Y[1]*g,y),dn=plain?.16:.07,sl=Math.hypot(len,t.y1-t.y0);
       for(const [o,e] of plain?[[0,1],[-dn*2,-1]]:[[-dn,-1]])for(let g=0;g<wid-1e-6;g+=H){const g1=Math.min(wid,g+H);face([pt(-l,g-q,t.y0+o),pt(l,g-q,t.y1+o),pt(l,g1-q,t.y1+o),pt(-l,g1-q,t.y0+o)],[[0,pan(0)],[U(sl),pan(0)],[U(sl),pan(g1-g)],[0,pan(g1-g)]],e>0?1:.75,[0,e,0])}
       if(plain){for(const g of [-q,q])face([pt(-l,g,t.y0-dn*2),pt(l,g,t.y1-dn*2),pt(l,g,t.y1),pt(-l,g,t.y0)],[[0,0],[1,0],[1,1],[0,1]],1,dirv(Y[0]*g,Y[1]*g,0));for(const [f,y,e] of [[-l,t.y0,-1],[l,t.y1,1]])face([pt(f,-q,y-dn*2),pt(f,q,y-dn*2),pt(f,q,y),pt(f,-q,y)],[[0,0],[1,0],[1,1],[0,1]],1,dirv(X[0]*e,X[1]*e,0))}
@@ -1717,9 +1734,15 @@ function shapeGeometry(p,mat,plain){
       else{const n=[mx[0]-T/2,mx[2]-T/2],nl=Math.hypot(...n),w=.12,o=[n[0]/nl,n[1]/nl],s=q=>[q[0]-o[0]*w,q[1]-.03,q[2]-o[1]*w];bar(s(A),s(B),[o[0]*w,0,o[1]*w],[0,.13,0],i&1,1);
         if(!ramp){const dx=E[0]-A[0],dz=E[2]-A[2],l=Math.hypot(dx,dz);bar([A[0]+dx*.03,A[1]+(E[1]-A[1])*.03-.02,A[2]+dz*.03],[E[0],E[1]-.02,E[2]],[-dz/l*.09,0,dx/l*.09],[0,.085,0],1,1.02)}}}
     if(!plain&&!ramp&&mid===H)bar([T/2-.17,mid-.03,T/2],[T/2+.17,mid-.03,T/2],[0,0,.17],[0,.12,0],0,1.04)}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P0,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(NR,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(UV,2));g.setAttribute('color',new THREE.Float32BufferAttribute(CO,3));g.setIndex(IX);return g}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P0,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(NR,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(UV,2));g.setAttribute('color',new THREE.Float32BufferAttribute(CO,3));g.setIndex(IX);
+  if(split){const n=PT.length,S=new Map();for(let i=0;i<n;i++){let e=S.get(PT[i]);if(!e)S.set(PT[i],e=[9,9,9,-9,-9,-9]);for(let k=0;k<3;k++){const v=P0[i*3+k];if(v<e[k])e[k]=v;if(v>e[k+3])e[k+3]=v}}
+    let q=7;const rn=()=>(q=(q*16807)%2147483647)/2147483647,C=new Float32Array(n*3),D=new Float32Array(n*4);
+    for(const [id,e] of S){const c=[0,1,2].map(k=>(e[k]+e[k+3])/2),o=p.type==='F'?Math.hypot(c[0]-T/2,c[2]-T/2)/3.6:c[1]/H;S.set(id,[c,[Math.min(1,Math.max(0,o*.72+rn()*.28)),rn(),rn(),rn()]])}
+    for(let i=0;i<n;i++){const [c,d]=S.get(PT[i]);C.set(c,i*3);D.set(d,i*4)}
+    g.setAttribute('aC',new THREE.BufferAttribute(C,3));g.setAttribute('aD',new THREE.BufferAttribute(D,4))}
+  return g}
 const _shapes=new Map();
-function geoFor(p,plain){const rd=rampDirOf(p),k=p.type+(p.o||'')+(p.type==='S'?p.dir||0:'')+':'+Array.from(cellsOf(p)).join('')+(plain===2?'~'+p.mat:plain?'-':p.mat);let g=_shapes.get(k);if(!g){g=shapeGeometry(p,p.mat,plain);_shapes.set(k,g)}return g}
+function geoFor(p,plain){const rd=rampDirOf(p),k=p.type+(p.o||'')+(p.type==='S'?p.dir||0:'')+':'+Array.from(cellsOf(p)).join('')+(plain===3?'+'+p.mat:plain===2?'~'+p.mat:plain?'-':p.mat);let g=_shapes.get(k);if(!g){g=plain===3?shapeGeometry(p,p.mat,false,true):shapeGeometry(p,p.mat,plain);_shapes.set(k,g)}return g}
 
 const meshGeo=p=>LITE?liteGeo(p):geoFor(p);
 function pieceKey(type,i,j,k,o){return type==='W'?`W${o}:${i},${j},${k}`:`${type}:${i},${j},${k}`}
@@ -1773,6 +1796,7 @@ function makePiece(type,i,j,k,o,dir,mat){
   p.hp=p.maxHp*0.1;p.edges=pieceEdges(type,i,j,k,o,dir);return p;
 }
 function pieceRebuild(p){
+  Asm.finish(p);
   for(const b of p.boxes)removeBox(b);
   p.boxes=computeBoxes(p).map(b=>{b.piece=p;return addBox(b)});
   if(p.mesh){p.mesh.layers.mask=1;scene.remove(p.mesh)} // shapes are shared, so nothing to free
@@ -1780,10 +1804,10 @@ function pieceRebuild(p){
 }
 function addPiece(p){
   pieces.set(p.key,p);for(const e of p.edges){let s=edgeMap.get(e);if(!s){s=new Set();edgeMap.set(e,s)}s.add(p)}
-  pieceRebuild(p);
+  pieceRebuild(p);Asm.start(p);
 }
 function removePiece(p,fx){
-  if(p.dead)return;p.dead=true;pieces.delete(p.key);
+  if(p.dead)return;Asm.finish(p);p.dead=true;pieces.delete(p.key);
   for(const e of p.edges){const s=edgeMap.get(e);if(s){s.delete(p);if(!s.size)edgeMap.delete(e)}}
   for(const b of p.boxes)removeBox(b);
   if(fx)spawnDebris(p);
@@ -1821,6 +1845,7 @@ const debris=[];
 const debrisGeo=(()=>{const o={};for(const [k,l] of Object.entries({wood:[[1.5,.05,.17],[.8,.05,.16],[.45,.12,.14]],brick:[[.34,.16,.17],[.22,.15,.16],[.12,.1,.11]],metal:[[.9,.035,.5],[.55,.035,.34],[.7,.1,.1]]}))
   o[k]=l.map(([w,h,d],q)=>{const g=new THREE.BoxGeometry(w,h,d),u=g.attributes.uv,n=u.count,c=new Float32Array(n*3).fill(1),y0=k==='brick'?.06:.3;for(let i=0;i<n;i++)u.setXY(i,u.getX(i)*w/2.56+q*.25,y0+q*.0625*4+u.getY(i)*(k==='brick'?.055:.055));g.setAttribute('color',new THREE.BufferAttribute(c,3));return g});return o})();
 function spawnDebris(p){
+  if(Asm.shatter(p))return;
   const b=pieceBounds(p),cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2,cz=(b.z0+b.z1)/2;
   for(let n=0;n<10;n++){
     const m=new THREE.Mesh(debrisGeo[p.mat][n%3],matOf(p));m.rotation.set(Math.random()*6,Math.random()*6,0);
@@ -2197,6 +2222,7 @@ function candValid(c){
   return true;
 }
 function updateGhost(){
+  holoT.value=performance.now()/1000%1000;
   if(P.mode!=='build'||P.dead||editing){ghost.visible=false;return}
   cand=computeCandidate(P.piece);
   const ok=candValid(cand);
@@ -2228,7 +2254,7 @@ function updatePieces(dt){
       const dur=MAT[p.mat].time;const nprog=Math.min(1,(now-p.t0)/dur);
       const before=p.prog;p.prog=nprog;
       const full=p.maxHp;p.hp=Math.min(full,Math.max(p.hp,0)+full*0.9*(nprog-before)*(1));
-      if((nprog>=1||now-p.t0>.15)&&p.mesh&&p.mesh.material!==matOf(p)){p.mesh.material=matOf(p)}if(nprog>=1)p.hp=Math.min(p.hp,full)
+      if((nprog>=1||now-p.t0>.15)&&p.mesh&&p.mesh.material!==matOf(p)&&!Asm.live.has(p)){p.mesh.material=matOf(p)}if(nprog>=1)p.hp=Math.min(p.hp,full)
     }
     if(p.hitT>0)p.hitT-=dt;
     if(p.mesh&&(p.pop||p.hitT>0||p._sc)){ // snaps into place with a little overshoot, and shudders when hit
@@ -2316,7 +2342,7 @@ function cancelEdit(){
 function setCells(p,c){
   p.cells=c;for(const e of p.edges){const q=edgeMap.get(e);if(q){q.delete(p);if(!q.size)edgeMap.delete(e)}}
   p.edges=pieceEdgesP(p);for(const e of p.edges){let q=edgeMap.get(e);if(!q){q=new Set();edgeMap.set(e,q)}q.add(p)}
-  p.pop=performance.now();pieceRebuild(p);p._mm=null;integrityCheck()}
+  p.pop=performance.now();pieceRebuild(p);Asm.start(p,true);p._mm=null;integrityCheck()}
 function confirmEdit(){
   const e=editing;if(!e||e.closing)return;const p=e.piece,c=p.dead?null:editResult(e);
   if(!p.dead&&!c){e.closing=true;e.bad=true;editDrag=null;SND.play('empty');refreshEditVisual();setTimeout(()=>{if(editing===e)cancelEdit()},260);return}
@@ -2661,7 +2687,7 @@ function hudInit(){
   updateBuildKeys();
   HUDapi.onMapDraw=drawMinimap;
   try{const dm=[],g0=new THREE.BoxGeometry(.01,.01,.01);
-    for(const m of [...Object.values(LITE?litePiece:pieceMats),...Object.values(LITE?liteBuild:buildMats),ghostMat.ok,ghostMat.bad,...Object.values(EM)]){const o=new THREE.Mesh(g0,m);o.frustumCulled=false;o.position.set(P.pos.x,P.pos.y+1,P.pos.z);scene.add(o);dm.push(o)}
+    for(const m of [...Object.values(LITE?litePiece:pieceMats),...Object.values(LITE?liteBuild:buildMats),...(LITE?[]:Asm.warm()),ghostMat.ok,ghostMat.bad,...Object.values(EM)]){const o=new THREE.Mesh(g0,m);o.frustumCulled=false;o.position.set(P.pos.x,P.pos.y+1,P.pos.z);scene.add(o);dm.push(o)}
     if(LITE){const o=new THREE.InstancedMesh(debrisGeo.wood[0],litePiece.wood,1);o.frustumCulled=false;scene.add(o);dm.push(o)}
     renderer.render(scene,camera);for(const o of dm)scene.remove(o);g0.dispose()}catch(e){}
   try{const d=win.document;
@@ -4187,6 +4213,58 @@ function liteGeo(p){
   g=src.clone();const n=g.attributes.normal,c=g.attributes.color,q=g.attributes.position;
   for(let i=0;i<c.count;i++){const l=bake(n.getX(i),n.getY(i),n.getZ(i)),k=c.getX(i)*(.8+.2*Math.min(1,Math.max(0,q.getY(i)/H)));c.setXYZ(i,l.r*k,l.g*k,l.b*k)}
   g.deleteAttribute('normal');_liteGeo.set(src,g);return g}
+/* builds put themselves together: an outline shows up right away, the boards fly in from the bottom up and lock into place.
+   When something breaks, the same boards tumble away. Every board knows its own middle and its turn, the graphics card does the rest */
+const Asm=(()=>{
+  const live=new Map(),gone=[],pool={},shells=[],edgeGeo=new Map(),MAX=()=>window.__TOUCH?8:22,TIME={wood:.46,brick:.52,metal:.5};
+  const GLSL=`
+attribute vec3 aC;attribute vec4 aD;
+uniform float uP,uB,uG;uniform vec3 uK;
+varying float vG;
+vec3 spin(vec3 v,vec3 a,float t){float c=cos(t),s=sin(t);return v*c+cross(a,v)*s+a*dot(a,v)*(1.-c);}
+vec3 axisOf(){return normalize(vec3(aD.y-.5,aD.z-.5,aD.w-.5)+vec3(.02,.03,.01));}
+float turnOf(float k){return uB>0.?uB*(2.+7.*aD.y):(1.-k)*(1.1+aD.z*1.2)*(aD.w>.5?1.:-1.);}
+float partK(){float w=.42;return uB>0.?1.:clamp((uP-aD.x*(1.-w))/w,0.,1.);}
+`;
+  function make(mat){
+    const m=pieceMats[mat].clone();m.shadowSide=THREE.DoubleSide;groundShade(m);const shade=m.onBeforeCompile,u=m.userData.u={uP:{value:0},uB:{value:0},uG:{value:-99},uK:{value:new THREE.Vector3()}};
+    m.onBeforeCompile=sh=>{shade(sh);Object.assign(sh.uniforms,u);
+      sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>'+GLSL)
+        .replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\nfloat pk=partK(),pe=1.+2.4*pow(pk-1.,3.)+1.4*pow(pk-1.,2.);objectNormal=spin(objectNormal,axisOf(),turnOf(pe));')
+        .replace('#include <begin_vertex>',`vec3 transformed=spin(position-aC,axisOf(),turnOf(pe));
+  if(uB>0.){vec3 o=normalize(aC-vec3(${(T/2).toFixed(2)},${(H/2).toFixed(2)},${(T/2).toFixed(2)})+vec3(aD.y-.5,0.,aD.w-.5)*2.);
+    transformed*=1.-smoothstep(.65,1.,uB);
+    vec3 q=aC+(o*(1.2+3.2*aD.y)+uK*(1.5+2.5*aD.z)+vec3(0.,1.5+3.*aD.w,0.))*uB-vec3(0.,9.5*uB*uB,0.);q.y=max(q.y,uG);transformed+=q;vG=0.;}
+  else{transformed*=smoothstep(0.,.3,pk);
+    vec3 o=vec3(aD.y-.5,.35+aD.w*.5,aD.z-.5)*2.6;transformed+=aC+o*(1.-pe);vG=1.-smoothstep(.45,1.,pk);}`);
+      sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vG;').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vec3(.02,.3,1.)*vG*.9;')};
+    m.customProgramCacheKey=()=>'assemble';return m}
+  const take=mat=>(pool[mat]||(pool[mat]=[])).pop()||make(mat),give=(mat,m)=>pool[mat].push(m);
+  // the outline that pops up first
+  const outline=p=>{const g=geoFor(p,true);let e=edgeGeo.get(g);if(!e)edgeGeo.set(g,e=new THREE.EdgesGeometry(g,25));return[g,e]};
+  function shell(p,quickly){let s=shells.find(x=>!x.on);if(!s){if(shells.length>=MAX())return;
+      s={g:new THREE.Group(),f:new THREE.Mesh(undefined,new THREE.MeshBasicMaterial({color:0x3fa9ff,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2,toneMapped:false})),l:new THREE.LineSegments(undefined,new THREE.LineBasicMaterial({color:0xcdf0ff,transparent:true,depthWrite:false,toneMapped:false}))};
+      s.l.renderOrder=6;s.f.renderOrder=5;s.g.add(s.f,s.l);shells.push(s)}
+    const [g,e]=outline(p);s.f.geometry=g;s.l.geometry=e;s.g.position.set(p.i*T,p.k*H,p.j*T);s.on=p;s.t=0;s.d=quickly?.26:.55;scene.add(s.g)}
+  const hide=s=>{s.on=null;scene.remove(s.g)};
+  function finish(p){const a=live.get(p);if(!a)return;live.delete(p);give(p.mat,a.m);if(p.mesh){p.mesh.geometry=meshGeo(p);p.mesh.material=matOf(p)}}
+  // called for a fresh build and after an edit
+  function start(p,quickly){finish(p);if(!p.mesh)return;for(const s of shells)if(s.on&&s.on.key===p.key)hide(s);
+    if(S27.lobby||live.size>=MAX()||p.pop===0)return;
+    if(LITE){return} // the classic map is there for speed
+    const m=take(p.mat);m.userData.u.uP.value=0;m.userData.u.uB.value=0;p.mesh.geometry=geoFor(p,3);p.mesh.material=m;p.pop=0;live.set(p,{m,t:0,d:TIME[p.mat]*(quickly?.55:1)});shell(p,quickly)}
+  // returns false when there are too many at once, then the simple debris is used
+  function shatter(p){if(LITE||gone.length>=MAX())return false;const m=take(p.mat),u=m.userData.u,o=new THREE.Mesh(geoFor(p,3),m);u.uP.value=1;u.uB.value=.001;u.uG.value=.08-p.k*H;
+    const b=pieceBounds(p),x=(b.x0+b.x1)/2-camera.position.x,z=(b.z0+b.z1)/2-camera.position.z,l=Math.hypot(x,z)||1;u.uK.value.set(x/l*.8,0,z/l*.8);
+    o.position.set(p.i*T,p.k*H,p.j*T);o.frustumCulled=false;scene.add(o);gone.push({o,m,mat:p.mat,t:0});return true}
+  function tick(dt){
+    for(const [p,a] of live){a.t+=dt/a.d;if(p.dead||!p.mesh||a.t>=1){finish(p);continue}a.m.userData.u.uP.value=a.t}
+    for(const s of shells)if(s.on){s.t+=dt/s.d;if(s.t>=1||s.on.dead){hide(s);continue}const k=1-s.t;s.f.material.opacity=.42*k*k;s.l.material.opacity=k;s.g.updateMatrixWorld()}
+    for(let i=gone.length-1;i>=0;i--){const g=gone[i];g.t+=dt;if(g.t>=1){scene.remove(g.o);give(g.mat,g.m);gone.splice(i,1)}else g.m.userData.u.uB.value=g.t}}
+  const clear=()=>{for(const p of [...live.keys()])finish(p);for(const s of shells)if(s.on)hide(s);for(const g of gone){scene.remove(g.o);give(g.mat,g.m)}gone.length=0};
+  // one of each ready, so the first wall of a match does not stutter
+  const warm=()=>MATS.map(k=>{const m=take(k);give(k,m);return m});
+  return{start,finish,shatter,tick,clear,warm,live,gone,shells}})();
 // finished builds that are not moving are taken out of the scene and drawn as one batch per shape and material
 const Batch=(()=>{
   const sets=new Map(),m4=new THREE.Matrix4();let last=0;
@@ -4260,7 +4338,7 @@ function applyMap(){
     m.g.updateMatrixWorld(true);if(lite)m.g.traverse(o=>{o.matrixAutoUpdate=false})}
   mapGroup=m.g;mapGroup.visible=true;skyGroup=m.sky;skyGroup.visible=SET.skyFx!==false&&!S27.lobby;
   scene.fog=lite?null:mapFog;if(!first)clearSky();
-  Batch.drop();for(const p of pieces.values())if(p.mesh){const fin=p.mesh.material===pieceMats[p.mat]||p.mesh.material===litePiece[p.mat];p.mesh.geometry=meshGeo(p);p.mesh.material=fin?matOf(p):matNew(p)}
+  Asm.clear();Batch.drop();for(const p of pieces.values())if(p.mesh){const fin=p.mesh.material===pieceMats[p.mat]||p.mesh.material===litePiece[p.mat];p.mesh.geometry=meshGeo(p);p.mesh.material=fin?matOf(p):matNew(p)}
   if(MODES.dress)MODES.dress();
   applyQuality()}
 window.__setMap=k=>{SET.map=k==='classic'?'classic':'sunset';saveSettings();applyMap()};
@@ -4761,7 +4839,7 @@ const TAB_FN={
     toggle(box,'Damage flash','hurtFx','Red screen edge when you get hit');
     toggle(box,'Elimination feed','killFeed');
     toggle(box,'FPS counter','showFps');
-    toggle(box,'Visualize sound effects','vizSound','Shows on screen where footsteps, gunfire, healing and building happen (accessibility)');
+    toggle(box,'Visualize sound effects','vizSound','A ring around the crosshair shows where steps, shots, heals and builds come from');
   },
   controls(box){
     sec(box,'Mouse');
@@ -5907,22 +5985,63 @@ setInterval(()=>{try{if(Net.inMatch&&Net.ready&&Net.hasPeers)Net.send({t:'ph',n:
 
 /* proximity footsteps, audible heals/builds for others, Fortnite-style "visualize sound effects" */
 {
-const KIND=[[/_fire$/,'gun','#ff5a4a','\u2739'],[/^step$|^land$|^jump$/,'foot','#ffd23a','\u2022\u2022'],[/^heal/,'heal','#4cff6a','\u271a'],[/^build|^piece_break/,'build','#6ec6ff','\u25a3'],[/^pick_/,'pick','#c9a0ff','\u25c6']];
-const st=document.createElement('style');
-st.textContent='#sviz{position:fixed;inset:0;pointer-events:none;z-index:30}#sviz .sv{position:absolute;left:50%;top:50%;width:0;height:0;animation:svf 1.1s ease-out forwards}#sviz .sv i{position:absolute;left:-17px;top:-17px;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:rgba(0,0,0,.55);border:2px solid var(--c);color:var(--c);font:800 15px/1 sans-serif;font-style:normal}#sviz .sv b{position:absolute;left:-8px;top:-30px;width:0;height:0;border:8px solid transparent;border-bottom:11px solid var(--c);border-top:0;transform-origin:8px 30px}@keyframes svf{0%{opacity:0}12%{opacity:1}100%{opacity:0}}';
-document.head.appendChild(st);
-const box=document.createElement('div');box.id='sviz';document.body.appendChild(box);
-const fw=new THREE.Vector3();
+/* the sound ring: what you hear, drawn around the crosshair. Gunfire is an orange pixel ripple that kicks with every shot, steps are
+   white feet going left and right, and closer sounds are bigger and brighter. Sounds from the same side line up behind each other */
+const KIND=[[/_fire$/,'gun','255,138,26',120,1.15],[/^step$|^land$|^jump$/,'foot','255,255,255',45,.95],[/^heal/,'heal','96,240,120',45,1.4],[/^build|^piece_break/,'build','120,205,255',50,.9],[/^pick_/,'pick','255,226,130',45,.9]];
+const RANK={gun:0,foot:1,heal:2,pick:3,build:4};
+const cv=document.createElement('canvas');cv.id='sviz';cv.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:30;display:none';document.body.appendChild(cv);
+const sx=cv.getContext('2d'),fw=new THREE.Vector3(),heard=[];let running=false,size=0,R=0,dpr=1;
+const fit=()=>{const m=Math.min(innerWidth,innerHeight),s=Math.round(m*.42+170),d=Math.min(2,devicePixelRatio||1);if(s===size&&d===dpr)return;size=s;dpr=d;R=m*.21;cv.width=cv.height=s*d;cv.style.width=cv.style.height=s+'px'};
+// icons, drawn in a 24 by 24 box around the middle
+const ICON={
+  gun:new Path2D('M-1 -12L2.4 -5.2L9 -9L6.6 -2L12 1L5.6 3L8 10L1.6 6.4L-2 12L-3.4 5.2L-10.4 7.4L-6.4 1.6L-12 -3L-5 -3.4L-6.8 -10Z'),
+  heal:new Path2D('M-3.4 -11H3.4V-3.4H11V3.4H3.4V11H-3.4V3.4H-11V-3.4H-3.4Z'),
+  build:new Path2D('M-11 -10H-1V-4H-11ZM1 -10H11V-4H1ZM-11 -2H-6V4H-11ZM-4 -2H4V4H-4ZM6 -2H11V4H6ZM-11 6H-1V11H-11ZM1 6H11V11H1Z'),
+  pick:new Path2D('M-10 -5C-4 -12 6 -12 11 -3C6 -7 3 -7.4 1.6 -6.8L3.4 -4.6L-7 11.4L-10 9.4L-0.6 -5.4C-4 -6.6 -7 -6.4 -10 -5Z'),
+  sole:new Path2D('M0 -10C3.2 -10 4.2 -6.4 3.6 -2.8C3.2 -.4 3 .8 2.6 2H-2.6C-3.4 -.6 -4.2 -3 -4 -6C-3.8 -8.6 -2.4 -10 0 -10ZM-2.4 4H2.5C2.8 7 2 9.6 0 9.6C-2 9.6 -2.8 7 -2.4 4Z')};
+const rand=(a,b)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5453;return s-Math.floor(s)};
 function ping(name,p){
-  if(SET.vizSound!==true||!p||!started||P.dead)return;
+  if(SET.vizSound!==true||!p||!started||P.dead||S27.lobby)return;
   const k=KIND.find(x=>x[0].test(name));if(!k)return;
-  const dx=p.x-camera.position.x,dz=p.z-camera.position.z,d=Math.hypot(dx,dz,p.y-camera.position.y);if(d>70)return;
-  camera.getWorldDirection(fw);const th=Math.atan2(dx*-fw.z+dz*fw.x,dx*fw.x+dz*fw.z);
-  const R=Math.min(innerWidth,innerHeight)*.27,x=Math.sin(th)*R,y=-Math.cos(th)*R,op=Math.max(.35,1-d/80);
-  while(box.children.length>14)box.firstChild.remove();
-  const e=document.createElement('div');e.className='sv';e.style.cssText='--c:'+k[2]+';transform:translate('+x.toFixed(0)+'px,'+y.toFixed(0)+'px);opacity:'+op;
-  const a=document.createElement('b');a.style.transform='rotate('+(th*57.2958).toFixed(0)+'deg) translateY(-14px)';
-  const i=document.createElement('i');i.textContent=k[3];e.appendChild(a);e.appendChild(i);box.appendChild(e);setTimeout(()=>e.remove(),1150)}
+  if(Math.hypot(p.x-P.pos.x,p.y-P.pos.y,p.z-P.pos.z)>k[3])return;
+  for(const [id,r] of Net.rem)if(Net.sameTeam(id)&&Math.hypot(r.pos.x-p.x,r.pos.z-p.z)<2)return; // your own team is not news
+  const now=performance.now();let h=heard.find(h=>h.k===k[1]&&Math.hypot(h.p.x-p.x,h.p.y-p.y,h.p.z-p.z)<6);
+  if(!h){if(heard.length>9)heard.shift();heard.push(h={k:k[1],c:k[2],far:k[3],life:k[4]*1000,p:new THREE.Vector3(),n:0,t0:now,a:null,o:0})}
+  h.p.copy(p);h.t=now;h.n++;
+  if(!running){running=true;cv.style.display='block';requestAnimationFrame(draw)}}
+function draw(now){
+  for(let i=heard.length-1;i>=0;i--)if(now-heard[i].t>heard[i].life)heard.splice(i,1);
+  if(!heard.length||P.dead||S27.lobby||SET.vizSound!==true){heard.length=0;running=false;cv.style.display='none';return}
+  requestAnimationFrame(draw);fit();sx.setTransform(dpr,0,0,dpr,0,0);sx.clearRect(0,0,size,size);sx.translate(size/2,size/2);
+  camera.getWorldDirection(fw);
+  for(const h of heard){const dx=h.p.x-P.pos.x,dz=h.p.z-P.pos.z,d=Math.hypot(dx,dz);h.a=Math.atan2(dx*-fw.z+dz*fw.x,dx*fw.x+dz*fw.z);h.up=h.p.y-P.pos.y;
+    const q=Math.max(0,1-d/h.far);h.near=q*q*.55+q*.45;const age=(now-h.t)/h.life;h.al=Math.min(1,(now-h.t0)/70)*(age<.35?1:1-(age-.35)/.65)*(.5+.5*h.near);h.ks=Math.exp(-(now-h.t)/90)}
+  // same direction: gunfire closest to the ring, the rest behind it
+  const L=heard.slice().sort((a,b)=>RANK[a.k]-RANK[b.k]);
+  for(const h of L){let row=0;for(const g of L){if(g===h)break;const e=Math.abs(Math.atan2(Math.sin(g.a-h.a),Math.cos(g.a-h.a)));if(e<.3)row=Math.max(row,g.row+1)}h.row=Math.min(row,2);h.o+=(h.row-h.o)*.25;
+    if(!row)band(h,now)}
+  for(const h of L)icon(h)}
+// the glowing part of the ring
+function band(h,now){
+  const wide=(h.k==='gun'?.3:.2)+.26*h.near,gun=h.k==='gun';
+  // a soft dark arc underneath keeps it readable in front of a bright sky
+  {const S=16,w=gun?26+h.near*18:10+h.near*6;sx.lineWidth=w;for(let i=0;i<S;i++){const u=(i+.5)/S*2-1,a=h.a+u*wide*1.1-Math.PI/2,s=wide*1.1/S;sx.strokeStyle='rgba(12,8,18,'+(h.al*(1-u*u)*.34).toFixed(3)+')';sx.beginPath();sx.arc(0,0,R+(gun?w/2-5:2),a-s,a+s+.002);sx.stroke()}}
+  if(gun){const cell=6,rows=5+Math.round(h.near*4),st=cell/R,n=Math.ceil(wide/st),fr=Math.floor(now/45),a0=Math.round(h.a/st);
+    for(let i=-n;i<=n;i++){const a=(a0+i)*st,f=Math.max(0,1-Math.pow(Math.abs(a-h.a)/wide,2));if(f<=0)continue;
+      const top=rows*(.35+.65*h.ks)*f*(.45+.75*rand(a0+i,fr));sx.save();sx.rotate(a);
+      for(let r=0;r<rows;r++){const v=r<top?1:.0;if(!v)break;const o=h.al*f*(1-r/rows*.55)*(.75+.25*rand(a0+i+r*7,fr+r));sx.fillStyle='rgba('+(r?h.c:'255,214,140')+','+o.toFixed(3)+')';sx.fillRect(-cell/2+.6,-R-r*cell,cell-1.2,cell-1.2)}
+      sx.restore()}}
+  else{const S=22,w=3+h.near*4+h.ks*3;sx.lineWidth=w;
+    for(let i=0;i<S;i++){const u=(i+.5)/S*2-1,f=1-u*u;sx.strokeStyle='rgba('+h.c+','+(h.al*f*.85).toFixed(3)+')';const a=h.a+u*wide-Math.PI/2,s=wide/S;sx.beginPath();sx.arc(0,0,R+w/2,a-s,a+s+.004);sx.stroke()}}}
+function icon(h){
+  const s=(.72+.62*h.near)*(1+.22*h.ks),r=R+(h.k==='gun'?42:25)+h.near*13+h.o*27;
+  sx.save();sx.translate(Math.sin(h.a)*r,-Math.cos(h.a)*r);sx.globalAlpha=Math.max(0,Math.min(1,h.al*1.15));
+  sx.shadowColor='rgba(0,0,0,.75)';sx.shadowBlur=4*dpr;sx.scale(s,s);sx.fillStyle='rgb('+h.c+')';sx.strokeStyle='rgba(12,8,18,.8)';sx.lineWidth=3;sx.lineJoin='round';const put=q=>{sx.stroke(q);sx.fill(q)};
+  if(h.k==='foot')for(const g of [0,1]){const on=(h.n&1)===g;sx.save();sx.translate(g?6:-6,on?-3:3);sx.rotate(g?.16:-.16);sx.scale(g?1:-1,1);sx.globalAlpha*=on?1:.42;put(ICON.sole);sx.restore()}
+  else put(ICON[h.k]);
+  // above or below you
+  if(Math.abs(h.up)>3){const g=h.up>0?-1:1;sx.beginPath();sx.moveTo(-5,g*15);sx.lineTo(0,g*20);sx.lineTo(5,g*15);sx.lineWidth=2.6;sx.lineCap=sx.lineJoin='round';sx.strokeStyle='#fff';sx.stroke()}
+  sx.restore()}
 
 const _sp2=SND.play;
 SND.play=function(n,o){
@@ -6267,7 +6386,7 @@ const FXE=(()=>{
       for(let i=bolts.length-1;i>=0;i--){const b=bolts[i];b.t-=dt;if(b.t<=0){grp.remove(b.m);bolts.splice(i,1)}else{const w=b.w*Math.min(1,b.t/.12);b.m.scale.x=b.m.scale.y=w}}
       if(hT>0){hT=Math.max(0,hT-dt);const k=1-hT/hD,z=.4*Math.min(1,k*5)*Math.min(1,(1-k)*5);hole.visible=ring.visible=hT>0&&z>.001;hole.position.copy(hP);ring.position.copy(hP);hole.scale.setScalar(z||.001);ring.scale.setScalar((z||.001)*(1+k*.25));ring.rotation.set(-1.25,0,0)}else hole.visible=ring.visible=false}}
 })();
-{const f=FXP.tick;FXP.tick=function(dt){f(dt);FXE.tick(dt*(Rep.on?Rep.speed:1))}}
+{const f=FXP.tick;FXP.tick=function(dt){f(dt);Asm.tick(dt*(Rep.on?Rep.speed:1));FXE.tick(dt*(Rep.on?Rep.speed:1))}}
 /* ---- picking a build while editing leaves the edit, and builds kick up dust ---- */
 {
 const _s=selectPiece;selectPiece=function(t){if(editing){editing.stay=true;cancelEdit()}return _s(t)};
@@ -6864,7 +6983,7 @@ const loadBar=$('lp');
     $('loading').hidden=true;
     $('play').disabled=false;$('play').textContent='Play';
     P.visY=0;
-    window.__game={weaponMeshes,THREE,dbg:{rayBot,raycastWorld,aimDir},setAim(y,p){camYaw=y;camPitch=p},fire:()=>fireWeapon(),P,pieces,bots,scene,camera,renderer,setMode,selectPiece,selectWeapon,tryPlace,startEdit,confirmEdit,toggleEdit,get editing(){return editing},keys,btn,
+    window.__game={FXP,Asm,removePiece,weaponMeshes,THREE,dbg:{rayBot,raycastWorld,aimDir},setAim(y,p){camYaw=y;camPitch=p},fire:()=>fireWeapon(),P,pieces,bots,scene,camera,renderer,setMode,selectPiece,selectWeapon,tryPlace,startEdit,confirmEdit,toggleEdit,get editing(){return editing},keys,btn,
       setCam:(y,p)=>{camYaw=y;camPitch=p},get camYaw(){return camYaw},computeCandidate,candValid,get cand(){return cand},update,fireWeapon,swingPick,props,MV,hudInit,get HUD(){return HUDapi},bones,weaponMeshes,SET,
       setStarted:()=>{started=true;locked=true},get binds(){return binds},computeCandidate,candValid,get cand(){return cand},edgeMap,pieceEdges,standLevel,Net,S27,SND,Batch,get LITE(){return LITE},beginMatch,showLobby,hideLobby,leaveMatch,hostStart,Q,worldGroup:()=>worldGroup,animLabel:()=>animLabel,clearAllPieces,integrityCheck};
     requestAnimationFrame(tick);
@@ -6873,4 +6992,4 @@ const loadBar=$('lp');
 })();
 })();
 </script>
-<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.33.1 (build 77)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
+<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.34.0 (build 78)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
