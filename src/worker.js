@@ -4,7 +4,8 @@ import community from "../public/community.json";
 import { newKeys, push, validSub } from "./push.js";
 
 const ID_RE = /^limelite-yard-[A-Z0-9]{4,10}$/;
-const NEED = { "1v1": 2, "2v2": 4, "1v1r": 2 };
+const NEED = { "1v1": 2, "2v2": 4, "1v1r": 2, "1v1b": 2, "2v2b": 4 };
+const FFA_MAX = 6;
 const RANK_TICK = 2500;
 const FR_TTL = 14 * 24 * 3600 * 1000; // pending friend requests expire after two weeks
 const FR_MAX = 25;
@@ -283,9 +284,13 @@ export class Switchboard extends DurableObject {
     }
     if (message.k === "q") {
       this.unqueue(ws, state);
+      if (message.mode === "ffa") {
+        this.freeForAll(ws, state, message);
+        return;
+      }
       if (!NEED[message.mode]) return;
       const size = message.size === 2 ? 2 : 1;
-      if ((message.mode === "1v1" || message.mode === "1v1r") && size > 1) {
+      if (message.mode.startsWith("1v1") && size > 1) {
         this.send(ws, { k: "qn", why: "party" });
         return;
       }
@@ -594,6 +599,23 @@ export class Switchboard extends DurableObject {
   }
   queued(mode) {
     return this.ctx.getWebSockets().map((ws) => ({ ws, state: this.clientState(ws) })).filter((item) => item.ws.readyState === WebSocket.OPEN && item.state.id && item.state.queue?.mode === mode);
+  }
+  // free for all is drop in: join a running match with room, otherwise start one and leave it open
+  freeForAll(ws, state, message) {
+    const size = Math.max(1, Math.min(FFA_MAX, Math.round(Number(message.size) || 1)));
+    if (message.open) {
+      state.queue = { mode: "ffa", size, open: true, t: Date.now() };
+      ws.serializeAttachment(state);
+      return;
+    }
+    const host = this.queued("ffa").filter((item) => item.ws !== ws && item.state.queue.open && item.state.queue.size + size <= FFA_MAX).sort((a, b) => b.state.queue.size - a.state.queue.size)[0];
+    if (!host) {
+      this.send(ws, { k: "m", role: "host", mode: "ffa", need: 1 });
+      return;
+    }
+    host.state.queue.size += size; // the host reports the real number once they are in
+    host.ws.serializeAttachment(host.state);
+    this.send(ws, { k: "m", role: "join", mode: "ffa", host: host.state.id.replace("limelite-yard-", "") });
   }
   async alarm() {
     while (this.tryRanked(this.queued("1v1r")));

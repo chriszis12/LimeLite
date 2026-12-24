@@ -1339,11 +1339,26 @@ body.vic:not(.touch) #cvb{top:auto;bottom:max(20px,4vh);left:max(24px,6vw);flex-
 body.locker #lbtoast{z-index:60!important}
 #locker .lkg.hr{margin-bottom:20px}#locker .lkg.em{grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}#locker #lkfx{grid-template-columns:repeat(6,1fr);margin-bottom:4px}#locker .lkg.em button i{height:auto;aspect-ratio:1;background:radial-gradient(circle at 50% 42%,#41702c,#142a16)}#locker .lkg.em button i canvas{object-position:50% 50%}
 @media (max-height:520px),(max-width:700px){#locker .lkg button span{white-space:nowrap;font-size:11.5px;letter-spacing:0}#locker .lkg.hr,#locker .lkg.em{gap:8px;margin-bottom:10px}#locker #lkfx{grid-template-columns:repeat(3,1fr)}}
-/* bot difficulty row; the button groups have to fit three words on any phone */
+/* bot difficulty row; the button groups have to fit on any phone */
+#lobby#lobby#lobby#lobby#lobby #lbmodes{gap:2px!important;grid-template-columns:auto auto auto auto auto!important}#lobby#lobby#lobby#lobby#lobby #lbmodes .mchip{flex:1 1 auto!important;padding-left:3px!important;padding-right:3px!important;font-size:clamp(13px,2.35vh,19px)!important;letter-spacing:0!important}
+@media(max-height:520px){#lobby#lobby#lobby#lobby#lobby #lbmodes .mchip{font-size:15px!important}}
 #lobby#lobby#lobby#lobby #lbbot{order:1;gap:6px}
 #lobby#lobby#lobby#lobby #lbbot .mchip{min-width:0!important;min-height:0!important;padding:8px 4px!important;font:italic 700 clamp(14px,2.2vh,19px)/1 var(--ll-f)!important;text-align:center!important}
 #lobby#lobby#lobby#lobby #lbmodes .mchip{min-width:0!important;white-space:nowrap;letter-spacing:.02em!important}
 @media(max-height:520px){#lobby#lobby#lobby#lobby #lbbot .mchip{padding:6px 2px!important;font-size:14px!important}#lobby#lobby#lobby#lobby #lbpanel .p2{display:none!important}}
+/* ranked season card */
+#szn{position:fixed;inset:0;z-index:60;display:none;place-items:center;padding:12px;background:rgba(4,12,6,.6)}#szn.on{display:grid}
+#szn .bx{width:min(460px,100%);max-height:100%;overflow:auto;box-sizing:border-box;padding:18px 20px 16px;background:#0d1a10;color:#fff;border-radius:var(--r1);box-shadow:0 18px 50px rgba(0,0,0,.5);font:600 15px/1.35 var(--ll-f)}
+#szn header{display:flex;align-items:baseline;gap:12px;margin-bottom:14px}#szn h2{margin:0;font:italic 800 30px/1 var(--ll-f)}#szn .lf{color:rgba(255,255,255,.7);font-size:16px}
+#szn .x{margin-left:auto;padding:7px 14px;border:0;border-radius:var(--r2);background:rgba(255,255,255,.12);color:#fff;font:700 15px/1 var(--ll-f);cursor:pointer}#szn .x:hover{background:rgba(255,255,255,.2)}#szn .x:focus-visible{outline:3px solid var(--k-lime)}
+#szn .me{display:flex;align-items:center;gap:14px;margin-bottom:14px}#szn .me>div{flex:1;min-width:0}#szn .me i{flex:none;display:grid;place-items:center;width:52px;height:56px;clip-path:polygon(50% 0,100% 22%,100% 68%,50% 100%,0 68%,0 22%);color:#10180f;font:italic 800 24px/1 var(--ll-f)}
+#szn .me b{display:block;font:italic 800 22px/1.1 var(--ll-f)}#szn .me span{display:block;color:rgba(255,255,255,.75)}#szn .me u{display:block;height:7px;margin-top:7px;border-radius:4px;background:linear-gradient(var(--k-lime),var(--k-lime)) 0 0/calc(var(--p)*100%) 100% no-repeat,rgba(255,255,255,.14)}
+#szn ol{list-style:none;margin:0;padding:0}#szn li{display:grid;grid-template-columns:46px 1fr auto;column-gap:12px;align-items:center;padding:7px 0;border-top:1px solid rgba(255,255,255,.1)}
+#szn li i{grid-row:1/3;width:46px;height:46px;border-radius:var(--r2);overflow:hidden;background:#1d3021}#szn li i img{width:100%;height:100%;object-fit:cover;display:block}#szn li b{align-self:end;font-size:17px;line-height:1.15}#szn li span{align-self:start;color:rgba(255,255,255,.65);font-size:14px}#szn li em{grid-column:3;grid-row:1/3;font:700 16px/1 var(--ll-f)}#szn li.ok em{color:var(--k-lime)}
+#szn p{margin:10px 0 0;color:rgba(255,255,255,.7);font-size:14px}
+#lobby#lobby#lobby#lobby #lbszn{order:4;display:block;box-sizing:border-box;width:100%!important;min-width:0;grid-column:1/-1;text-align:center!important;flex:none;margin:0;padding:3px 0;border:0;background:none;color:#fff;font:600 14px/1.2 var(--ll-f);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#lkout .pk.rw span{display:none}
+@media(max-height:460px){#szn .bx{padding:11px 16px}#szn header{margin-bottom:7px}#szn h2{font-size:24px}#szn .me{margin-bottom:7px}#szn .me i{width:42px;height:46px}#szn ol{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}#szn li{padding:4px 0}#szn li i{width:38px;height:38px}#szn li{grid-template-columns:38px 1fr auto}#szn .bx{width:min(620px,100%)}#szn p{margin-top:6px;font-size:13px}}
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&display=swap" rel="stylesheet"></noscript></head><body>
 <div id="stage">
   <div id="lbbg"><div id="lkbg"><i></i></div><div id="lbscene"><div class="rays"></div><svg class="bp" viewBox="0 0 100 100" style="left:-8%;top:20%;width:15%;--r:-9deg;--t:19s;opacity:0.5"><path d="M4 4h92v92H4zM4 34.7h92M4 65.3h92M34.7 4v92M65.3 4v92"/></svg><svg class="bp" viewBox="0 0 100 100" style="left:9%;top:2%;width:11%;--r:7deg;--t:23s;opacity:0.38"><path d="M4 96 96 4v92zM27 73v23M50 50v46M73 27v69"/></svg><svg class="bp" viewBox="0 0 100 100" style="left:24%;top:20%;width:8%;--r:-12deg;--t:17s;opacity:0.3"><path d="M4 88 50 8l46 80zM50 8v80M4 88h92M27 48h46"/></svg><svg class="bp" viewBox="0 0 100 100" style="left:66%;top:16%;width:10%;--r:-8deg;--t:21s;opacity:0.32"><path d="M4 96 96 4v92zM27 73v23M50 50v46M73 27v69"/></svg><svg class="bp" viewBox="0 0 100 100" style="left:86%;top:-6%;width:17%;--r:10deg;--t:25s;opacity:0.45"><path d="M4 4h92v92H4zM4 34.7h92M4 65.3h92M34.7 4v92M65.3 4v92"/></svg><svg class="bp" viewBox="0 0 100 100" style="left:92%;top:30%;width:12%;--r:0deg;--t:18s;opacity:0.42"><path d="M50 20 96 50 50 80 4 50zM27 35l46 30M73 35 27 65"/></svg><svg class="bp" viewBox="0 0 100 100" style="left:60%;top:2%;width:7%;--r:14deg;--t:16s;opacity:0.28"><path d="M4 88 50 8l46 80zM50 8v80M4 88h92M27 48h46"/></svg><div id="lbwm"></div><div id="lbnb"></div>
@@ -1379,7 +1394,7 @@ body.locker #lbtoast{z-index:60!important}
     <p id="lbjoined"></p></div></div>
 </div>
 <div id="rot">rotate your phone sideways ↻</div>
-<div class="loading" id="loading"><small id="ldver">Version 2.36.0, build 81</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
+<div class="loading" id="loading"><small id="ldver">Version 2.37.0, build 82</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
   <div id="menu"><div class="card">
     <header><h1>LimeLite</h1><p><span id="resumehint">Paused.</span> Click Play to jump in.</p><button id="play" type="button" disabled>Loading…</button></header>
     <div id="menubody"></div>
@@ -2203,8 +2218,11 @@ function computeCandidate(type){
   }
   if(up)return {type:'R',i:pi,j:pj,k:k+1};return {type:'R',i:pi+dx,j:pj+dz,k};
 }
+// box fights: nothing goes on or outside the arena walls
+const inArena=c=>{const b=window.MODES&&MODES.bounds;if(!b)return true;if(c.k>b.k1)return false;
+  const i0=c.type==='W'&&c.o==='z'?b.i0+1:b.i0,j0=c.type==='W'&&c.o==='x'?b.j0+1:b.j0;return c.i>=i0&&c.i<=b.i1&&c.j>=j0&&c.j<=b.j1};
 function candValid(c){
-  if(!c)return false;
+  if(!c||!inArena(c))return false;
   if(c.i*T<-WORLD||c.i*T>WORLD||c.j*T<-WORLD||c.j*T>WORLD||c.k<0||c.k>14)return false;
   const key=pieceKey(c.type,c.i,c.j,c.k,c.o);
   if(pieces.has(key))return false;
@@ -2649,8 +2667,8 @@ function pickHit(){
   const dd={x:d.x,y:d.y,z:d.z},so={x:start.x,y:start.y,z:start.z};
   const R=WEAP.pick.range;
   const wh=raycastWorld(so,dd,R,null),bh=rayBot(so,dd,Math.min(R,wh?wh.t:R));
-  if(bh){damageBot(bh.bot,WEAP.pick.dmg*(bh.head?1.5:1),bh.head);hitmarker(bh.head)}
-  else if(wh&&wh.box){
+  if(bh){P.swStop=.05;damageBot(bh.bot,WEAP.pick.dmg*(bh.head?1.5:1),bh.head);hitmarker(bh.head)}
+  else if(wh&&wh.box){P.swStop=.05;
     const crit=Math.random()<.22;
     if(wh.box.piece)damagePiece(wh.box.piece,WEAP.pick.structDmg*(crit?1.5:1));
     else if(wh.box.prop)damageProp(wh.box.prop,wh,crit);
@@ -3066,7 +3084,7 @@ function holdItemsOld(dt){
   const fx=Math.sin(yaw),fz=Math.cos(yaw),rx=-Math.cos(yaw),rz=Math.sin(yaw);
     const hr=bones['hand_r'];
   if(want==='pick'){
-    if(P.swingT>0)P.swingT=Math.max(0,P.swingT-dt);
+    if(P.swStop>0)P.swStop-=dt;else if(P.swingT>0)P.swingT=Math.max(0,P.swingT-dt);
     Pick.hold(bones,playerRoot,pickMesh,P.pos.x,(P.visY-SINK),P.pos.z,yaw,Pose.me,P.swingT>0?1-P.swingT/Pick.TIME:0,P.swN||0,/Run|Sprint|Walk/.test(animLabel)?1:0,dr);
     Draw.keep(Pose.me,bones,P.pos.x,(P.visY-SINK),P.pos.z,yaw);
     return;
@@ -3076,7 +3094,7 @@ function holdItemsOld(dt){
   const _ga=(!ads&&GA[want])?GA[want]:null;const ax=_ga?P.pos.x+rx*(_ga.r+.03)+fx*(_ga.f+OUT):P.pos.x+rx*(ads?.12:.22)+fx*(ads?.3:.1),ay=ads?(P.visY-SINK)+(ADSY[want]||1.4):(P.visY-SINK)+(_ga?_ga.u:1.4)+(LIFT[want]||0),az=_ga?P.pos.z+rz*(_ga.r+.03)+fz*(_ga.f+OUT):P.pos.z+rz*(ads?.12:.22)+fz*(ads?.3:.1);
   _E.set(-pitch*.95,yaw,0);_Q.setFromEuler(_E);
   g.quaternion.copy(_Q);g.scale.setScalar(1.1);g.visible=true;g.position.set(ax,ay,az);Pose.carry(Pose.me,g.position,P.pos.x,(P.visY-SINK),P.pos.z,yaw);
-  const _st=P.weap[want],_rp=_st.rel>0&&_st.rl&&!(dr>=0)?Reload.pose(want,_st.rl-_st.rel,_st.rl,WEAP[want].shell?Math.round((_st.rl-WEAP[want].shell.start-WEAP[want].shell.end)/WEAP[want].shell.each):0):null;
+  const _st=P.weap[want],_rp=_st.rel>0&&_st.rl&&!(dr>=0&&dr<.42)?Reload.pose(want,_st.rl-_st.rel,_st.rl,WEAP[want].shell?Math.round((_st.rl-WEAP[want].shell.start-WEAP[want].shell.end)/WEAP[want].shell.each):0):null;
   if(_rp){Reload.tip(g,_rp);_Q.copy(g.quaternion)}g.updateMatrixWorld(true);
   const dw=dr>=0?Draw.gun(Pose.me,dr,bones,playerRoot,g,P.pos.x,(P.visY-SINK),P.pos.z,yaw):null;if(dw)_Q.copy(g.quaternion);
   if(holdFree(want,g))return;
@@ -3164,14 +3182,14 @@ const Pose=(()=>{
 /* Pulling a weapon out: the right hand goes up behind the neck where the weapon lies across the back, lifts it over
    the top of the shoulder and brings it down in front, where the left hand catches it and it settles. Purely visual, the time until you can shoot is unchanged. */
 const Draw=(()=>{
-  const REACH=.24,B=[.14,1.53,-.21],TOP=[.33,2.12,-.02],V=()=>new THREE.Vector3(),rt=V(),fw=V(),up=new THREE.Vector3(0,1,0),v=V(),w=V(),q=new THREE.Quaternion(),q2=new THREE.Quaternion(),qf=new THREE.Quaternion();
+  const REACH=.12,B=[.14,1.53,-.21],TOP=[.33,2.12,-.02],V=()=>new THREE.Vector3(),rt=V(),fw=V(),up=new THREE.Vector3(0,1,0),v=V(),w=V(),q=new THREE.Quaternion(),q2=new THREE.Quaternion(),qf=new THREE.Quaternion();
   const axes=yaw=>{rt.set(-Math.cos(yaw),0,Math.sin(yaw));fw.set(Math.sin(yaw),0,Math.cos(yaw))};
   const loc=(o,b,x,y,z)=>{b.getWorldPosition(v);v.x-=x;v.y-=y;v.z-=z;return o.set(v.dot(rt),v.y,v.dot(fw))};
   const wor=(o,p,x,y,z)=>o.set(x,y,z).addScaledVector(rt,p.x).addScaledVector(up,p.y).addScaledVector(fw,p.z);
   const cl=u=>Math.max(0,Math.min(1,u)),sm=u=>{u=cl(u);return u*u*(3-2*u)};
   // `prev` is what was in the hands before (null after building)
   function start(S,bn,x,y,z,yaw,want,prev){axes(yaw);
-    S.wt=want;S.drT=S.drD=prev?.25:.2;
+    S.wt=want;S.drT=S.drD=prev?.52:.46; // the weapon is up after a bit under half of this, the rest is it settling
     if(!prev||!S.hr){S.hr=loc(V(),bn.hand_r,x,y,z);S.hl=loc(V(),bn.hand_l,x,y,z)}
     S.fr=S.hr.clone();S.fl=S.hl.clone()}
   function keep(S,bn,x,y,z,yaw){axes(yaw);if(!S.hr){S.hr=V();S.hl=V()}loc(S.hr,bn.hand_r,x,y,z);loc(S.hl,bn.hand_l,x,y,z)}
@@ -3182,20 +3200,20 @@ const Draw=(()=>{
   const loc3=(o,a)=>o.set(0,0,0).addScaledVector(rt,a[0]).addScaledVector(up,a[1]).addScaledVector(fw,a[2]);
   const face=(o,d,t)=>{loc3(bz,d).normalize();loc3(by,t).addScaledVector(bz,-by.dot(bz)).normalize();bx.crossVectors(by,bz);return o.setFromRotationMatrix(m4.makeBasis(bx,by,bz))};
   // slow off the back, quick over the top, soft at the end
-  const swing=u=>{const a=cl((u-REACH)/.56);return a<.42?.42*Math.pow(a/.42,1.55):1-.58*Math.pow((1-a)/.58,2.15)};
+  const swing=u=>{const a=cl((u-REACH)/.31);return a<.42?.42*Math.pow(a/.42,2):1-.58*Math.pow((1-a)/.58,1.6)};
   // the small dip and rebound after it arrives
-  const settle=u=>{const k=cl((u-.68)/.32);return Math.sin(k*Math.PI*1.75)*(1-k)*(1-k)};
+  const settle=u=>{const k=cl((u-.36)/.64);return Math.sin(k*Math.PI*3.1)*Math.exp(-2.6*k)*(1-k)*1.55};
   const seen=u=>u>REACH*.7;
   function gun(S,u,bn,root,g,x,y,z,yaw){axes(yaw);qf.copy(g.quaternion);
-    const a=swing(u),st=settle(u),gr=GRIP[S.wt]||[0,0];D.on=true;D.a=D.e=a;D.reach=sm(u/REACH);D.join=sm((u-.5)/.34);g.visible=seen(u);
-    Pose.flex(bn,root,yaw,-.34*sm(u/REACH)*(1-a)+.1*Math.sin(Math.PI*a)*a,.1*sm(u/REACH)*(1-a)-.05*st);
+    const a=swing(u),st=settle(u),gr=GRIP[S.wt]||[0,0];D.on=true;D.a=D.e=a;D.reach=sm(u/REACH);D.join=sm((u-.25)/.17);g.visible=seen(u);
+    Pose.flex(bn,root,yaw,-.46*sm(u/REACH)*(1-a)+.16*Math.sin(Math.PI*a)*a+.1*st,.13*sm(u/REACH)*(1-a)-.09*st);
     // lying across the shoulders, then up over the head line, then pointing where you aim
     face(qs[0],[-.93,.16,-.3],[-.05,.8,-.6]);face(qs[1],[-.5,.62,.6],[.25,.7,-.65]);
     gl.set(GUNL.x,GUNL.y+gr[0],GUNL.z+gr[1]).multiplyScalar(g.scale.x);
     pb.copy(gl).applyQuaternion(qf).add(g.position); // where the hand ends up
     v.set(x+S.cd.x,y+S.cd.y,z+S.cd.z);loc3(pa,B).add(v);loc3(w,TOP).add(v);
-    const i=1-a;pa.multiplyScalar(i*i).addScaledVector(w,2*i*a).addScaledVector(pb,a*a).addScaledVector(up,-.022*st).addScaledVector(fw,.02*st);
-    q.copy(qs[0]).slerp(qs[1],a);q2.copy(qs[1]).slerp(qf,a);q.slerp(q2,a);q.premultiply(qa.setFromAxisAngle(rt,-.13*st)).multiply(qa.setFromAxisAngle(bz.set(0,0,1),.1*st));
+    const i=1-a;pa.multiplyScalar(i*i).addScaledVector(w,2*i*a).addScaledVector(pb,a*a).addScaledVector(up,-.05*st).addScaledVector(fw,.035*st).addScaledVector(rt,-.012*st);
+    q.copy(qs[0]).slerp(qs[1],a);q2.copy(qs[1]).slerp(qf,a);q.slerp(q2,a);q.premultiply(qa.setFromAxisAngle(rt,-.27*st)).multiply(qa.setFromAxisAngle(bz.set(0,0,1),.2*st));
     g.quaternion.copy(q);g.position.copy(pa).sub(gl.applyQuaternion(q));g.updateMatrixWorld(true);return D}
   const hand=(S,to,x,y,z)=>{if(D.reach<1){wor(w,S.fr,x,y,z);to.lerpVectors(w,v.copy(to),D.reach)}};
   // the free arm folds in while it waits instead of staying stretched out
@@ -3215,19 +3233,20 @@ const Pick=(()=>{
   const REST=K(0,[.285,1.235,.19],[.66,.5,-.56],[-.44,-.33,-.83],0,0); // head leaning back beside the right shoulder with the blade facing behind you, handle running forward and down to the left hand
   const SWINGS=[
     // over the right shoulder and down across the body
-    [REST,K(.2,[.3,1.5,.12],[.3,.8,-.5],[0,-.5,-.85],-.75,.2),K(.36,[.13,1.17,.5],[-.12,-.05,.99],[.25,.95,.1],.4,-.3),K(.52,[-.02,.95,.42],[-.72,-.5,.48],[.3,.6,.7],.7,-.36),K(.74,[.17,1.1,.42],[.3,.3,.9],[-.35,.85,-.3],.2,-.1),K(1,...['g','d','b','tw','pt'].map(k=>REST[k]))],
+    [REST,K(.21,[.32,1.54,.08],[.34,.78,-.62],[0,-.5,-.85],-.9,.26),K(.354,[.13,1.15,.52],[-.12,-.09,.99],[.25,.95,.1],.46,-.36),K(.49,[-.03,.93,.42],[-.74,-.54,.44],[.3,.6,.7],.78,-.42),K(.64,[.17,1.1,.42],[.3,.3,.9],[-.35,.85,-.3],.2,-.1),K(1,...['g','d','b','tw','pt'].map(k=>REST[k]))],
     // flatter, from the right side
-    [REST,K(.2,[.36,1.32,.14],[.86,.42,-.3],[-.2,-.1,-.97],-.85,.08),K(.36,[.12,1.18,.5],[.1,.02,1],[.98,.15,0],.4,-.16),K(.52,[-.06,1.1,.4],[-.93,-.08,.36],[.35,.1,.93],.85,-.14),K(.74,[.15,1.14,.42],[.22,.26,.94],[-.4,.8,-.2],.25,-.05),K(1,...['g','d','b','tw','pt'].map(k=>REST[k]))]];
+    [REST,K(.21,[.38,1.34,.1],[.86,.42,-.42],[-.2,-.1,-.97],-1,.1),K(.354,[.12,1.17,.52],[.1,.0,1],[.98,.15,0],.46,-.2),K(.49,[-.08,1.09,.38],[-.95,-.1,.3],[.35,.1,.93],.92,-.17),K(.64,[.15,1.14,.42],[.22,.26,.94],[-.4,.8,-.2],.25,-.05),K(1,...['g','d','b','tw','pt'].map(k=>REST[k]))]];
   const V=()=>new THREE.Vector3(),g=V(),d=V(),b=V(),a1=V(),a2=V(),R_=V(),F_=V(),U=new THREE.Vector3(0,1,0),x=V(),G=V(),GL=V(),t1=V(),f=V(),l=V(),n=V(),el=V(),wr=V(),m=new THREE.Matrix4(),q=new THREE.Quaternion(),q2=new THREE.Quaternion();
   const arr=(o,a)=>o.set(a[0],a[1],a[2]);
-  const ease=[u=>1-(1-u)*(1-u),u=>u*u,u=>1-(1-u)*(1-u),u=>u*(.5+.5*u),u=>1-(1-u)*(1-u)];
+  const back=(u,c)=>1+(c+1)*(u-1)**3+c*(u-1)**2;
+  const ease=[u=>back(u,1.9),u=>u*u*u,u=>back(u,2.1),u=>u*u*(3-2*u),u=>1-Math.exp(-4.2*u)*Math.cos(8.4*u)*(1-u*u)];
   // off the back and over the shoulder, same path as the guns
   const PULL=[K(0,[.14,1.53,-.21],[-.85,.35,-.4],[.1,.6,-.8],-.34,.1),K(0,[.36,2.04,.04],[-.1,1.1,-.1],[-.3,.1,-.9],.05,0),REST];
   const turned=(o,k)=>{arr(d,k.d).normalize();arr(b,k.b);b.addScaledVector(d,-b.dot(d)).normalize();x.crossVectors(b,d);return o.setFromRotationMatrix(m.makeBasis(x,b,d))};
   function sample(ph,kind,dr){
-    if(ph<=0&&dr>=0){const [A,B,C]=PULL,u=Draw.swing(dr),st=Draw.settle(dr),i=1-u,z=(o,k)=>{o.set(0,0,0);for(const [Q,f] of [[A,i*i],[B,2*i*u],[C,u*u]])o.addScaledVector(arr(a1,Q[k]),f)};
-      z(g,'g');z(d,'d');z(b,'b');d.normalize();g.y-=.025*st;d.x+=.07*st;d.y-=.09*st;d.normalize();
-      const r=Math.min(1,dr/Draw.REACH);return{tw:A.tw*r*i+.08*Math.sin(Math.PI*u)*u,pt:A.pt*r*i,on:0,pull:dr}}
+    if(ph<=0&&dr>=0){const [A,B,C]=PULL,u=Draw.swing(dr),st=Draw.settle(dr)*1.25,i=1-u,z=(o,k)=>{o.set(0,0,0);for(const [Q,f] of [[A,i*i],[B,2*i*u],[C,u*u]])o.addScaledVector(arr(a1,Q[k]),f)};
+      z(g,'g');z(d,'d');z(b,'b');d.normalize();g.y-=.05*st;d.x+=.16*st;d.y-=.2*st;d.normalize();
+      const r=Math.min(1,dr/Draw.REACH);return{tw:A.tw*1.3*r*i+.14*Math.sin(Math.PI*u)*u+.1*st,pt:A.pt*r*i-.07*st,on:0,pull:dr}}
     if(ph<=0){arr(g,REST.g);arr(d,REST.d);arr(b,REST.b);return{tw:0,pt:0,on:0}}
     const S=SWINGS[kind&1];let i=0;while(i<S.length-2&&ph>=S[i+1].t)i++;
     const A=S[i],B=S[i+1],u=ease[i](Math.min(1,(ph-A.t)/(B.t-A.t)));
@@ -3265,13 +3284,13 @@ const Pick=(()=>{
     const tilt=S.pitch*(.2+.6*o.on);d.applyAxisAngle(R_,tilt);b.applyAxisAngle(R_,tilt);
     b.addScaledVector(d,-b.dot(d)).normalize();x.crossVectors(b,d);
     // keep both hands reachable: pull the whole tool in if an arm would have to stretch
-    for(const [k,z] of [['upperarm_r',0],['upperarm_l',ZL-zr]]){if(o.pull<.55&&z)continue;bn[k].getWorldPosition(t1);el.copy(G).addScaledVector(d,z*sc).sub(t1);const L=el.length();if(L>.56)G.addScaledVector(el,-(L-.56)/L)}
+    for(const [k,z] of [['upperarm_r',0],['upperarm_l',ZL-zr]]){if(o.pull<.3&&z)continue;bn[k].getWorldPosition(t1);el.copy(G).addScaledVector(d,z*sc).sub(t1);const L=el.length();if(L>.56)G.addScaledVector(el,-(L-.56)/L)}
     mesh.quaternion.setFromRotationMatrix(m.makeBasis(x,b,d));mesh.scale.setScalar(sc);
     mesh.position.copy(G).addScaledVector(d,-zr*sc).addScaledVector(b,-CY*sc);mesh.updateMatrixWorld(true);
     GL.copy(G).addScaledVector(d,(ZL-zr)*sc);const P1=G.clone();
     if(o.pull>=0&&S.fr){ // hands travel from where they were: right one first, left one catches the handle later
       const mv=(P_,f0,t)=>{t=Math.max(0,Math.min(1,t));t=t*t*(3-2*t);if(t<1)P_.lerp(t1.copy(P_).set(X,Y,Z).addScaledVector(R_,f0.x).addScaledVector(U,f0.y).addScaledVector(F_,f0.z),1-t)};
-      mv(P1,S.fr,o.pull/Draw.REACH);mv(GL,Draw.tuck(S,Math.min(1,o.pull/Draw.REACH)),(o.pull-.5)/.34)}
+      mv(P1,S.fr,o.pull/Draw.REACH);mv(GL,Draw.tuck(S,Math.min(1,o.pull/Draw.REACH)),(o.pull-.25)/.17)}
     const up2=o.pull>=0?(1-Draw.swing(o.pull))*1.45:0;
     const h=1-o.on;arm(bn,'r',P1,R_.clone().multiplyScalar(.8-.55*h*(1-Math.min(1,up2))).addScaledVector(U,-.7-.2*h+up2).addScaledVector(F_,-.3+up2*.4),1);
     arm(bn,'l',GL,R_.clone().multiplyScalar(-.8-.3*h).addScaledVector(U,-.6+.35*h).addScaledVector(F_,-.2-.2*h),1);
@@ -3604,7 +3623,7 @@ const Net={
       {const o=this.members.get(c.peer);if(o&&o.conn!==c){o.conn.h={};this._drop(c.peer)}} // back before the old connection was noticed
       if(this.members.size>=7){c.send({t:'full'});return}
       this.members.set(c.peer,{conn:c,name:isBadName(m.name)?'Player':String(m.name||'Player').slice(0,16),st:String(m.st||'default').slice(0,24),grp:m.grp||c.peer});this._roster();
-      if(this.inMatch){if(!this.order.includes(c.peer))this.order=this.order.concat([c.peer]);c.send({t:'start',order:this.order,teams:this.team,rules:this.rules,late:1});c.send({t:'snap',list:snapPieces()})}
+      if(this.inMatch){if(!this.order.includes(c.peer))this.order=this.order.concat([c.peer]);if(this.mode==='box'){const n=[0,0];for(const k in this.team)n[this.team[k]]++;this.team[c.peer]=n[1]<n[0]?1:0}c.send({t:'start',order:this.order,teams:this.team,rules:this.rules,mode:this.mode,late:1});c.send({t:'snap',list:snapPieces()})}
       return}
     if(!this.members.has(c.peer))return;
     if(m.t==='name'){const mm=this.members.get(c.peer);mm.name=isBadName(m.name)?'Player':String(m.name||'Player').slice(0,16);if(m.st)mm.st=String(m.st).slice(0,24);if(m.rd!=null)mm.rd=!!m.rd;this._roster();return}
@@ -3640,7 +3659,7 @@ const Net={
     if(this.net!=='online'||!this.ready){UI.toast('Matchmaking needs an online connection');return false}
     if(!this.isHost){UI.toast('Only the party leader can queue');return false}
     if(mode==='ranked')mode='1v1r';
-    const size=this.members.size+1;if(size>2||((mode==='1v1'||mode==='1v1r')&&size>1)){UI.toast(mode==='2v2'?'2v2 queue takes parties of up to 2':(mode==='1v1r'?'Ranked is solo only':'1v1 is solo only'));return false}
+    const size=this.members.size+1;if(mode==='ffa'?size>5:size>2||(mode.startsWith('1v1')&&size>1)){UI.toast(mode==='ffa'?'FFA takes parties of up to 5':mode.startsWith('2v2')?'2v2 queue takes parties of up to 2':(mode==='1v1r'?'Ranked is solo only':'1v1 is solo only'));return false}
     this.qmode=mode;this.grp=this.id;this.peer._post({k:'q',mode,size,rt:mode==='1v1r'&&window.__rp?__rp():0});UI.refresh();return true},
   unqueue(quiet){if(!this.qmode)return;this.qmode=null;this.mm=null;clearTimeout(this._mmT);try{this.peer._post({k:'qc'})}catch(e){}UI.refresh();if(!quiet)UI.toast('Search cancelled')},
   _mm(m){
@@ -3658,7 +3677,7 @@ const Net={
       for(const x of this.members.values())try{x.conn.send({t:'goto',code,grp:me})}catch(e){}
       this.grp=me;
       setTimeout(async()=>{let r='notfound';for(let i=0;i<4&&r!=='ok';i++){r=await this.join(code);if(r!=='ok')await new Promise(z=>setTimeout(z,900))}
-        if(r!=='ok'){UI.toast('Could not join the match - search again');UI.refresh()}},350)}
+        if(r!=='ok'){if(mode==='ffa')return Bots.ffa();UI.toast('Could not join the match - search again');UI.refresh()}},350)}
     UI.refresh()},
   setRule(k,v){if(!this.isHost||!(k in this.rules))return;this.rules[k]=v;this._roster()},
   _mmCheck(){if(this.mm&&this.isHost&&!this.inMatch&&this.roster.length>=this.mm.need){const mode=this.mm.mode;this.rules=fairRules();this.mm=null;clearTimeout(this._mmT);setTimeout(()=>hostStart(mode),500)}},
@@ -3880,7 +3899,7 @@ function updateRemote(r,dt){
       if(s.sw&&s.sw!==r.swk){r.swT=Pick.TIME}r.swk=s.sw;if(r.swT>0)r.swT=Math.max(0,r.swT-dt);
       Pick.hold(r.rBones,r.root,g,X,Y,Z,yaw,PS,r.swT>0?1-r.swT/Pick.TIME:0,s.sw||0,Math.hypot(s.vx,s.vz)>1?1:0,dr);Draw.keep(PS,r.rBones,X,Y,Z,yaw)}
     else{g.scale.setScalar(1.1);g.visible=true;const ga=GA[want]||{r:.22,u:1.27,f:.1};_E.set(-pitch*.95,yaw,0);g.quaternion.setFromEuler(_E);g.position.set(X+rx*(ga.r+.03)+fx*(ga.f+OUT),Y+ga.u+(LIFT[want]||0),Z+rz*(ga.r+.03)+fz*(ga.f+OUT));if(s.a)g.position.set(X+rx*.12+fx*.3,Y+(ADSY[want]||1.4),Z+rz*.12+fz*.3);Pose.carry(PS,g.position,X,Y,Z,yaw);
-      if(s.rl&&s.rl===r.rlk)r.rlt=(r.rlt||0)+dt;else{r.rlk=s.rl;r.rlt=0}{const q=WEAP[want],n=Math.max(1,Math.min(5,s.rl|0)),tot=q.shell?q.shell.start+n*q.shell.each+q.shell.end:q.reload;r.rlp=s.rl&&r.rlt<tot&&!(dr>=0)?Reload.pose(want,r.rlt,tot,n):null;if(r.rlp)Reload.tip(g,r.rlp)}r.sq=(r.sq||0)+((s.sl||s.d||(s.sp&&!s.c&&s.g)||!s.g||Math.hypot(s.vx,s.vz)<.5?0:1)-(r.sq||0))*.18;squareChest(r.rBones,r.root,want,yaw,r.sq);remoteWeaponIK(r,want,g,yaw,pitch,dr>=0?Draw.gun(PS,dr,r.rBones,r.root,g,X,Y,Z,yaw):null,PS,X,Y,Z);Draw.keep(PS,r.rBones,X,Y,Z,yaw)}}
+      if(s.rl&&s.rl===r.rlk)r.rlt=(r.rlt||0)+dt;else{r.rlk=s.rl;r.rlt=0}{const q=WEAP[want],n=Math.max(1,Math.min(5,s.rl|0)),tot=q.shell?q.shell.start+n*q.shell.each+q.shell.end:q.reload;r.rlp=s.rl&&r.rlt<tot&&!(dr>=0&&dr<.42)?Reload.pose(want,r.rlt,tot,n):null;if(r.rlp)Reload.tip(g,r.rlp)}r.sq=(r.sq||0)+((s.sl||s.d||(s.sp&&!s.c&&s.g)||!s.g||Math.hypot(s.vx,s.vz)<.5?0:1)-(r.sq||0))*.18;squareChest(r.rBones,r.root,want,yaw,r.sq);remoteWeaponIK(r,want,g,yaw,pitch,dr>=0?Draw.gun(PS,dr,r.rBones,r.root,g,X,Y,Z,yaw):null,PS,X,Y,Z);Draw.keep(PS,r.rBones,X,Y,Z,yaw)}}
 }
 function remoteWeaponIK(r,w,g,yaw,pitch,dw,PS,X,Y,Z){
   const b=r.rBones,R=b.hand_r,L=b.hand_l,ur=b.upperarm_r,lr=b.lowerarm_r,ul=b.upperarm_l,ll=b.lowerarm_l;
@@ -3936,11 +3955,11 @@ function hostStart(mode){
   if(mode==='1v1r'){Net.ranked=true;mode='1v1'}else Net.ranked=false;
   const order=[Net.id,...Net.members.keys()];let teams=null;
   for(const m of Net.members.values())m.rd=false,m.out=0;
-  const gm=(mode==='1v1'||mode==='2v2')?'classic':(Net.gmode||'classic');Net.mode=gm;
+  const gm={'1v1':'classic','2v2':'classic','1v1b':'box','2v2b':'box',box:'box',ffa:'ffa'}[mode]||(Net.gmode==='bot'?'classic':Net.gmode)||'classic';Net.mode=gm;
   if(gm==='practice'){if(Net.hasPeers)return UI.toast('Practice is solo');Net.team={};beginMatch([Net.id],false);return}
-  if(mode==='2v2'||mode==='1v1'||gm==='zonewar'){
+  if(mode==='2v2'||mode==='1v1'||gm==='zonewar'||gm==='box'){
     // keep parties together: biggest groups first, 2 per team (1 per team in 1v1)
-    const cap=mode==='2v2'?2:mode==='1v1'?1:Math.max(1,Math.ceil(order.length/2)),g=new Map();
+    const cap=mode==='2v2'||mode==='2v2b'?2:mode==='1v1'||mode==='1v1b'?1:Math.max(1,Math.ceil(order.length/2)),g=new Map();
     for(const id of order){const k=id===Net.id?(Net.grp||Net.id):(Net.members.get(id).grp||id);(g.get(k)||g.set(k,[]).get(k)).push(id)}
     const T=[[],[]];for(const grp of [...g.values()].sort((a,b)=>b.length-a.length)){const t=T[0].length+grp.length<=cap?0:T[1].length+grp.length<=cap?1:T[0].length<=T[1].length?0:1;T[t].push(...grp)}
     teams={};T.forEach((arr,i)=>arr.forEach(id=>teams[id]=i))}
@@ -4000,6 +4019,9 @@ function layoutLobby(){
   document.querySelectorAll('.lbslot').forEach((e,i)=>{e.style.fontSize=(ih*.05)+'px'});
   const t=$('lbtag');if(t){t.style.left=(W/2)+'px';t.style.top=(L.port?H*.17:L.oy+.215*ih)+'px';t.style.fontSize=Math.max(14,(L.port?W*.65:ih)*.034)+'px'}
 }
+const QNAME={'1v1':'1v1','2v2':'2v2','1v1r':'ranked','1v1b':'1v1 box fight','2v2b':'2v2 box fight',ffa:'free for all'};
+// what the FIND button looks for: the size picked below it, played in the mode picked above it
+const wantQueue=()=>Net.gmode==='ffa'?'ffa':Net.gm==='ranked'?'ranked':Net.gm+(Net.gmode==='box'?'b':'');
 const UI={
   toast(t){const e=$('lbtoast');e.textContent=t;e.classList.add('on');clearTimeout(this._t);this._t=setTimeout(()=>e.classList.remove('on'),3200)},
   refresh(){
@@ -4007,9 +4029,9 @@ const UI={
       const list=Net.roster.length?Net.roster:[{id:Net.id,name:Net.name,h:1,st:window.__look&&__look()}];const others=list.filter(m=>m.id!==Net.id);
       document.querySelectorAll('.lbslot').forEach((el,i)=>{const m=others[i];el.classList.toggle('has',!!m);el.innerHTML=m?`<b>${String(m.name).replace(/</g,'&lt;')}</b><i>${m.aw?'Away':m.h?'Party leader':m.rd?'READY ✓':'Not ready'}</i>`:'<span>+</span>'});
       $('lbrole').textContent=Net.isHost?(list.length>1?'Party leader':'Ready'):'Member';
-      const st=$('lbstatus');st.textContent=Net.qmode?'searching for '+(Net.qmode==='1v1r'?'ranked':Net.qmode)+' players…':Net.mm?'match found - loading':!Net.ready?'connecting…':Net.net==='local'?'offline mode - same browser tabs only':(Net.isHost?(list.length>1?'you are the party leader':'solo - share your lobby code'):'waiting for the party leader to start');
-      const fb=$('lbfind');if(fb){const q=Net.qmode,mm=Net.mm;fb.classList.toggle('q',!!q||!!mm);fb.firstChild.textContent=mm?'STARTING…':q?'SEARCHING… TAP TO CANCEL':'FIND '+(Net.gm==='ranked'?'RANKED 1V1':Net.gm.toUpperCase());fb.disabled=!Net.isHost&&!Net.qmode;
-        $('lbm1').classList.toggle('on',Net.gm==='1v1');$('lbm2').classList.toggle('on',Net.gm==='2v2');$('lbm3').classList.toggle('on',Net.gm==='ranked')}
+      const st=$('lbstatus');st.textContent=Net.qmode?'searching for '+QNAME[Net.qmode]+' players…':Net.mm?'match found - loading':!Net.ready?'connecting…':Net.net==='local'?'offline mode - same browser tabs only':(Net.isHost?(list.length>1?'you are the party leader':'solo - share your lobby code'):'waiting for the party leader to start');
+      const fb=$('lbfind');if(fb){const q=Net.qmode,mm=Net.mm;fb.classList.toggle('q',!!q||!!mm);fb.firstChild.textContent=mm?'STARTING…':q?'SEARCHING… TAP TO CANCEL':'FIND '+(Net.gmode==='ffa'?'FREE FOR ALL':Net.gm==='ranked'?'RANKED 1V1':Net.gm.toUpperCase()+(Net.gmode==='box'?' BOX FIGHT':''));fb.disabled=!Net.isHost&&!Net.qmode;
+        $('lbm1').classList.toggle('on',Net.gm==='1v1');$('lbm2').classList.toggle('on',Net.gm==='2v2');$('lbm3').classList.toggle('on',Net.gm==='ranked');for(const i of [1,2,3])$('lbm'+i).style.display=Net.gmode==='ffa'?'none':''}
       const cd=$('lbmycode');if(cd)cd.textContent=Net.code;const hc=$('lbjoined');if(hc)hc.textContent=Net.isHost?'':'In lobby '+Net.hostCode;
       const lv=$('lbleave');if(lv)lv.style.display=(Net.isHost&&!Net.members.size)?'none':'inline-block';const pf=$('lbprofn');if(pf)pf.textContent=Net.name
     }catch(e){}},
@@ -4027,10 +4049,10 @@ const UI={
     $('lbjoin').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')$('lbjoinbtn').click()};
     $('lbleave').onclick=()=>{Net.leaveParty();UI.toast('Left the party')};
     $('lbset').onclick=()=>{openMenu()};
-    $('lbm1').onclick=()=>{Net.gm='1v1';if(Net.qmode)Net.queue('1v1');UI.refresh()};
-    $('lbm2').onclick=()=>{Net.gm='2v2';if(Net.qmode)Net.queue('2v2');UI.refresh()};
-    $('lbm3').onclick=()=>{Net.gm='ranked';if(Net.qmode)Net.queue('ranked');UI.refresh()};
-    $('lbfind').onclick=()=>{SND.init();if(Net.mm)return;if(Net.qmode)Net.unqueue();else Net.queue(Net.gm)};
+    $('lbm1').onclick=()=>{Net.gm='1v1';if(Net.qmode)Net.queue(wantQueue());UI.refresh()};
+    $('lbm2').onclick=()=>{Net.gm='2v2';if(Net.qmode)Net.queue(wantQueue());UI.refresh()};
+    $('lbm3').onclick=()=>{Net.gm='ranked';if(Net.gmode==='box'||Net.gmode==='ffa')Net.gmode='classic';if(Net.qmode)Net.queue('ranked');UI.refresh()};
+    $('lbfind').onclick=()=>{SND.init();if(Net.mm)return;if(Net.qmode)Net.unqueue();else Net.queue(wantQueue())};
     const slots=$('lbslots');for(let i=0;i<3;i++){const d=document.createElement('div');d.className='lbslot';d.onclick=()=>$('lbcode').click();slots.appendChild(d)}
     addEventListener('resize',layoutLobby);layoutLobby();UI.refresh();
   }
@@ -5061,7 +5083,7 @@ function stairLowWallKey(c){
 }
 candValid=function(c){
   const lenient=c&&c.i===Math.floor(P.pos.x/T)&&c.j===Math.floor(P.pos.z/T);
-  if(!c)return false;
+  if(!c||!inArena(c))return false;
   if(c.i*T<-WORLD||c.i*T>WORLD||c.j*T<-WORLD||c.j*T>WORLD||c.k<0||c.k>14)return false;
   if(pieces.has(pieceKey(c.type,c.i,c.j,c.k,c.o)))return false;
   if(c.type==='R'&&pieces.has(pieceKey('S',c.i,c.j,c.k)))return false;
@@ -5143,18 +5165,35 @@ function liftAfterPlace(p){
   show();
 })();
 /* ---- character styles (alt textures) ---- */
+/* ranked seasons: one per calendar month (UTC). A new one keeps half of what you earned above Silver, and every season's
+   rewards are yours for good the moment you reach the rank */
+const Season=window.__season=(()=>{
+  const of=t=>{const d=new Date(t);return Math.max(1,(d.getUTCFullYear()-2027)*12+d.getUTCMonth()+1)},ends=n=>Date.UTC(2027,n,1),soft=rp=>rp<=300?rp:Math.min(900,300+Math.round((rp-300)/2));
+  const REW=[{rp:600,rank:'Gold',kind:'hair',id:'goldrush',name:'Gold Rush'},{rp:900,rank:'Platinum',kind:'elim',id:'goldrain',name:'Gold Rain'},{rp:1250,rank:'Diamond',kind:'outfit',id:'limelight',name:'Limelight'},{rp:2100,rank:'Champion',kind:'hair',id:'neon',name:'Neon Split'}];
+  let got;try{got=new Set(JSON.parse(Store.get('ll_srew')||'[]'))}catch(e){got=new Set()}
+  const has=id=>!!window.__admin||got.has(id);
+  // called with the rating after every ranked match; returns the names of what was just earned
+  const earn=rp=>{const n=REW.filter(r=>rp>=r.rp&&!got.has(r.id));for(const r of n)got.add(r.id);if(n.length)Store.set('ll_srew',JSON.stringify([...got]));return n};
+  // moves an old rank into the running season
+  function roll(RK,now){const n=of(now);let old=null;if(!RK.s){RK.s=n;RK.best=RK.rp;RK.hist=[]}
+    while(RK.s<n){old={s:RK.s,best:RK.best,rp:RK.rp};if(RK.w+RK.l)RK.hist=[...(RK.hist||[]),{s:RK.s,best:RK.best}].slice(-12);RK.rp=soft(RK.rp);RK.best=RK.rp;RK.w=RK.l=0;RK.s++}
+    return old}
+  return{of,ends,soft,REW,has,earn,roll}})();
 const STYLES=[{id:'denim',name:'Denim',tex:'skin_denim',face:'face2',url:'tex/skin_denim.webp'},{id:'biker',name:'Biker',tex:'skin_biker',face:'face2',url:'tex/skin_biker.webp'},{id:'rugby',name:'Rugby',tex:'skin_rugby',face:'face2',url:'tex/skin_rugby.webp'},
   // the series opens one at a time, best one last. `hours` is time spent in matches
-  ...[['redsuit','Red Suit',1],['stripes','Stripes',2.5],['pinkknit','Pink Knit',5],['sherpa','Sherpa',8]].map(([id,name,hours])=>({id,name,hours,tex:'skin_'+id,face:'face2',url:'tex/skin_'+id+'.webp',pack:'ye',thumb:'tex/card_'+id+'.webp'}))];
+  ...[['redsuit','Red Suit',1],['stripes','Stripes',2.5],['pinkknit','Pink Knit',5],['sherpa','Sherpa',8]].map(([id,name,hours])=>({id,name,hours,tex:'skin_'+id,face:'face2',url:'tex/skin_'+id+'.webp',pack:'ye',thumb:'tex/card_'+id+'.webp'})),
+  {id:'limelight',name:'Limelight',szn:'Diamond',tex:'skin_limelight',face:'face2',url:'tex/skin_limelight.webp',thumb:'tex/card_limelight.webp'}];
 const PACKS={ye:{name:'Ye Series'}};
 const played=()=>+Store.get('ll_play')||0;
-const styleOpen=id=>{const st=STYLES.find(x=>x.id===id);return!!st&&(!st.pack||!!window.__admin||played()>=st.hours*3600)};
+const styleOpen=id=>{const st=STYLES.find(x=>x.id===id);return!!st&&(st.szn?Season.has(id):!st.pack||!!window.__admin||played()>=st.hours*3600)};
 const hoursTxt=h=>{const m=Math.max(1,Math.ceil(h*60-.01));return m>=60?Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':''):m+' min'};
 window.LimeLiteStyles=STYLES;
 const HAIRS={brown:['Brown',0x3a2c22],black:['Black',0x0e0c0b],blonde:['Blonde',0xd2a95c],
   // [name, colour, days of finished challenges needed, second colour, where it goes: 1 ends, 2 front streak, 3 other half, 4 roots]
   cherry:['Cherry Tips',0x17100f,1,0xc4142c,1],streak:['White Streak',0x0f0d0d,3,0xe9e6df,2],midnight:['Midnight',0x0b0c14,4,0x2b4fd8,1],
-  platinum:['Platinum',0xd9d2c4,6,0x2a211c,4],split:['Split Dye',0x0e0c0c,9,0xe6e0d6,3]};
+  platinum:['Platinum',0xd9d2c4,6,0x2a211c,4],split:['Split Dye',0x0e0c0c,9,0xe6e0d6,3],
+  // ranked rewards, the last value is the rank
+  goldrush:['Gold Rush',0x14100c,0,0xf2b21c,1,'Gold'],neon:['Neon Split',0x16b8d8,0,0xf0329a,3,'Champion']};
 /* The hair model is one smooth shape. Strands, a shine band and the second colour are painted on by where a point sits on the head:
    everything runs back to the hair tie at the neck, and past it along the ponytail */
 const HAIRGL=`
@@ -5184,9 +5223,9 @@ function hairShader(o,m,mi){const g=o.geometry;if(!g.attributes.aHm){if(_hm&&_hm
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float aHm;varying vec4 vHr;').replace('#include <begin_vertex>','#include <begin_vertex>\nvHr=vec4(position,aHm);');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 vHr;uniform vec3 uH2;uniform int uHm;\nfloat hh(float n){return fract(sin(n*127.1)*43758.5453);}float hnoise(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(hh(i),hh(i+1.),f);}').replace('#include <color_fragment>','#include <color_fragment>'+HAIRGL)};
   m.customProgramCacheKey=()=>'hair';m.needsUpdate=true;return u}
-const hairOpen=id=>!!window.__admin||!HAIRS[id]||!HAIRS[id][2]||(window.__dailyDays?__dailyDays():0)>=HAIRS[id][2];
+const hairOpen=id=>HAIRS[id]&&HAIRS[id][5]?Season.has(id):!!window.__admin||!HAIRS[id]||!HAIRS[id][2]||(window.__dailyDays?__dailyDays():0)>=HAIRS[id][2];
 // what other players need to draw you: outfit and hair colour in one short string
-window.__look=()=>(styleOpen(SET.charStyle)?SET.charStyle:'denim')+'~'+(HAIRS[SET.hair]?SET.hair:'brown');
+window.__look=()=>(styleOpen(SET.charStyle)?SET.charStyle:'denim')+'~'+(HAIRS[SET.hair]&&(!HAIRS[SET.hair][5]||hairOpen(SET.hair))?SET.hair:'brown');
 function applyStyleTo(root,id){
   const [sid,hid]=String(id||'').split('~'),st=STYLES.find(x=>x.id===sid)||STYLES[0],H_=HAIRS[hid]||HAIRS.brown;
   if(st.url&&!TEX[st.tex]&&!(st._l>Date.now()-6000)){st._l=Date.now();loadTex(st.url).then(t=>{TEX[st.tex]=t;st._l=0;try{applyCharStyle()}catch(e){}}).catch(()=>{})}
@@ -5208,18 +5247,18 @@ function applyCharStyle(){
 {const _a=applyUiSettings;applyUiSettings=function(){_a.apply(this,arguments);try{applyCharStyle()}catch(e){}}}
 setInterval(()=>{try{if(!window.__stop)applyCharStyle()}catch(e){}},700);
 /* locker: its own lobby tab, the avatar beside it is the preview */
-const OUTFIT_COL={denim:['#5b8fd0','#24406b'],biker:['#4a4a52','#141417'],rugby:['#f1f1ee','#1a2033'],redsuit:['#d8231f','#4a0b0b'],sherpa:['#d8bd92','#6b5a44'],stripes:['#f26a16','#1f3fb8'],pinkknit:['#d873b4','#47235f']};
+const OUTFIT_COL={denim:['#5b8fd0','#24406b'],biker:['#4a4a52','#141417'],rugby:['#f1f1ee','#1a2033'],redsuit:['#d8231f','#4a0b0b'],sherpa:['#d8bd92','#6b5a44'],stripes:['#f26a16','#1f3fb8'],pinkknit:['#d873b4','#47235f'],limelight:['#8be03a','#e9e6dc']};
 function paintLocker(){
   for(const b of document.querySelectorAll('#locker button')){const on=b.dataset.st?b.dataset.st===__look().split('~')[0]:b.dataset.hr===(HAIRS[SET.hair]?SET.hair:'brown');if(b.classList.contains('on')!==on)b.classList.toggle('on',on);if(b.dataset.hr)b.classList.toggle('lock',!hairOpen(b.dataset.hr));if(b.dataset.st)b.classList.toggle('lock',!styleOpen(b.dataset.st))}
-  for(const e of document.querySelectorAll('#lkout .pk')){const L=STYLES.filter(x=>x.pack===e.dataset.pk),h=played()/3600,i=window.__admin?-1:L.findIndex(x=>h<x.hours),n=L[i],from=i>0?L[i-1].hours:0;
+  for(const e of document.querySelectorAll('#lkout .pk[data-pk]')){const L=STYLES.filter(x=>x.pack===e.dataset.pk),h=played()/3600,i=window.__admin?-1:L.findIndex(x=>h<x.hours),n=L[i],from=i>0?L[i-1].hours:0;
     e.lastChild.textContent=n?n.name+' in '+hoursTxt(n.hours-h):'All unlocked';e.style.setProperty('--p',n?(h-from)/(n.hours-from):1)}
-  for(const b of document.querySelectorAll('#lkout button[data-st]')){const x=STYLES.find(q=>q.id===b.dataset.st);if(!x.hours)continue;const t=styleOpen(x.id)?x.name:x.hours+' h';if(b.lastChild.textContent!==t)b.lastChild.textContent=t}
+  for(const b of document.querySelectorAll('#lkout button[data-st]')){const x=STYLES.find(q=>q.id===b.dataset.st);if(x.szn){const t=styleOpen(x.id)?x.name:x.szn;if(b.lastChild.textContent!==t)b.lastChild.textContent=t;continue}if(!x.hours)continue;const t=styleOpen(x.id)?x.name:x.hours+' h';if(b.lastChild.textContent!==t)b.lastChild.textContent=t}
 }
 {const out=document.getElementById('lkout'),hair=document.getElementById('lkhair'),lb=document.getElementById('lblocker'),pl=document.getElementById('lbplaytab');
   const add=(box,key,id,name,fill,set)=>{const b=document.createElement('button');b.type='button';b.dataset[key]=id;b.innerHTML='<i></i><span></span>';b.firstChild.style.background=fill;b.lastChild.textContent=name;
-    b.onclick=()=>{if(key==='hr'&&!hairOpen(id)){const n=HAIRS[id][2];UI.toast('Finish the daily challenges on '+n+(n>1?' days':' day')+' to unlock '+name);return}
-      if(key==='st'&&!styleOpen(id)){UI.toast('Play '+hoursTxt(STYLES.find(x=>x.id===id).hours-played()/3600)+' more to unlock '+name);return}set(id);saveSettings();applyCharStyle();try{SND.play('ui_click')}catch(e){}};box.appendChild(b)};
-  let pk='';for(const st of STYLES){if(st.pack&&st.pack!==pk){pk=st.pack;const h=document.createElement('div');h.className='pk';h.dataset.pk=pk;h.innerHTML='<b></b><span></span>';h.firstChild.textContent='Unlockable';out.appendChild(h)}
+    b.onclick=()=>{if(key==='hr'&&!hairOpen(id)){if(HAIRS[id][5])return UI.toast('Reach '+HAIRS[id][5]+' in ranked to unlock '+name);const n=HAIRS[id][2];UI.toast('Finish the daily challenges on '+n+(n>1?' days':' day')+' to unlock '+name);return}
+      if(key==='st'&&!styleOpen(id)){if(STYLES.find(x=>x.id===id).szn)return UI.toast('Reach '+STYLES.find(x=>x.id===id).szn+' in ranked to unlock '+name);UI.toast('Play '+hoursTxt(STYLES.find(x=>x.id===id).hours-played()/3600)+' more to unlock '+name);return}set(id);saveSettings();applyCharStyle();try{SND.play('ui_click')}catch(e){}};box.appendChild(b)};
+  let pk='';for(const st of STYLES){if(st.szn){const h=document.createElement('div');h.className='pk rw';h.innerHTML='<b>Ranked reward</b><span></span>';out.appendChild(h)}if(st.pack&&st.pack!==pk){pk=st.pack;const h=document.createElement('div');h.className='pk';h.dataset.pk=pk;h.innerHTML='<b></b><span></span>';h.firstChild.textContent='Unlockable';out.appendChild(h)}
     const c=OUTFIT_COL[st.id]||['#888','#333'];add(out,'st',st.id,st.name,`linear-gradient(160deg,${c[0]},${c[1]})`,v=>SET.charStyle=v);
     if(st.thumb){const im=new Image();im.alt='';im.loading='lazy';im.src=st.thumb;out.lastChild.firstChild.appendChild(im)}}
   for(const [id,h] of Object.entries(HAIRS)){const c=[h[1],h[3]].map(v=>v==null?'':'#'+v.toString(16).padStart(6,'0'));add(hair,'hr',id,h[0],!c[1]?c[0]:h[4]===3?`linear-gradient(90deg,${c[0]} 50%,${c[1]} 50%)`:h[4]===2?`linear-gradient(105deg,${c[0]} 40%,${c[1]} 40% 60%,${c[0]} 60%)`:h[4]===4?`linear-gradient(180deg,${c[1]},${c[0]} 45%)`:`linear-gradient(180deg,${c[0]} 35%,${c[1]} 85%)`,v=>SET.hair=v)}
@@ -5397,7 +5436,7 @@ window.resetLoadout=resetLoadout;
 })();
 /* game modes, classic map v2, practice range, killcam, ping, invite link, settings code */
 const MODES=window.MODES={id:'classic',noResp:false,over:false,t:0,sc:[0,0],zones:[],stormT:0,chk:0};
-const MNAME={classic:'Classic',zonewar:'Zone Wars',dr:'Deathrun',practice:'Practice Range'};
+const MNAME={classic:'Classic',box:'Box Fight',ffa:'Free For All',zonewar:'Zone Wars',dr:'Deathrun',practice:'Practice Range'};
 {
 const rng=s=>{let a=s>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}};
 function clearBots(){for(const b of bots){scene.remove(b.g);if(b.av){try{disposeRemote(b.av)}catch(e){}b.av=null}}bots.length=0;if(window.__botQ)window.__botQ.length=0}
@@ -5423,9 +5462,11 @@ function buildMap(mode){
   clearDeco();clearBots();MODES.dress=()=>{clearDeco();dress(mode)};dress(mode);
 }
 function dress(mode){
+  if(mode==='box'){MODES.boxDress(deco,cv);return}
   if(LITE){if(mode==='classic'||mode==='zonewar'){const m=liteMarks();m.matrixAutoUpdate=false;deco.add(m)}return}
   border();
   if(mode==='classic'||mode==='zonewar')pads(7,26);
+  if(mode==='ffa'){disc(0,0,12,0xffc14a,.12);disc(0,0,12,0xffc14a,.5,true);disc(0,0,30,0xffffff,.22,true)}
   if(mode==='classic'){disc(0,0,10,0xffffff,.10);disc(0,0,10,0xffffff,.45,true);disc(0,0,4,0xffffff,.25,true)}
 }
 // ------- practice range: bots + a pre-built edit course -------
@@ -5590,6 +5631,7 @@ MODES.update=function(dt){
     setHud('DEATHRUN · '+(D.run?fmt(el):'0:00.00'),'checkpoint '+D.cp+'/'+(D.cps.length-1)+' · falls '+D.falls+(D.best?' · best '+fmt(D.best):'')+(Net.hasPeers?' · first to the gold pad wins':''));
     return}
 };
+MODES.api={banner,setHud,finish,mmss,deco,teamOf,myTeam,aliveTeams,clearFx:()=>stormFx(false)};
 // hook into the net tick (only runs in a match) and begin/leave
 {const _t=Net.tick;Net.tick=function(dt,now){_t.call(this,dt,now);MODES.update(dt)}}
 // ------- killcam / spectate -------
@@ -5612,8 +5654,8 @@ setInterval(()=>{const on=SET.showPing!==false&&Net.inMatch&&Net.hasPeers&&windo
 // ------- lobby mode picker + invite link -------
 Net.gmode='classic';
 const mrow=document.createElement('div');mrow.id='lbmodes';
-for(const [k,t] of [['classic','CLASSIC'],['bot','VS BOT'],['practice','PRACTICE']]){const b=document.createElement('button');b.type='button';b.className='mchip';b.dataset.m=k;b.textContent=t;
-  b.onclick=()=>{if(Net.hasPeers&&!Net.isHost)return UI.toast('Only the party leader picks the mode');if(k==='practice'&&Net.hasPeers)return UI.toast('Practice is solo - leave the party first');Net.unqueue&&Net.unqueue(true);Net.gmode=k;UI.refresh()};mrow.appendChild(b)}
+for(const [k,t] of [['classic','CLASSIC'],['box','BOX'],['ffa','FFA'],['bot','BOT'],['practice','PRACTICE']]){const b=document.createElement('button');b.type='button';b.className='mchip';b.dataset.m=k;b.textContent=t;
+  b.onclick=()=>{if(Net.hasPeers&&!Net.isHost)return UI.toast('Only the party leader picks the mode');if(k==='practice'&&Net.hasPeers)return UI.toast('Practice is solo - leave the party first');Net.unqueue&&Net.unqueue(true);Net.gmode=k;if(Net.gm==='ranked'&&(k==='box'||k==='ffa'))Net.gm='1v1';UI.refresh()};mrow.appendChild(b)}
 $('lbpanel').insertBefore(mrow,$('lbplay'));
 {const _r=UI.refresh;UI.refresh=function(){_r.apply(this,arguments);for(const b of mrow.children)b.classList.toggle('on',b.dataset.m===Net.gmode);
   const sp=$('lbplay').firstChild;if(sp)sp.textContent=(Net.hasPeers&&!Net.isHost)?(Net.rdy?'UNREADY':'READY'):'PLAY'}}
@@ -5658,7 +5700,7 @@ for(const k of ['xhCol','xhSize','battery','mute'])if(SET[k]===undefined)SET[k]=
 {const _v=TAB_FN.video;TAB_FN.video=function(box){_v(box);toggle(box,'Battery saver','battery','Caps at 30 FPS to save battery and heat',()=>applyGameSettings())}}
 {const _a=TAB_FN.audio;TAB_FN.audio=function(box){_a(box);toggle(box,'Mute all sound','mute','',()=>applyGameSettings())}}
 // last mode played
-{const lm=Store.get('ll_mode');if(lm&&['classic','bot','practice'].includes(lm))Net.gmode=lm;
+{const lm=Store.get('ll_mode');if(lm&&['classic','box','ffa','bot','practice'].includes(lm))Net.gmode=lm;
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#lbmodes .mchip');if(b)setTimeout(()=>Store.set('ll_mode',Net.gmode),0)},true)}
 // lobby stats: kills / wins
 const ST=(()=>{try{return JSON.parse(Store.get('ll_stats')||'{}')}catch(e){return{}}})();ST.k=ST.k|0;ST.w=ST.w|0;ST.m=ST.m|0;
@@ -6135,7 +6177,7 @@ updateRemote=function(r,dt){
 {
 const TIERS=[['Bronze',0,'#cd7f32'],['Silver',300,'#c0c8d4'],['Gold',600,'#ffd84a'],['Platinum',900,'#5fe3d0'],['Diamond',1250,'#5aa9ff'],['Elite',1650,'#b06bff'],['Champion',2100,'#ff6b4a'],['Unreal',2600,'#ff3df0']];
 const TARGET=5,DIV=['III','II','I'];
-let RK=(()=>{try{const o=JSON.parse(Store.get('ll_rank')||'{}');return{rp:Math.max(0,o.rp|0),w:o.w|0,l:o.l|0}}catch(e){return{rp:0,w:0,l:0}}})();
+let RK=(()=>{try{const o=JSON.parse(Store.get('ll_rank')||'{}');return{rp:Math.max(0,o.rp|0),w:o.w|0,l:o.l|0,s:o.s|0,best:Math.max(o.best|0,o.rp|0),hist:Array.isArray(o.hist)?o.hist:[]}}catch(e){return{rp:0,w:0,l:0,s:0,best:0,hist:[]}}})();
 const saveRk=()=>{Store.set('ll_rank',JSON.stringify(RK));try{__refreshStats&&__refreshStats()}catch(e){}};
 function tierOf(rp){let i=0;for(let k=0;k<TIERS.length;k++)if(rp>=TIERS[k][1])i=k;const t=TIERS[i],nx=TIERS[i+1];
   let div='';if(nx){const w=(nx[1]-t[1])/3;div=DIV[Math.min(2,Math.floor((rp-t[1])/w))]}return{i,name:t[0],div,col:t[2],label:(t[0]+(div?' '+div:'')).toUpperCase()}}
@@ -6145,9 +6187,14 @@ window.__rankEnd=(win,forfeit)=>{
   if(MODES._rk)return '';MODES._rk=1;
   const me=RK.rp,opp=typeof Net.oppRp==='number'?Net.oppRp:me,E=1/(1+Math.pow(10,(opp-me)/400));
   const d=win?Math.max(8,Math.round(32*(1-E))):-Math.max(8,Math.round(32*E));
-  const before=tierOf(me);RK.rp=Math.max(0,me+d);if(win)RK.w++;else RK.l++;saveRk();
+  const before=tierOf(me);RK.rp=Math.max(RK.best>=1650?1650:0,me+d);RK.best=Math.max(RK.best,RK.rp);if(win)RK.w++;else RK.l++;const won=Season.earn(RK.rp);saveRk();
   const after=tierOf(RK.rp);
-  return (d>=0?'+':'')+(RK.rp-me)+' RP · '+after.label+(after.i>before.i?' ▲ promoted':after.i<before.i?' ▼ demoted':'')+(forfeit?' · left the match':'')};
+  return (d>=0?'+':'')+(RK.rp-me)+' RP · '+after.label+(after.i>before.i?' ▲ promoted':after.i<before.i?' ▼ demoted':'')+(won.length?' · unlocked '+won.map(r=>r.name).join(' and '):'')+(forfeit?' · left the match':'')};
+window.__rk=()=>RK;window.__tierOf=tierOf;window.__TIERS=TIERS;
+// a new season can start while the page is open, but never in the middle of a match
+const roll=()=>{if(!S27.lobby&&started)return;const was=RK.s,old=Season.roll(RK,Date.now());if(was!==RK.s||!was)saveRk();Season.earn(RK.rp);
+  if(old)setTimeout(()=>Card.show({id:'szn',title:'Season '+RK.s+' has started',text:'You finished season '+old.s+' at '+tierOf(old.rp).label+'. You start this one at '+tierOf(RK.rp).label+'.',yes:'See rewards',onYes:()=>window.__openSeason&&__openSeason(),no:'Close',stay:1}),1500)};
+roll();setInterval(roll,20000);
 // who wins: first to TARGET eliminations. Deaths are counted locally, like the score line does.
 let dths=0,wasDead=false;
 {const _b=MODES.begin;MODES.begin=function(m){_b.apply(this,arguments);dths=0;wasDead=false}}
@@ -6340,7 +6387,7 @@ vbtn.onclick=()=>V.on?voiceOff():voiceOn();
 // loudness follows distance in a match: full up close, silent far away. Everyone is audible in the lobby.
 const NEAR=8,FAR=45;
 setInterval(()=>{
-  const has=Net.hasPeers&&Net.bot!=='1v1';bar.style.display=has||window.__admin?'flex':'none';
+  const has=Net.hasPeers&&!(Net.bot&&Net.isHost&&Bots.humans()<2);bar.style.display=has||window.__admin?'flex':'none';
   if(!has){if(V.on)voiceOff();for(const id of [...V.peers.keys()])drop(id);if(!window.__admin)close();return}
   const ids=new Set(Net.roster.map(r=>r.id));
   if(V.on){for(const id of [...V.out.keys()])if(Net.roster.length&&!ids.has(id))dropOut(id);
@@ -6400,7 +6447,7 @@ const FXP=(()=>{
 /* ---- eliminations: what happens to a player who gets knocked out ---- */
 const FXE=(()=>{
   // id: [name, days of finished challenges needed, how long the body takes to fade]
-  const KINDS={limes:['Limes',0,.12],pixels:['Pixels',0,.05],lightning:['Lightning',0,.3],confetti:['Confetti',2,.08],fireworks:['Fireworks',5,.2],hole:['Void',10,.45]};
+  const KINDS={limes:['Limes',0,.12],pixels:['Pixels',0,.05],lightning:['Lightning',0,.3],confetti:['Confetti',2,.08],fireworks:['Fireworks',5,.2],hole:['Void',10,.45],goldrain:['Gold Rain',0,.08,'Platinum']};
   const MAX=130,dm=new THREE.Object3D(),col=new THREE.Color(),v=new THREE.Vector3(),grp=new THREE.Group();scene.add(grp);
   const tex=(sz,draw)=>{const c=document.createElement('canvas');c.width=c.height=sz;draw(c.getContext('2d'),sz/2);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t};
   // the cut face of a lime
@@ -6429,6 +6476,7 @@ const FXE=(()=>{
   const PLAY={
     limes(p,l){for(const w of l){put('lime',w,{...out(4.2,6.5),s:r(.09,.17),c:0xffffff,life:r(1.1,1.8),floor:p.y});for(let i=0;i<3;i++)put('ball',w,{...out(4.8,5.5),s:r(.018,.045),c:[0xb8f04a,0x8fdc2a,0xdcff8c][i],life:r(.5,1),floor:p.y,b:0})}snd('fx_splash',p)},
     pixels(p,l,c){for(const w of l)for(let i=0;i<6;i++)put('cube',{x:w.x+r(-.09,.09),y:w.y+r(-.09,.09),z:w.z+r(-.09,.09)},{...out(2.4,3.6),s:r(.05,.105),c:c[Math.random()*c.length|0],life:r(.9,1.7),floor:p.y,dl:r(0,.12)});snd('fx_pixels',p)},
+    goldrain(p,l){for(const w of l)for(let i=0;i<7;i++)put(i%3?'cube':'glow',w,{...out(3,8.5),s:r(.035,.075),sy:i%2?.35:.12,c:[0xffc21a,0xffe27a,0xf09a10][i%3],life:r(1.3,2.3),g:9,dr:1,floor:p.y,b:.25});snd('fx_pop',p)},
     lightning(p,l){bolt(p,17,.09);bolt(p,17,.045);later.push({t:.09,f:()=>bolt(p,17,.07)});for(const w of l)for(let i=0;i<4;i++)put('glow',w,{...out(5.5,5),s:r(.015,.035),c:i%2?0xbfe9ff:0xffffff,life:r(.25,.7),floor:p.y});
       const m=v.set(p.x,p.y+1,p.z).clone();FXP.puff(m,{flash:1,life:.2,s0:3,s1:5,o:1,c:0xcfeaff});for(let i=0;i<5;i++)FXP.puff({x:p.x+r(-.3,.3),y:p.y+r(.1,1.2),z:p.z+r(-.3,.3)},{life:1.1,s0:.3,s1:1,o:.4,c:0x55585c,vy:.7});snd('fx_bolt',p)},
     confetti(p,l){for(const w of l)for(let i=0;i<6;i++)put('cube',w,{...out(3.4,7.5),s:r(.035,.06),sy:.1,c:HUES[Math.random()*6|0],life:r(1.6,2.8),g:5.5,dr:1.7,floor:p.y,b:0});snd('fx_pop',p)},
@@ -6438,7 +6486,7 @@ const FXE=(()=>{
   const snd=(n,p)=>{try{SND.play(n,{p:new THREE.Vector3(p.x,p.y+1,p.z),v:1.4})}catch(e){}};
   const skin=st=>{const [s,h]=String(st||'').split('~'),o=(OUTFIT_COL[s]||OUTFIT_COL.denim).map(c=>parseInt(c.slice(1),16));return[...o,...o,0xd9a07c,0x2b2f36,(HAIRS[h]||HAIRS.brown)[1]]};
   const valid=k=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(KINDS,k)?k:'limes';
-  const open=k=>!!window.__admin||!KINDS[k][1]||(window.__dailyDays?__dailyDays():0)>=KINDS[k][1];
+  const open=k=>KINDS[k][3]?Season.has(k):!!window.__admin||!KINDS[k][1]||(window.__dailyDays?__dailyDays():0)>=KINDS[k][1];
   return{KINDS,valid,open,grp,mine:()=>{const k=valid(SET.elimFx);return open(k)?k:'limes'},
     fade:k=>KINDS[valid(k)][2],
     play(k,p,bn,look){PLAY[valid(k)](p,spots(p,bn),skin(look))},
@@ -6545,6 +6593,24 @@ p.append(top,$('lbmodes'),$('lbplay'),h('Find an opponent','p2'),$('lbmm'),row);
 const rk=document.createElement('span');rk.id='lbrk';$('lbtag').appendChild(rk);
 const badge=$('lbprof').querySelector('i');
 setInterval(()=>{if(!S27.lobby||!window.__rankTier)return;const t=__rankTier();if(rk._t===t.label)return;rk._t=t.label;rk.textContent=t.label;badge.textContent=t.div||'★';document.documentElement.style.setProperty('--rk',t.col)},600);
+/* the season card: rank, how long is left and what there is to win. Opens from the rank badge and the line under RANKED */
+{
+const m=document.createElement('div');m.id='szn';m.setAttribute('role','dialog');m.setAttribute('aria-label','Ranked season');
+m.innerHTML='<div class="bx"><header><h2></h2><span class="lf"></span><button type="button" class="x">Close</button></header><div class="me"><i></i><div><b></b><span></span><u></u></div></div><ol></ol><p></p></div>';document.body.appendChild(m);
+const q=s=>m.querySelector(s),left=()=>{const h=(Season.ends(__rk().s)-Date.now())/36e5;return h>=48?Math.ceil(h/24)+' days left':h>=1?Math.ceil(h)+' hours left':'ending soon'};
+const paint=()=>{const R=__rk(),t=__tierOf(R.rp),nx=__TIERS[t.i+1];q('h2').textContent='Season '+R.s;q('.lf').textContent=left();q('.me i').textContent=t.div||'★';q('.me i').style.background=t.col;
+  q('.me b').textContent=t.name+(t.div?' '+t.div:'');q('.me span').textContent=R.rp+' RP'+(nx?', '+(nx[1]-R.rp)+' to '+nx[0]:'')+(R.w+R.l?' · '+R.w+' won, '+R.l+' lost':'');q('.me u').style.setProperty('--p',nx?(R.rp-__TIERS[t.i][1])/(nx[1]-__TIERS[t.i][1]):1);
+  const ol=q('ol');ol.textContent='';for(const r of Season.REW){const li=document.createElement('li'),ok=Season.has(r.id),c=__TIERS.find(x=>x[0]===r.rank)[2],e=document.createElement('i'),b=document.createElement('b'),s=document.createElement('span'),d=document.createElement('em');
+    if(r.kind==='outfit'){const im=new Image();im.alt='';im.src='tex/card_limelight.webp';e.appendChild(im)}else if(r.kind==='hair'){const h=HAIRS[r.id],x=v=>'#'+v.toString(16).padStart(6,'0');e.style.background=h[4]===3?`linear-gradient(90deg,${x(h[1])} 50%,${x(h[3])} 50%)`:`linear-gradient(180deg,${x(h[1])} 35%,${x(h[3])} 85%)`}else e.style.background='radial-gradient(circle at 30% 30%,#fff1b0 0 8%,transparent 9%),radial-gradient(circle at 68% 55%,#ffc21a 0 13%,transparent 14%),radial-gradient(circle at 38% 74%,#f09a10 0 10%,transparent 11%),#2a2008';
+    b.textContent=r.name;s.textContent={hair:'Hair color',elim:'Elimination effect',outfit:'Outfit'}[r.kind];d.textContent=ok?'Unlocked':r.rank;d.style.color=ok?'':c;li.className=ok?'ok':'';li.append(e,b,s,d);ol.appendChild(li)}
+  const H=R.hist||[];q('p').textContent=(H.length?'Last season you reached '+(z=>z.name+(z.div?' '+z.div:''))(__tierOf(H[H.length-1].best))+'. ':'')+'Ranks drop back a bit when a new season starts. Anything you unlock is yours to keep.'};
+const show=on=>{if(on){if(Net.inMatch)return;paint()}m.classList.toggle('on',on);if(on)q('.x').focus()};window.__openSeason=()=>show(true);
+q('.x').onclick=()=>show(false);m.onclick=e=>{if(e.target===m)show(false)};addEventListener('keydown',e=>{if(e.key==='Escape'&&m.classList.contains('on')){e.stopPropagation();show(false)}},true);
+for(const e of [rk,$('lbprof')]){e.style.cursor='pointer';e.style.pointerEvents='auto';e.title='Ranked season';e.addEventListener('click',ev=>{ev.stopPropagation();show(true)})}
+const ln=document.createElement('button');ln.type='button';ln.id='lbszn';ln.onclick=()=>show(true);$('lbfind').after(ln);
+{const f=UI.refresh;UI.refresh=function(){f.apply(this,arguments);const on=Net.gm==='ranked'&&Net.gmode!=='box'&&Net.gmode!=='ffa';ln.style.display=on?'block':'none';if(on)ln.textContent='Season '+__rk().s+' rewards, '+left()}}
+{const f=hideLobby;hideLobby=function(){show(false);return f.apply(this,arguments)}}
+}
 // things that belong to the match must not cover the menu
 new MutationObserver(()=>document.body.classList.toggle('paused',!S27.lobby&&menuOpen())).observe($('menu'),{attributes:true});
 // draw each outfit on the real character for its card
@@ -6625,7 +6691,7 @@ const _hl=hideLobby;hideLobby=function(){grp.visible=false;return _hl.apply(this
 const lk=document.querySelector('#locker .lkp'),hd=document.createElement('h3'),gx=document.createElement('div');hd.textContent='Elimination';gx.className='lkg em';gx.id='lkfx';lk.append(hd,gx);
 let demo=0;
 for(const [id,k] of Object.entries(FXE.KINDS)){const b=document.createElement('button');b.type='button';b.dataset.fx=id;b.innerHTML='<i></i><span></span>';b.lastChild.textContent=k[0];gx.appendChild(b);
-  b.onclick=()=>{if(!FXE.open(id))UI.toast('Finish the daily challenges on '+k[1]+' days to unlock '+k[0]);else{SET.elimFx=id;saveSettings();paintLocker()}
+  b.onclick=()=>{if(!FXE.open(id)&&k[3])UI.toast('Reach '+k[3]+' in ranked to unlock '+k[0]);else if(!FXE.open(id))UI.toast('Finish the daily challenges on '+k[1]+' days to unlock '+k[0]);else{SET.elimFx=id;saveSettings();paintLocker()}
     try{SND.init()}catch(z){}FXE.clear();FXE.play(id,playerRoot.position,bones,__look());demo=1.5}} // locked ones can still be watched
 {const f=paintLocker;paintLocker=function(){f();for(const b of gx.children){b.classList.toggle('on',b.dataset.fx===FXE.mine());b.classList.toggle('lock',!FXE.open(b.dataset.fx))}}}
 paintLocker();
@@ -6652,7 +6718,7 @@ setTimeout(()=>{const iv=setInterval(()=>{if(shot)clearInterval(iv);else shots()
 const Rep=(()=>{
   const KEEP=5200,R={on:false,speed:1,stage:false},acts2=new Map(),shotsL=[];let life=[],byMesh=new WeakMap(),kill=null,last=0,T=0,T0=0,T1=0,ts=0,done=null,wait=0,cam=null,camP=null,cut=false,fired=0;
   const v=new THREE.Vector3(),v2=new THREE.Vector3(),qa=new THREE.Quaternion(),qb=new THREE.Quaternion(),mine=()=>Net.id;
-  const live=()=>Net.inMatch&&started&&Net.hasPeers&&(Net.ranked||Net.bot==='1v1'||MODES.id==='zonewar')&&Net.rem.size<=3;
+  const live=()=>Net.inMatch&&started&&Net.hasPeers&&(Net.ranked||Net.bot==='1v1'||MODES.id==='zonewar'||MODES.id==='box')&&Net.rem.size<=3;
   const src=id=>{if(id===mine())return{root:playerRoot,from:charModel,bn:bones,cur:curAttach,wm:{pick:pickMesh,scar:weaponMeshes.scar,pump:weaponMeshes.pump,sniper:weaponMeshes.sniper},cy:camYaw,p:camPitch,look:__look()};
     const r=Net.rem.get(id);return r?{root:r.root,from:r.fbx,bn:r.rBones,cur:r.cur,wm:r.wm,cy:r.s.cy||0,p:r.s.p||0,look:r.style,tag:r.tag}:null};
   const W=['pick','scar','pump','sniper'];
@@ -6757,6 +6823,97 @@ const Rep=(()=>{
   // nobody moves or shoots once the match is decided
   {const f=update;update=function(dt){if(started&&!S27.lobby&&(R.on||R.stage||wait>0)){for(const k in keys)keys[k]=false;btn[0]=btn[1]=btn[2]=false}f(dt)}}
   return R})();
+/* box fights and free for all. The party leader's side decides who won a round or the match, everybody else is told */
+const Arena=window.__arena=(()=>{
+  const {banner,setHud,finish,mmss,deco,teamOf,myTeam,aliveTeams,clearFx}=MODES.api,ROUNDS=5,ELIMS=10,LIMIT=360,OVER=60,MID=6; // the arena stands on open grass, away from the ramps in the middle
+  const now=()=>performance.now()/1000,foes=()=>[...Net.rem.keys()].filter(i=>teamOf(i)!==myTeam());
+  let B=null,F=null,walls=[],t0=0,met=false;
+
+  /* ---- box fights: a small closed arena on the build grid, everyone starts in their own box ---- */
+  const size=()=>{const big=(Net.order||[]).length>2,w=big?2:1,l=big?3:2;return{i0:-w,i1:w,j0:MID-l,j1:MID+l,k1:2}};
+  function shell(){
+    for(const b of walls)removeBox(b);walls=[];const b=MODES.bounds;if(!b)return;
+    const x0=b.i0*T,x1=(b.i1+1)*T,z0=b.j0*T,z1=(b.j1+1)*T,h=(b.k1+1)*H,add=(a,c,d,e,f,g)=>walls.push(addBox({x0:a,x1:c,z0:d,z1:e,y0:f,y1:g}));
+    add(x0-2,x0,z0-2,z1+2,0,h+2);add(x1,x1+2,z0-2,z1+2,0,h+2);add(x0,x1,z0-2,z0,0,h+2);add(x0,x1,z1,z1+2,0,h+2);add(x0-2,x1+2,z0-2,z1+2,h+.35,h+2)} // nobody climbs out over the top
+  function paint(x,w,h){
+    x.fillStyle='#1c2b3a';x.fillRect(0,0,w,h);const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(255,255,255,.09)');g.addColorStop(1,'rgba(0,0,0,.28)');x.fillStyle=g;x.fillRect(0,0,w,h);
+    x.strokeStyle='#0f1a25';x.lineWidth=8;x.strokeRect(4,4,w-8,h-8);x.strokeStyle='rgba(179,255,107,.8)';x.lineWidth=3;x.strokeRect(16,16,w-32,h-32);
+    x.fillStyle='rgba(255,255,255,.05)';for(let i=-h;i<w;i+=46){x.beginPath();x.moveTo(i,h-20);x.lineTo(i+h-40,20);x.lineTo(i+h-22,20);x.lineTo(i+18,h-20);x.fill()}
+    x.fillStyle='#b3ff6b';for(const [a,c] of [[26,26],[w-34,26],[26,h-34],[w-34,h-34]])x.fillRect(a,c,8,8)}
+  MODES.boxDress=(grp,cv)=>{
+    const b=MODES.bounds;if(!b)return;const x0=b.i0*T,x1=(b.i1+1)*T,z0=b.j0*T,z1=(b.j1+1)*T,h=(b.k1+1)*H,nx=b.i1-b.i0+1,nz=b.j1-b.j0+1,nk=b.k1+1;
+    for(const [n,x,z,ry] of [[nx,(x0+x1)/2,z0,0],[nx,(x0+x1)/2,z1,Math.PI],[nz,x0,(z0+z1)/2,Math.PI/2],[nz,x1,(z0+z1)/2,-Math.PI/2]]){
+      const t=cv(256,192,paint);t.repeat.set(n,nk);const m=new THREE.Mesh(new THREE.PlaneGeometry(n*T,nk*H),new THREE.MeshBasicMaterial({map:t,fog:false}));m.position.set(x,nk*H/2,z);m.rotation.y=ry;m.renderOrder=-1;grp.add(m)}
+    const ft=cv(256,256,(x,w)=>{x.fillStyle='#5d6b78';x.fillRect(0,0,w,w);for(let i=0;i<900;i++){x.fillStyle=i&1?'rgba(0,0,0,.05)':'rgba(255,255,255,.05)';x.fillRect(Math.random()*w,Math.random()*w,2,2)}x.strokeStyle='rgba(15,26,37,.75)';x.lineWidth=5;x.strokeRect(2,2,w-4,w-4);x.strokeStyle='rgba(255,255,255,.14)';x.lineWidth=2;x.strokeRect(10,10,w-20,w-20)});
+    ft.repeat.set(nx,nz);const fl=new THREE.Mesh(new THREE.PlaneGeometry(nx*T,nz*T),LITE?new THREE.MeshBasicMaterial({map:ft}):new THREE.MeshStandardMaterial({map:ft,roughness:1}));fl.rotation.x=-Math.PI/2;fl.position.set((x0+x1)/2,.025,(z0+z1)/2);fl.receiveShadow=!LITE;grp.add(fl);
+    // team colours on the two ends
+    for(const [z,c] of [[z1-T/2,0x4fa7ff],[z0+T/2,0xff5a4d]]){const m=new THREE.Mesh(new THREE.PlaneGeometry(nx*T,T),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.2,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set((x0+x1)/2,.04,z);grp.add(m)}};
+  const seat=id=>{const b=MODES.bounds,tm=Net.team||{},t=tm[id]===1?1:0,mates=(Net.order||[]).filter(i=>(tm[i]===1?1:0)===t),n=mates.length,k=Math.max(0,mates.indexOf(id)),w=b.i1-b.i0+1;
+    return{i:n===1?0:n<=(w+1)/2?(k-(n-1)/2)*2|0:b.i0+k%w,j:t?b.j0:b.j1}};
+  const spot=id=>{const s=seat(id);return{x:(s.i+.5)*T,z:(s.j+.5)*T,yaw:s.j>MID?Math.PI:0,i:s.i,j:s.j}};
+  // no messages needed: every screen builds the same starting boxes
+  function startBoxes(){
+    const b=MODES.bounds;Net.fromRemote=true;try{clearAllPieces();
+      for(const id of Net.order||[]){const {i,j}=seat(id);for(const [t,a,c,k,o] of [['W',i,j,0,'z'],['W',i+1,j,0,'z'],['W',i,j>MID?j:j+1,0,'x'],['R',i,j,1,'']]){
+        const c1={type:t,i:a,j:c,k,o};if(!inArena(c1)||pieces.has(pieceKey(t,a,c,k,o)))continue;const p=makePiece(t,a,c,k,o,0,'wood');p.t0=-999;p.hp=p.maxHp;p.pop=0;p.ow=id;addPiece(p)}}
+    }finally{Net.fromRemote=false}}
+  function sit(id){const s=spot(id);S27.spawn={x:s.x,z:s.z};P.pos.set(s.x,0,s.z);P.vel.set(0,0,0);P.vy=0;P.visY=0;P.grounded=true;camYaw=P.yaw=s.yaw;camPitch=0}
+  function go(n,sc){
+    if(!B)return;B.n=n;B.sc=sc;B.st='play';B.t=now();B.ot=0;B.hurt=0;B.end=0;Net.lastAtt=null;clearFx();
+    try{cancelEdit()}catch(e){}startBoxes();const cur=P.cur;resetLoadout();P.items={shield:2,med:1};P.mode='weapon';if(cur==='pick'||!cur)P.cur='pump';sit(Net.id);
+    for(const r of Net.rem.values())r.dead=false;window.__bots&&__bots.round();
+    banner('ROUND '+n,n===1?'edit your way out, first to '+ROUNDS+' rounds':'')}
+  function over(win,sc){ // win: team number, or -1 when nobody was left
+    if(!B||B.st!=='play')return;B.st='end';B.sc=sc;B.end=now();clearFx();const me=myTeam()===1?1:0;
+    banner(win<0?'DRAW':win===me?'ROUND WON':'ROUND LOST',win<0?'nobody gets the point':sc[me]+' – '+sc[1-me])}
+  function box(dt){
+    const n=now(),t=n-B.t,me=myTeam()===1?1:0,host=Net.isHost||!Net.hasPeers;
+    setHud((Net.order.length>2?'YOUR TEAM ':'YOU ')+B.sc[me]+' – '+B.sc[1-me]+' THEM','box fight · round '+B.n+' · first to '+ROUNDS+(B.st==='play'?t<OVER?' · '+mmss(OVER-t):' · overtime':'')+(P.dead&&Net.order.length>2?' · ◀ ▶ spectate':''));
+    if(B.st==='play'){
+      if(t>OVER){if(!B.ot){B.ot=1;banner('OVERTIME','everyone loses health, finish it')}
+        B.hurt-=dt;if(B.hurt<=0){B.hurt=1;const d=2+Math.floor((t-OVER)/4);if(!P.dead){Net.lastAtt=null;hurtPlayer(d)}if(window.__bots)for(const b of __bots.all.values())if(!b.dead)b.hurt(d)}}
+      if(host&&t>1.3){const al=aliveTeams();if(al.size>1)B.down=0;else if(!B.down)B.down=n;else if(n-B.down>.35){ // a short wait so trades count as a draw
+        B.down=0;const w=al.size?([...al][0]===1?1:0):-1,sc=B.sc.slice();if(w>=0)sc[w]++;Net.send({t:'rend',w,sc});over(w,sc)}}}
+    else if(B.st==='end'&&n-B.end>1.7){
+      if(Math.max(...B.sc)>=ROUNDS)return window.__finish(B.sc[me]>B.sc[1-me],B.sc[me]+' – '+B.sc[1-me]+' in rounds');
+      if(host&&n-B.end>2.6){Net.send({t:'rgo',n:B.n+1,sc:B.sc,teams:Net.team});go(B.n+1,B.sc)}}}
+
+  /* ---- free for all ---- */
+  const free=(id,far)=>{let best=null,bd=-1;for(let q=0;q<14;q++){const a=Math.random()*TAU,r=16+Math.random()*(far||30),x=Math.sin(a)*r,z=Math.cos(a)*r;if(collides(x,0,z,1.85,.6))continue;
+      let d=1e9;const see=(i,p,dead)=>{if(i!==id&&!dead)d=Math.min(d,Math.hypot(p.x-x,p.z-z))};see(Net.id,P.pos,P.dead);for(const [i,m] of Net.rem)see(i,m.pos,m.dead);if(d>bd){bd=d;best={x,z}}}return best||{x:0,z:24}};
+  const board=()=>{const ids=new Set([Net.id,...Net.rem.keys()]);return[...ids].map(id=>({id,n:F.sc[id]||0})).sort((a,b)=>b.n-a.n||(a.id<b.id?-1:1))};
+  function ffa(){
+    const n=now(),t=n-F.t,L=board(),me=L.findIndex(x=>x.id===Net.id),mine=L[me]?L[me].n:0,host=Net.isHost||!Net.hasPeers;
+    setHud('FREE FOR ALL · '+mine,L.slice(0,3).map((x,i)=>(i+1)+'. '+(x.id===Net.id?'You':String(Net.nameOf(x.id)).replace(/ \(.*/,''))+' '+x.n).join('   ')+'   ·   first to '+ELIMS+' · '+mmss(LIMIT-t));
+    if(P.dead&&P.deadT<.12&&!F.moved){F.moved=1;S27.spawn=free(Net.id);camYaw=P.yaw=Math.atan2(-S27.spawn.x,-S27.spawn.z)}else if(!P.dead)F.moved=0;
+    if(!host)return;
+    if(n-F.sent>2){F.sent=n;Net.send({t:'fs',sc:F.sc,s:t})}
+    // old builds rot away so a long match does not slow phones down
+    if(pieces.size>260&&n-F.rot>.12){F.rot=n;const p=pieces.values().next().value;if(p)damagePiece(p,9999)}
+    if(L[0]&&(L[0].n>=ELIMS||t>=LIMIT)){Net.send({t:'fend',sc:F.sc});done(F.sc)}}
+  function done(sc){if(!F||MODES.over)return;F.sc=sc;const L=board(),me=L.findIndex(x=>x.id===Net.id),th=['st','nd','rd'][me]||'th';
+    window.__finish(me===0,me===0?L[0].n+' eliminations':(me+1)+th+' of '+L.length+' with '+(L[me]?L[me].n:0)+' · '+Net.nameOf(L[0].id)+' won with '+L[0].n)}
+
+  /* ---- match flow ---- */
+  {const f=MODES.begin;MODES.begin=function(mode){MODES.bounds=mode==='box'?size():null;B=F=null;shell();f.apply(this,arguments);t0=now();met=false;
+    if(mode==='box'){MODES.noResp=true;B={n:1,sc:[0,0],st:'play',t:now()};go(1,[0,0])}
+    if(mode==='ffa'){F={sc:{},t:now(),sent:0,rot:0,moved:0};if(Net.order.length>1&&Net.order.indexOf(Net.id)===Net.order.length-1&&Net._late){const s=free(Net.id);S27.spawn=s;P.pos.set(s.x,0,s.z);camYaw=P.yaw=Math.atan2(-s.x,-s.z)}}}}
+  {const f=MODES.end;MODES.end=function(){B=F=null;MODES.bounds=null;shell();return f.apply(this,arguments)}}
+  {const f=MODES.update;MODES.update=function(dt){f.apply(this,arguments);if(!started||MODES.over||Rep.on)return;
+    if(B)box(dt);else if(F)ffa();else return;
+    // everyone else left
+    if(foes().length)met=true;else if(met&&B&&now()-t0>4)window.__finish(true,'the other side left')}}
+  {const f=onKill;onKill=function(m){f.apply(this,arguments);if(F&&!MODES.over&&m.by&&m.by!==m.victim)F.sc[m.by]=(F.sc[m.by]||0)+1}}
+  {const f=Net._on;Net._on=function(m){
+    if(m&&this.inMatch&&!this.isHost){
+      if(m.t==='rend'&&B)return over(m.w,m.sc);
+      if(m.t==='rgo'&&B){if(m.teams)this.team=m.teams;return go(m.n,m.sc)}
+      if(m.t==='fs'&&F){for(const k in m.sc)F.sc[k]=Math.max(F.sc[k]||0,m.sc[k]);F.t=now()-m.s;return}
+      if(m.t==='fend'&&F)return done(m.sc)}
+    if(m&&m.t==='start')this._late=!!m.late;
+    return f.apply(this,arguments)}}
+  return{spot,free,get box(){return B},get ffa(){return F},ROUNDS,ELIMS}})();
+
 /* bots that fight. A bot sits in the party like any other player, so hits, builds, replays and the score need nothing special.
    It runs on the party leader's side, only shoots at what it can see, and aims late and with a shaky hand */
 const Bots=window.__bots=(()=>{
@@ -6770,6 +6927,7 @@ const Bots=window.__bots=(()=>{
   const keyOf=c=>pieceKey(c.type,c.i,c.j,c.k,c.o),FULL=fullCells('W'),WINDOW=Uint8Array.from(FULL,(v,i)=>i===4?0:1),DOOR=Uint8Array.from(FULL,(v,i)=>i===4||i===1?0:1);
   const isFull=p=>cellsOf(p).every(Boolean);
   const canPlace=c=>{
+    if(!inArena(c))return false;
     if((c.i+(c.type==='W'&&c.o==='z'?0:1))*T>WORLD||c.i*T<-WORLD||(c.j+(c.type==='W'&&c.o==='x'?0:1))*T>WORLD||c.j*T<-WORLD||c.k<0||c.k>14||pieces.has(keyOf(c)))return false;
     if(c.type==='R'&&pieces.has(pieceKey('S',c.i,c.j,c.k)))return false;
     return c.k===0||pieceEdges(c.type,c.i,c.j,c.k,c.o,c.dir).some(e=>edgeMap.has(e)||STATIC_EDGES.has(e))};
@@ -6792,10 +6950,12 @@ const Bots=window.__bots=(()=>{
       // furthest of a few spots from everyone who wants to fight us
       const ord=Net.order||[],tm=Net.team||{},mine=ord.filter(i=>tm[i]===tm[this.id]),side=tm[this.id]===0?26:-26;let x=(Math.max(0,mine.indexOf(this.id))-(mine.length-1)/2)*7,z=side+T/2;
       if(!first){let bd=-1;for(let q=0;q<8;q++){const a=rnd(0,TAU),X=Math.sin(a)*rnd(20,30),Z=Math.cos(a)*rnd(20,30);if(collides(X,0,Z,1.85,.5))continue;let d=1e9;for(const id of ord)if(foe(this.id,id)){const w=who(id);if(w&&!w.dead)d=Math.min(d,Math.hypot(w.pos.x-X,w.pos.z-Z))}if(d>bd){bd=d;x=X;z=Z}}}
+      if(MODES.id==='box'&&MODES.bounds){const s=Arena.spot(this.id);x=s.x;z=s.z}else if(MODES.id==='ffa'){if(first){const k=ord.indexOf(this.id),a=k*TAU/Math.max(1,ord.length);x=Math.sin(a)*26;z=Math.cos(a)*26}else{const s=Arena.free(this.id);x=s.x;z=s.z}}
       this.pos.set(x,0,z);Object.assign(this,{vx:0,vz:0,vy:0,grounded:true,h:1.85,r:R,hp:100,sh:100,dead:false,resp:0,yaw:Math.atan2(-x,-z),pitch:0,w:'scar',draw:.4,mode:'weapon',
         mag:{pump:5,scar:30,sniper:1},rel:null,cd:0,q:[],qt:0,st:'fight',heal:null,items:{shield:3,med:1},tgt:null,seen:false,seenT:0,lostT:9,hurtT:9,by:null,coverT:0,boxT:0,rampT:rnd(2,5),stuck:0,side:Math.random()<.5?1:-1,sideT:0,
         ex:0,ey:0,nx:0,ny:0,nT:0,burst:0,rest:.3,swing:0,swn:0,think:rnd(0,.1),fallY:0,visY:0,out:0,breach:null,chop:null,lowHead:false,hold:first?1:.6});
-      this.ph.clear();this.trail.length=0;this.kp.set(0,0,0)}
+      this.ph.clear();this.trail.length=0;this.kp.set(0,0,0);
+      if(MODES.id==='box'&&MODES.bounds){const s=Arena.spot(this.id);this.hold=.2;this.st='box';this.box={i:s.i,j:s.j,k:0,peeks:0,max:this.lv&&Math.random()<.6?1:0,fix:0,open:0,wait:rnd(.15,.5)+this.L.react,t:0}}}
     hear(m){
       if(m.t==='start'){this.spawn(true);return}
       if(m.t==='kill'&&m.victim===this.tgt){this.hold=1.6;this.burst=0;return} // let them get back on their feet
@@ -6874,9 +7034,9 @@ const Bots=window.__bots=(()=>{
     planBox(t,hd){
       const B=this.box,L=this.L,[i,j,k]=this.tile();if(i!==B.i||j!==B.j||k!==B.k){this.st='fight';this.q.length=0;return}
       if(this.q.length)return;
-      const d=dirTo(t.pos.x-this.pos.x,t.pos.z-this.pos.z),gone=[0,1,2,3].map(q=>wallAt(i,j,k,q)).filter(c=>!pieces.has(keyOf(c)));
+      const d=dirTo(t.pos.x-this.pos.x,t.pos.z-this.pos.z),gone=[0,1,2,3].map(q=>wallAt(i,j,k,q)).filter(c=>!pieces.has(keyOf(c))&&inArena(c));
       if(gone.length){if(B.fix++<(L.edit>=1?7:3)&&this.pos.distanceTo(t.pos)>2){this.queue(gone[0]);this.qt=Math.max(this.qt,L.react*.7);return}this.st='fight';this.coverT=.8;return}
-      const w=pieces.get(keyOf(wallAt(i,j,k,B.open?B.d:d)));if(!w)return;
+      const w=pieces.get(keyOf(wallAt(i,j,k,B.open?B.d:d)));if(!w){this.st='fight';return}
       const own=w.ow===this.id||w.ow&&!foe(this.id,w.ow);
       if(B.open){if(B.open>rnd(1.5,2.4)||this.hurtT<.25&&B.open>.35||this.cd>.8){if(this.edit(w,FULL)){B.open=0;B.peeks++;B.wait=rnd(.5,1.3)}else B.open=0}return}
       if(this.heal||B.t<8&&this.hp+this.sh<110&&this.drink()||B.wait>0||this.rel)return;
@@ -6979,7 +7139,7 @@ const Bots=window.__bots=(()=>{
     canDrop(){return this.pos.y-supportTop(this.pos.x+Math.sin(this.yaw)*1.2,this.pos.y,this.pos.z+Math.cos(this.yaw)*1.2,60,R).y<MV.FALL_SAFE+3}
 
     step(dt){
-      if(this.dead){if((this.resp-=dt)<=0)this.spawn(false);return}
+      if(this.dead){if(!MODES.noResp&&(this.resp-=dt)<=0)this.spawn(false);return}
       for(const k of ['coverT','boxT','rampT','hold'])this[k]-=dt;this.hurtT+=dt;
       if((this.think-=dt)<=0){this.think=rnd(.09,.15);this.plan()}
       const t=this.tgt&&who(this.tgt),ok=t&&!t.dead?t:null;
@@ -6993,16 +7153,31 @@ const Bots=window.__bots=(()=>{
   }
 
   function drop(){for(const id of [...all.keys()]){all.delete(id);Net.members.delete(id);Net._removeRem(id)}if(Net.bot){Net.bot=null;Net.team={};Net._roster()}}
+  const CAP=()=>window.__TOUCH?4:6; // players in a free for all, a phone that hosts it gets a smaller one
+  let num=0;
+  function add(lv,grp,many){
+    const looks=STYLES.filter(s=>!s.pack&&!s.szn).map(s=>s.id),id='__ai'+(++num),b=new Bot(id,lv);b.style=looks[(num+(Date.now()/6e4|0))%looks.length];b.mat=['wood','brick','metal'][Math.random()*3|0];all.set(id,b);
+    let k=1;if(many)while([...Net.members.values()].some(m=>m.bot===k))k++;
+    Net.members.set(id,{conn:{open:true,send:m=>b.hear(m),close(){}},name:'Bot '+(many?k+' ':'')+'('+LV[lv].n+')',st:b.style,grp,bot:k});return b}
+  function remove(id){all.delete(id);Net.members.delete(id);Net._removeRem(id);for(const [k,m] of Net.members)if(!all.has(k))m.conn.send({t:'bye',from:id})}
+  const humans=()=>1+Net.members.size-all.size;
   function fight(mode,lv,auto){
-    drop();const n=mode==='2v2'?3-Net.members.size:1,q=Net.qmode,looks=STYLES.filter(s=>!s.pack).map(s=>s.id),skin=Math.random()*9|0;if(n<1)return;
+    drop();num=0;const q=Net.qmode,n=(mode==='ffa'?CAP():mode.startsWith('2v2')?4:2)-1-Net.members.size;if(n<1&&mode!=='ffa')return;
     Net.bot=mode;Net.botLv=lv;Net.botAuto=!!auto;
-    for(let i=0;i<n;i++){
-      const id='__ai'+(i+1),mate=n===3&&i===0,b=new Bot(id,lv);b.style=looks[(skin+i)%looks.length];b.mat=['wood','brick','metal'][Math.random()*3|0];all.set(id,b);
-      Net.members.set(id,{conn:{open:true,send:m=>b.hear(m),close(){}},name:'Bot ('+LV[lv].n+')',st:b.style,grp:mate?Net.grp||Net.id:'__ai'})}
+    for(let i=0;i<n;i++)add(lv,mode==='ffa'?'__ai'+i:n===3&&i===0?Net.grp||Net.id:'__ai',n>1);
     Net._roster();hostStart(mode);if(auto&&q)Net.qmode=q}
+  /* free for all is drop in: while it runs the server knows about it and sends new players here. They take a bot's place */
+  let open='';
+  const ffa=()=>fight('ffa',Math.round(skill),true);
+  function advertise(){
+    const on=Net.bot==='ffa'&&Net.inMatch&&started&&!MODES.over&&Net.isHost&&!document.hidden&&Net.net==='online'&&Net.ready,h=humans();
+    if(on){while(all.size&&h+all.size>CAP()){remove([...all.keys()].pop());Net._roster()}
+      if(h+all.size<CAP()){const b=add(Net.botLv,'__ai'+num,true);Net.order=[...Net.order,b.id];b.spawn(false);Net._roster()}}
+    const k=on&&h<6?'o'+h:'';if(k===open)return;open=k;try{Net.peer._post(k?{k:'q',mode:'ffa',size:h,open:1}:{k:'qc'})}catch(e){}}
+  setInterval(advertise,1000);document.addEventListener('visibilitychange',advertise);
   function tick(dt){
     if(!Net.bot||!Net.inMatch||!started||MODES.over||Rep.on)return;
-    if(Net.qmode&&Net.members.size>all.size&&Net.bot==='1v1')Net.unqueue(true); // a friend dropped in, stop looking for others
+    if(Net.qmode&&Net.members.size>all.size&&Net.bot.startsWith('1v1'))Net.unqueue(true); // a friend dropped in, stop looking for others
     dt=Math.min(dt,.12);const n=Math.ceil(dt/.034);for(const b of all.values()){for(let i=0;i<n;i++)b.step(dt/n);b.post()}}
 
   /* ---- plug it into the match flow ---- */
@@ -7012,26 +7187,29 @@ const Bots=window.__bots=(()=>{
   {const f=hostStart;hostStart=function(mode){
     if(Net.bot&&!mode&&!S27.lobby)mode=Net.bot;
     if(!mode&&Net.gmode==='bot'){const n=Net.members.size;if(n>1)return UI.toast('Bots are for one or two players');return fight(n?'2v2':'1v1',pick)}
+    if(!mode&&Net.gmode==='box'&&!Net.members.size)return fight('1v1b',pick);
+    if(!mode&&Net.gmode==='ffa')return fight('ffa',pick);
     return f.call(this,mode)}}
   let keep=false;
-  {const f=leaveMatch;leaveMatch=function(){const b=Net.bot,r=f.apply(this,arguments);if(b){if(!keep)Net.unqueue(true);drop();UI.refresh()}return r}}
+  {const f=leaveMatch;leaveMatch=function(){const b=Net.bot,r=f.apply(this,arguments);if(b){if(!keep)Net.unqueue(true);drop();advertise();UI.refresh()}return r}}
   // a real player turned up while we were busy with a bot: they always go first
-  {const f=Net._mm;Net._mm=function(m){if(m.k==='m'&&this.bot&&this.inMatch&&this.qmode){keep=true;try{leaveMatch()}finally{keep=false}UI.toast('Found a real player!')}return f.call(this,m)}}
+  {const f=Net._mm;Net._mm=function(m){if(m.k==='m'&&m.mode==='ffa'&&m.role==='host'){if(this.qmode==='ffa'&&!this.inMatch){this.qmode=null;ffa()}return}
+    if(m.k==='m'&&this.bot&&this.inMatch&&this.qmode){keep=true;try{leaveMatch()}finally{keep=false}UI.toast('Found a real player!')}return f.call(this,m)}}
   const WAIT=15;let since=0;
   {const f=Net.queue;Net.queue=function(mode){const r=f.apply(this,arguments);if(r)since=Date.now();return r}}
   let skill=clamp(+(Store.get('ll_botsk')||.8),0,2),pick=clamp((Store.get('ll_botlv')||1)|0,0,2);
   setInterval(()=>{
     const q=Net.qmode;if(!q||q==='1v1r'||Net.mm||Net.inMatch||!S27.lobby||document.hidden||!modelReady)return;
-    const left=WAIT-Math.floor((Date.now()-since)/1000);if(left>0){$('lbstatus').textContent='searching for '+q+' players… a bot steps in after '+left+' s';return}
-    fight(q,Math.round(skill),true);UI.toast('Nobody around yet, so here is a bot. Still searching…')},1000);
+    const left=WAIT-Math.floor((Date.now()-since)/1000);if(left>0){$('lbstatus').textContent='searching for '+QNAME[q]+' players… a bot steps in after '+left+' s';return}
+    if(q==='ffa'){Net.unqueue(true);return ffa()}fight(q,Math.round(skill),true);UI.toast('Nobody around yet, so here '+(q.startsWith('2v2')?'are some bots':'is a bot')+'. Still searching…')},1000);
   // the bot you get while waiting follows how you do
-  {const f=window.__finish;window.__finish=(win,t)=>{if(Net.bot==='1v1'&&Net.botAuto&&!MODES.over){skill=clamp(skill+(win?.4:-.4),0,2);Store.set('ll_botsk',skill.toFixed(2))}return f(win,t)}}
+  {const f=window.__finish;window.__finish=(win,t)=>{if(Net.bot&&Net.botAuto&&!MODES.over){skill=clamp(skill+(win?.4:-.4),0,2);Store.set('ll_botsk',skill.toFixed(2))}return f(win,t)}}
   // lobby: pick how good the bot is
   const row=document.createElement('div');row.id='lbbot';LV.forEach((l,i)=>{const b=document.createElement('button');b.type='button';b.className='mchip';b.textContent=l.n;b.onclick=()=>{pick=i;Store.set('ll_botlv',String(i));UI.refresh()};row.appendChild(b)});
   $('lbmodes').after(row);
-  {const f=UI.refresh;UI.refresh=function(){f.apply(this,arguments);row.style.display=Net.gmode==='bot'&&Net.isHost?'flex':'none';[...row.children].forEach((b,i)=>b.classList.toggle('on',i===pick))}}
+  {const f=UI.refresh;UI.refresh=function(){f.apply(this,arguments);row.style.display=Net.isHost&&(Net.gmode==='bot'||Net.gmode==='ffa'||Net.gmode==='box'&&!Net.hasPeers)?'flex':'none';[...row.children].forEach((b,i)=>b.classList.toggle('on',i===pick))}}
   UI.refresh();
-  return{all,fight,drop,LV}})();
+  return{all,fight,drop,LV,ffa,humans,round(){for(const b of all.values())b.spawn(true)}}})();
 
 const t0=performance.now();
 function resize(){const r=canvas.getBoundingClientRect(),w=r.width,h=r.height;if(!(w>8&&h>8))return;const pr=renderer.getPixelRatio();if(canvas.width!==Math.floor(w*pr)||canvas.height!==Math.floor(h*pr)||Math.abs(camera.aspect-w/h)>1e-3){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}}
@@ -7065,4 +7243,4 @@ const loadBar=$('lp');
 })();
 })();
 </script>
-<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.36.0 (build 81)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
+<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.37.0 (build 82)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
