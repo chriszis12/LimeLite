@@ -1368,7 +1368,7 @@ body.locker #lbtoast{z-index:60!important}
     <p id="lbjoined"></p></div></div>
 </div>
 <div id="rot">rotate your phone sideways ↻</div>
-<div class="loading" id="loading"><small id="ldver">Version 2.30.1, build 72</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
+<div class="loading" id="loading"><small id="ldver">Version 2.30.2, build 73</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
   <div id="menu"><div class="card">
     <header><h1>LimeLite</h1><p><span id="resumehint">Paused.</span> Click Play to jump in.</p><button id="play" type="button" disabled>Loading…</button></header>
     <div id="menubody"></div>
@@ -6012,38 +6012,51 @@ setInterval(()=>{
 },500);
 }
 // ---- voice ----
-const V={on:false,mic:null,peers:new Map()};
+/* Everyone hears the talkers, with or without a microphone. A talker opens one connection to each player that only
+   carries their own voice, so two people talking to each other have two connections. `out` is who hears me, `peers` who I hear. */
+const V={on:false,mic:null,peers:new Map(),out:new Map(),told:new Set()};
+DEF_SET.voiceIn=true;if(SET.voiceIn===undefined)SET.voiceIn=true;
 const ICE={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}]};
-const sig=(to,k,data)=>Net.send({t:'rtc',k,data},to);
+const sig=(to,k,data,n)=>Net.send({t:'rtc',k,data,n},to);
 const drop=id=>{const p=V.peers.get(id);if(!p)return;V.peers.delete(id);try{p.pc.close()}catch(e){}p.audio.remove()};
+const dropOut=id=>{const p=V.out.get(id);if(!p)return;V.out.delete(id);try{p.pc&&p.pc.close()}catch(e){}};
 let AC=null;
 const meter=stream=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume();const an=AC.createAnalyser();an.fftSize=512;AC.createMediaStreamSource(stream).connect(an);return{an,buf:new Float32Array(512),until:0}}catch(e){return null}};
 const talking=m=>{if(!m)return false;m.an.getFloatTimeDomainData(m.buf);let q=0;for(const x of m.buf)q+=x*x;const now=performance.now();if(Math.sqrt(q/m.buf.length)>.02)m.until=now+350;return now<m.until};
 const talkBox=mk('div','talk');
 const showTalk=names=>{const t=names.join('\n');if(talkBox._t===t)return;talkBox._t=t;talkBox.textContent='';for(const n of names){const d=document.createElement('div');d.textContent=n;talkBox.appendChild(d)}};
-function peer(id){let p=V.peers.get(id);if(p)return p;
-  const pc=new RTCPeerConnection(ICE),audio=document.createElement('audio');audio.autoplay=true;audio.playsInline=true;document.body.appendChild(audio);
-  p={pc,audio,wait:[]};V.peers.set(id,p);
-  for(const t of V.mic.getTracks())pc.addTrack(t,V.mic);
-  pc.onicecandidate=e=>{if(e.candidate)sig(id,'ice',e.candidate.toJSON())};
-  pc.ontrack=e=>{audio.srcObject=e.streams[0];p.meter=meter(e.streams[0]);const pr=audio.play();if(pr&&pr.catch)pr.catch(()=>{})};
-  pc.onconnectionstatechange=()=>{if(pc.connectionState==='failed'){drop(id);UI.toast('Voice could not connect to '+Net.nameOf(id))}};
-  return p}
-const offer=async id=>{drop(id);const p=peer(id);const o=await p.pc.createOffer();await p.pc.setLocalDescription(o);sig(id,'sdp',p.pc.localDescription.toJSON())};
-async function onRtc(from,k,data){
-  if(!V.on||!from||from===Net.id)return;
+const addIce=async(p,c)=>{if(p.pc.remoteDescription)await p.pc.addIceCandidate(c);else p.wait.push(c)};
+const flush=async p=>{for(const c of p.wait.splice(0))await p.pc.addIceCandidate(c)};
+// my voice to one player
+async function speakTo(id){
+  dropOut(id);const n=Math.random().toString(36).slice(2,10),pc=new RTCPeerConnection(ICE),p={pc,n,wait:[],retry:0};V.out.set(id,p);
+  const gone=()=>{if(V.out.get(id)!==p||p.retry)return;try{pc.close()}catch(e){}p.retry=performance.now()+6000;if(!V.told.has(id)&&!p.was){V.told.add(id);UI.toast('Voice could not connect to '+Net.nameOf(id))}};
+  for(const t of V.mic.getAudioTracks())pc.addTransceiver(t,{direction:'sendonly',streams:[V.mic]});
+  pc.onicecandidate=e=>{if(e.candidate)sig(id,'ice',e.candidate.toJSON(),n)};
+  pc.onconnectionstatechange=()=>{if(pc.connectionState==='connected')p.was=1;if(pc.connectionState==='failed')gone()};
+  try{await pc.setLocalDescription(await pc.createOffer());if(V.out.get(id)===p)sig(id,'offer',pc.localDescription.toJSON(),n)}catch(e){console.warn('voice',e);gone()}}
+// somebody else's voice to me
+async function hear(from,data,n){
+  drop(from);const pc=new RTCPeerConnection(ICE),audio=document.createElement('audio');audio.autoplay=true;audio.playsInline=true;document.body.appendChild(audio);
+  const p={pc,audio,n,wait:[]};V.peers.set(from,p);
+  pc.onicecandidate=e=>{if(e.candidate)sig(from,'ice2',e.candidate.toJSON(),n)};
+  pc.ontrack=e=>{const st=e.streams[0]||new MediaStream([e.track]);audio.srcObject=st;p.meter=meter(st);const pr=audio.play();if(pr&&pr.catch)pr.catch(()=>{})};
+  pc.onconnectionstatechange=()=>{if(pc.connectionState==='failed'&&V.peers.get(from)===p)drop(from)};
+  await pc.setRemoteDescription(data);await flush(p);await pc.setLocalDescription(await pc.createAnswer());sig(from,'answer',pc.localDescription.toJSON(),n)}
+async function onRtc(from,k,data,n){
+  if(!from||from===Net.id||!window.RTCPeerConnection)return;
   try{
-    // whoever has the smaller id makes the offer, so both sides never offer at once
-    if(k==='hi'){if(Net.id<from)await offer(from);else sig(from,'yo')}
-    else if(k==='yo'){if(Net.id<from)await offer(from)}
+    const o=V.out.get(from),p=V.peers.get(from);
+    if(k==='offer'){if(SET.voiceIn===false)sig(from,'deaf');else if(data&&data.type==='offer')await hear(from,data,n)}
+    else if(k==='answer'){if(o&&o.n===n){await o.pc.setRemoteDescription(data);await flush(o)}}
+    else if(k==='ice'){if(p&&p.n===n)await addIce(p,data)}
+    else if(k==='ice2'){if(o&&o.n===n)await addIce(o,data)}
     else if(k==='bye')drop(from);
-    else if(k==='sdp'){if(data.type==='offer')drop(from);const p=peer(from);await p.pc.setRemoteDescription(data);
-      for(const c of p.wait.splice(0))await p.pc.addIceCandidate(c);
-      if(data.type==='offer'){await p.pc.setLocalDescription(await p.pc.createAnswer());sig(from,'sdp',p.pc.localDescription.toJSON())}}
-    else if(k==='ice'){const p=peer(from);if(p.pc.remoteDescription)await p.pc.addIceCandidate(data);else p.wait.push(data)}
+    else if(k==='deaf'){dropOut(from);V.out.set(from,{deaf:1})}
+    else if(k==='hear'){if(V.on)await speakTo(from)}
   }catch(e){console.warn('voice',e)}
 }
-const voiceOff=()=>{if(!V.on)return;V.on=false;try{Net.send({t:'rtc',k:'bye'})}catch(e){}for(const id of [...V.peers.keys()])drop(id);if(V.mic){for(const t of V.mic.getTracks())t.stop();V.mic=null}vbtn.textContent='MIC OFF (N)';vbtn.classList.remove('on')};
+const voiceOff=()=>{if(!V.on)return;V.on=false;V.told.clear();try{Net.send({t:'rtc',k:'bye'})}catch(e){}for(const id of [...V.out.keys()])dropOut(id);if(V.mic){for(const t of V.mic.getTracks())t.stop();V.mic=null}V.meter=null;vbtn.textContent='MIC OFF (N)';vbtn.classList.remove('on')};
 const voiceOn=async()=>{
   if(!Net.hasPeers)return UI.toast('Voice works once someone is in your lobby');
   if(!navigator.mediaDevices||!window.RTCPeerConnection)return UI.toast('This browser has no voice chat support');
@@ -6051,7 +6064,7 @@ const voiceOn=async()=>{
   try{V.mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}
   catch(e){const n=e&&e.name;return UI.toast(n==='NotAllowedError'?'Mic blocked: allow it in the address bar and in your computer privacy settings':n==='NotFoundError'?'No microphone found':n==='NotReadableError'?'Another app is using your mic':'Could not start the mic ('+n+')')}
   finally{V.asking=false}
-  V.on=true;V.meter=meter(V.mic);vbtn.textContent='MIC ON (N)';vbtn.classList.add('on');Net.send({t:'rtc',k:'hi'});UI.toast('Voice on: players near you can hear you');watchMic(V.mic)};
+  V.on=true;V.meter=meter(V.mic);vbtn.textContent='MIC ON (N)';vbtn.classList.add('on');UI.toast('Voice on: players near you can hear you');watchMic(V.mic)};
 // a PC often defaults to the wrong input, which records pure silence, so say so
 async function watchMic(mic){try{const ac=new (window.AudioContext||window.webkitAudioContext)();await ac.resume();const an=ac.createAnalyser(),buf=new Float32Array(an.fftSize);ac.createMediaStreamSource(mic).connect(an);
   let peak=0,n=0;const t=setInterval(()=>{an.getFloatTimeDomainData(buf);for(const x of buf)peak=Math.max(peak,Math.abs(x));
@@ -6059,19 +6072,21 @@ async function watchMic(mic){try{const ac=new (window.AudioContext||window.webki
 // the mouse is locked during a match, so the mic needs a key
 addEventListener('keydown',e=>{if(e.code!=='KeyN'||e.repeat||e.ctrlKey||e.metaKey||!Net.hasPeers||/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||''))return;V.on?voiceOff():voiceOn()});
 // if the browser refused to play someone, try again on the next click or key
-const replay=()=>{for(const p of V.peers.values())if(p.audio.srcObject&&p.audio.paused)p.audio.play().catch(()=>{})};
+const replay=()=>{for(const p of V.peers.values())if(p.audio.srcObject&&p.audio.paused)p.audio.play().catch(()=>{});if(AC&&AC.state==='suspended')AC.resume()};
 addEventListener('pointerdown',replay,true);addEventListener('keydown',replay,true);
 vbtn.onclick=()=>V.on?voiceOff():voiceOn();
 {const _on=Net._on;Net._on=function(m){
   if(m.t==='chat'){if(typeof m.text==='string'&&m.from!==this.id)add(this.nameOf(m.from),censor(m.text.slice(0,120)));return}
-  if(m.t==='rtc'){onRtc(m.from,m.k,m.data);return}
+  if(m.t==='rtc'){onRtc(m.from,m.k,m.data,m.n);return}
   return _on.apply(this,arguments)}}
 // loudness follows distance in a match: full up close, silent far away. Everyone is audible in the lobby.
 const NEAR=8,FAR=45;
 setInterval(()=>{
   const has=Net.hasPeers;bar.style.display=has?'flex':'none';
-  if(!has){if(V.on)voiceOff();close();return}
+  if(!has){if(V.on)voiceOff();for(const id of [...V.peers.keys()])drop(id);close();return}
   const ids=new Set(Net.roster.map(r=>r.id));
+  if(V.on){for(const id of [...V.out.keys()])if(Net.roster.length&&!ids.has(id))dropOut(id);
+    for(const r of Net.roster){if(r.id===Net.id||r.aw)continue;const o=V.out.get(r.id);if(!o||o.retry&&performance.now()>o.retry)speakTo(r.id)}}
   for(const [id,p] of V.peers){
     if(Net.roster.length&&!ids.has(id)){drop(id);continue}
     let v=1;const r=Net.rem.get(id);
@@ -6084,6 +6099,9 @@ setInterval(()=>{const names=[];
   const live=new Set();for(const [id,p] of V.peers)if(talking(p.meter)&&p.audio.volume>0){live.add(id);names.push(Net.nameOf(id))}
   for(const [id,r] of Net.rem)if(r.tag)r.tag.material.color.set(live.has(id)?0x7dff2a:0xffffff);
   showTalk(names)},100);
+{const _a=TAB_FN.audio;TAB_FN.audio=function(box){_a(box);toggle(box,'Hear voice chat','voiceIn','You hear players who talk, even with your own mic off',()=>{
+  if(SET.voiceIn===false)for(const id of [...V.peers.keys()]){sig(id,'deaf');drop(id)}else if(Net.hasPeers)Net.send({t:'rtc',k:'hear'})})}}
+window.__voice=V;
 }
 /* ---- small effects: muzzle flash, bullet impacts, landing dust and a soft shadow under everyone's feet ---- */
 const FXP=(()=>{
@@ -6513,4 +6531,4 @@ const loadBar=$('lp');
 })();
 })();
 </script>
-<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.30.1 (build 72)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
+<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.30.2 (build 73)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>

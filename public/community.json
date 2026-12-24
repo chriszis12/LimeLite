@@ -5,7 +5,7 @@
     "options": ["Bots that fill empty queues", "More outfits", "A second map", "Weekend tournaments"]
   },
   "updates": [
-    { "v": "2.30", "date": "Dec 24", "items": ["Invite friends to your party from the Friends page or the Invite button, online or offline", "Turn on notifications in Friends to hear about invites and friend requests when the game is closed", "On iPhone, add LimeLite to your Home Screen first", "Leaving the game for a moment on your phone no longer drops you from the party"] },
+    { "v": "2.30", "date": "Dec 24", "items": ["Invite friends to your party from the Friends page or the Invite button, online or offline", "Turn on notifications in Friends to hear about invites and friend requests when the game is closed", "On iPhone, add LimeLite to your Home Screen first", "Leaving the game for a moment on your phone no longer drops you from the party", "You hear voice chat even with your own mic off"] },
     { "v": "2.29", "date": "Dec 24", "items": ["The classic map is back, rebuilt to run as fast as possible", "Switch maps from the play panel or in Video settings, it only changes your own screen"] },
     { "v": "2.28", "date": "Dec 23", "items": ["Builds have a whole new look: planks and beams, brick with stone trim, ribbed metal", "Editing is rebuilt: real wall shapes, half, L and U stairs, and roofs you raise corner by corner", "Scroll wheel resets an edit, and there is a one-press Simple edit in settings", "You can only edit your own team's builds", "Weapons come out faster", "New outfit in the locker: Rugby"] },
     { "v": "2.26", "date": "Dec 23", "items": ["Sunset sky with purple storm clouds", "The arena is a grass field with hills and trees around it", "Warmer lighting"] },
