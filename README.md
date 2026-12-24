@@ -26,6 +26,9 @@ The build system uses grid-aligned wall, floor, ramp, and cone pieces. Wall, ram
 ## mobile
 Touch controls turn on automatically on phones/tablets (add `?touch=1` to force them on). Left thumb = move (drag far = sprint), right side = look; use the fire button to shoot (optional tap-to-shoot is in Settings), plus jump/crouch/aim/reload/build buttons. Shadows start off and pixel ratio is capped on touch for speed. Landscape only.
 
+## friends, invites and notifications
+Friend requests, invites and Web Push run in `src/worker.js` and `src/push.js` (Cloudflare only, `server.js` does not have them). The signing keys for notifications are made on first use and stay in the Durable Object. `public/sw.js` only shows notifications, it never caches the game. iPhones need the game on the Home Screen. For local tests, `wrangler dev --var PUSH_TEST_HOST:localhost:9099` allows a stand-in push service.
+
 ## keybind presets
 Presets live in the `PRESETS` object at the top of the settings section (search `KEYBIND PRESETS` in `public/index.html`). They show up under Settings > Keybinds.
 

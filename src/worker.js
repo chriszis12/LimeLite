@@ -1,12 +1,17 @@
 // LimeLite worker: serves the static game and runs the WebSocket switchboard (lobbies, matchmaking, friends).
 import { DurableObject } from "cloudflare:workers";
 import community from "../public/community.json";
+import { newKeys, push, validSub } from "./push.js";
 
 const ID_RE = /^limelite-yard-[A-Z0-9]{4,10}$/;
 const NEED = { "1v1": 2, "2v2": 4, "1v1r": 2 };
 const RANK_TICK = 2500;
 const FR_TTL = 14 * 24 * 3600 * 1000; // pending friend requests expire after two weeks
 const FR_MAX = 25;
+const INV_TTL = 12 * 3600 * 1000; // an invite nobody answered is dropped after half a day
+const SITE = "https://limelite.chriszis.workers.dev";
+const codeOf = (id) => id.replace("limelite-yard-", "");
+const sha = async (t) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))].map((b) => b.toString(16).padStart(2, "0")).join("");
 // word filter for names and chat: undoes leet spelling, repeated letters and spacing tricks
 const BAD_ANY=['nigger','nigga','faggot','retard','kike','chink','tranny','fuck','shit','bitch','cunt','whore','slut','asshole','pussy','penis','vagina','rapist','hitler','nazi','malaka','poutana','muie','pizda','dickhead','bigdick'];
 const BAD_WORD=['ass','cum','cock','dick','fag','rape','tit','tits','porn','sex','kys','pula','futu','gamo','mouni','putsos','spic','coon'];
@@ -42,6 +47,13 @@ export default {
     if (request.method !== "GET" && request.method !== "HEAD") {
       return new Response(null, { status: 405 });
     }
+    if (url.pathname === "/app.webmanifest" && url.searchParams.has("me")) {
+      // iPhones give the Home Screen app its own empty storage, so its start link carries the player over
+      const me = url.searchParams.get("me");
+      const base = await (await env.ASSETS.fetch(new URL("/app.webmanifest", url))).json();
+      if (/^[A-Z0-9]{4,10}\.[a-z0-9]{20,40}$/.test(me)) base.start_url = "/?me=" + me;
+      return new Response(JSON.stringify(base), { headers: { "content-type": "application/manifest+json", "cache-control": "no-store" } });
+    }
     return env.ASSETS.fetch(request);
   }
 };
@@ -53,6 +65,8 @@ export class Switchboard extends DurableObject {
     // every socket per message. Rebuilt lazily after hibernation (storage / getWebSockets stay the source of truth).
     this.byId = new Map();
     this.links = new Map();
+    this.waiting = new Map(); // invites waiting for the other player's screen to say it showed them
+    this.rates = new Map();
   }
   async fetch(request) {
     if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") {
@@ -121,6 +135,13 @@ export class Switchboard extends DurableObject {
         ws.close(1008, "Invalid player ID");
         return;
       }
+      // a code that has friends or notifications belongs to the browser that made it
+      const kh = typeof message.key === "string" && /^[a-z0-9]{20,40}$/.test(message.key) ? await sha(message.key) : null;
+      const owner = await this.ctx.storage.get("key:" + message.id);
+      if (owner && owner !== kh) {
+        this.send(ws, { k: "taken", why: "key" });
+        return;
+      }
       const old = this.peer(message.id);
       if (old) {
         // Same client coming back after a network blip or phone sleep: its dead socket can linger for minutes,
@@ -132,13 +153,24 @@ export class Switchboard extends DurableObject {
           old.serializeAttachment(os);
           this.byId.delete(message.id);
           try { old.close(1000, "replaced"); } catch {}
+        } else if (kh && os.kh === kh && message.own) {
+          // the same player opened the game somewhere else (a reopened tab, or the Home Screen app)
+          os.id = null;
+          os.queue = null;
+          old.serializeAttachment(os);
+          this.byId.delete(message.id);
+          this.send(old, { k: "moved" });
+          try { old.close(1000, "moved"); } catch {}
         } else {
-          this.send(ws, { k: "taken" });
+          this.send(ws, { k: "taken", why: kh && os.kh === kh ? "live" : "key" });
           return;
         }
       }
       state.tok = typeof message.tok === "string" ? message.tok.slice(0, 32) : null;
       state.id = message.id;
+      state.kh = kh;
+      state.own = !!owner;
+      if (typeof message.nm === "string") state.nm = message.nm.replace(/[^\w \-.]/g, "").slice(0, 16);
       ws.serializeAttachment(state);
       this.byId.set(state.id, ws);
       this.send(ws, { k: "ok" });
@@ -146,6 +178,10 @@ export class Switchboard extends DurableObject {
       return;
     }
     if (!state.id) return;
+    if (message.k === "fl" || message.k === "ps" || message.k === "pu" || message.k === "vk" || message.k === "inv" || message.k === "ia" || message.k === "ivd") {
+      await this.social(ws, state, message);
+      return;
+    }
     if (message.k === "fs") {
       // search online players by display name; the code tells same-named players apart
       const q = cleanName(message.q).toLowerCase().trim();
@@ -166,18 +202,22 @@ export class Switchboard extends DurableObject {
       if (typeof to !== "string" || !ID_RE.test(to) || to === state.id) return;
       const key = "fr:" + to;
       const now = Date.now();
+      let fresh = false;
+      await this.claim(ws, state);
       let list = ((await this.ctx.storage.get(key)) || []).filter((r) => now - r.t < FR_TTL);
       if (!list.some((r) => r.from === state.id)) {
         if (list.length >= FR_MAX) {
           this.send(ws, { k: "frs", to, ok: false, why: "full" });
           return;
         }
+        fresh = true;
         list.push({ from: state.id, nm: cleanName(state.nm), t: now });
         await this.ctx.storage.put(key, list);
       }
       const target = this.peer(to);
       if (target) this.send(target, { k: "fri", from: state.id, nm: cleanName(state.nm) });
       this.send(ws, { k: "frs", to, ok: true });
+      if (fresh && this.allow("fr:" + state.id, 10, 3600e3) && !(await this.seen(target, to, state.id))) await this.notify(to, { t: "fr", from: codeOf(state.id), nm: cleanName(state.nm) });
       return;
     }
     if (message.k === "fy" || message.k === "fn") {
@@ -191,6 +231,7 @@ export class Switchboard extends DurableObject {
       if (left.length) await this.ctx.storage.put(key, left);
       else await this.ctx.storage.delete(key);
       if (message.k === "fy") {
+        await this.claim(ws, state);
         const note = { id: state.id, nm: cleanName(state.nm) };
         const target = this.peer(from);
         if (target) this.send(target, { k: "fra", list: [note] });
@@ -199,6 +240,7 @@ export class Switchboard extends DurableObject {
           const acc = ((await this.ctx.storage.get(ak)) || []).filter((r) => r.id !== state.id).slice(-30);
           acc.push(note);
           await this.ctx.storage.put(ak, acc);
+          await this.notify(from, { t: "fa", from: codeOf(state.id), nm: note.nm });
         }
       }
       return;
@@ -283,6 +325,126 @@ export class Switchboard extends DurableObject {
       this.send(ws, { k: "fra", list: acc });
       await this.ctx.storage.delete("fa:" + id);
     }
+    const inv = ((await this.ctx.storage.get("iv:" + id)) || []).filter((r) => now - r.t < INV_TTL);
+    if (inv.length) this.send(ws, { k: "ivl", list: inv.map((r) => ({ ...r, ago: now - r.t })) });
+  }
+  // at most `n` times per `ms`
+  allow(key, n, ms) {
+    const now = Date.now();
+    if (this.rates.size > 2000) for (const [k, r] of this.rates) if (now > r.end) this.rates.delete(k);
+    let r = this.rates.get(key);
+    if (!r || now > r.end) this.rates.set(key, (r = { n: 0, end: now + ms }));
+    return ++r.n <= n;
+  }
+  // from now on only the browser with this key can use the code
+  async claim(ws, state) {
+    if (state.own) return true;
+    if (!state.kh) return false;
+    await this.ctx.storage.put("key:" + state.id, state.kh);
+    state.own = true;
+    ws.serializeAttachment(state);
+    return true;
+  }
+  // did the player's open game put it on screen? A phone in a pocket can look connected for minutes, so ask
+  seen(target, to, from) {
+    if (!target) return Promise.resolve(false);
+    const key = to + "|" + from;
+    return new Promise((done) => {
+      const t = setTimeout(() => { this.waiting.delete(key); done(false); }, 3500);
+      this.waiting.set(key, () => { clearTimeout(t); this.waiting.delete(key); done(true); });
+    });
+  }
+  async keys() {
+    let keys = await this.ctx.storage.get("vapid");
+    if (!keys) await this.ctx.storage.put("vapid", (keys = await newKeys()));
+    return keys;
+  }
+  // sends a notification to every device this player turned them on for
+  async notify(id, message) {
+    const key = "ps:" + id, subs = (await this.ctx.storage.get(key)) || [];
+    if (!subs.length || !this.allow("to:" + id, 30, 3600e3)) return false;
+    const keys = await this.keys();
+    const res = await Promise.all(subs.map((s) => push(keys, s, { ...message, at: Date.now() }, SITE, message.t === "inv" ? 1800 : 86400)));
+    if (res.includes("gone")) {
+      const gone = subs.filter((_, i) => res[i] === "gone").map((s) => s.e), left = ((await this.ctx.storage.get(key)) || []).filter((s) => !gone.includes(s.e));
+      if (left.length) await this.ctx.storage.put(key, left);
+      else await this.ctx.storage.delete(key);
+    }
+    return res.includes("ok");
+  }
+  // friend lists, notifications and party invites
+  async social(ws, state, message) {
+    const store = this.ctx.storage, me = state.id;
+    if (message.k === "vk") {
+      this.send(ws, { k: "vk", key: (await this.keys()).pub });
+      return;
+    }
+    if (message.k === "ia") {
+      // "I showed the invite or request from this player"
+      if (typeof message.from === "string") this.waiting.get(me + "|" + message.from)?.();
+      return;
+    }
+    if (message.k === "ivd") {
+      const list = (await store.get("iv:" + me)) || [], left = list.filter((r) => r.from !== message.from);
+      if (left.length) await store.put("iv:" + me, left);
+      else if (list.length) await store.delete("iv:" + me);
+      return;
+    }
+    if (message.k === "fl") {
+      if (message.get) {
+        this.send(ws, { k: "fls", list: (state.own && (await store.get("fl:" + me))) || [] });
+        return;
+      }
+      if (!Array.isArray(message.list)) return;
+      const list = message.list.slice(0, 60).filter((f) => f && typeof f.c === "string" && ID_RE.test("limelite-yard-" + f.c)).map((f) => ({ c: f.c, n: cleanName(f.n) }));
+      const old = await store.get("fl:" + me);
+      if (!list.length && !old) return;
+      if (!(await this.claim(ws, state))) return;
+      if (JSON.stringify(old) !== JSON.stringify(list)) await store.put("fl:" + me, list);
+      return;
+    }
+    if (message.k === "ps") {
+      const sub = { e: String(message.e || ""), p: String(message.p || ""), a: String(message.a || "") };
+      if (!validSub(sub, this.env.PUSH_TEST_HOST) || !(await this.claim(ws, state))) {
+        this.send(ws, { k: "psr", ok: false });
+        return;
+      }
+      // a browser belongs to one player at a time
+      const owner = "pe:" + (await sha(sub.e)), was = await store.get(owner);
+      if (was && was !== me) await this.unsub(was, sub.e);
+      const list = ((await store.get("ps:" + me)) || []).filter((s) => s.e !== sub.e).slice(-3);
+      list.push(sub);
+      await store.put({ ["ps:" + me]: list, [owner]: me });
+      this.send(ws, { k: "psr", ok: true });
+      return;
+    }
+    if (message.k === "pu") {
+      if (typeof message.e === "string") await this.unsub(me, message.e);
+      return;
+    }
+    if (message.k === "inv") {
+      const to = message.to, code = String(message.code || "");
+      if (typeof to !== "string" || !ID_RE.test(to) || to === me || !/^[A-Z0-9]{4,10}$/.test(code)) return;
+      const say = (how) => this.send(ws, { k: "ivs", to, how });
+      const theirs = await store.get("fl:" + to);
+      if (theirs && !theirs.some((f) => f.c === codeOf(me))) return say("no");
+      if (!this.allow("inv:" + me + to, 1, 15000) || !this.allow("inv:" + me, 30, 600e3)) return say("wait");
+      const nm = cleanName(state.nm) || "A friend", t = Date.now();
+      const list = ((await store.get("iv:" + to)) || []).filter((r) => r.from !== me && t - r.t < INV_TTL).slice(-9);
+      list.push({ from: me, nm, code, t });
+      await store.put("iv:" + to, list);
+      const target = this.peer(to);
+      if (target) this.send(target, { k: "inv", from: me, nm, code });
+      if (await this.seen(target, to, me)) return say("live");
+      say((await this.notify(to, { t: "inv", from: codeOf(me), nm, code })) ? "push" : "saved");
+    }
+  }
+  async unsub(id, endpoint) {
+    const store = this.ctx.storage, list = (await store.get("ps:" + id)) || [], left = list.filter((s) => s.e !== endpoint);
+    if (left.length === list.length) return;
+    if (left.length) await store.put("ps:" + id, left);
+    else await store.delete("ps:" + id);
+    await store.delete("pe:" + (await sha(endpoint)));
   }
   // votes and the weekly table. Results are reported by the players' own games, so treat the table as friendly, not official.
   async community(ws, state, message) {

@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><link rel="preload" href="{{DATA}}" as="fetch" crossorigin><link rel="preload" href="{{THREE}}" as="script"><meta charset="utf8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
-<title>LimeLite</title>
+<title>LimeLite</title><link rel="manifest" href="/app.webmanifest" id="mfst"><link rel="icon" href="/icons/192.png"><link rel="apple-touch-icon" href="/icons/apple.png"><meta name="theme-color" content="#0a150d"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LimeLite"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 :root{--panel:#141920;--panel-2:#1a2029;--line:#2c3542;--fg:#e7eaef;--dim:#8b95a3;--accent:#ffb938;--accent-ink:#1b1305;--ui:'Barlow Condensed','Arial Narrow',Impact,sans-serif;--mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace}
 html,body{height:100%;margin:0;background:#0c0f14;color:var(--fg);overflow:hidden;font-family:var(--ui);font-size:15px;user-select:none}
@@ -1035,6 +1035,22 @@ body[data-net=off] #lbprofn:after{content:"\25CF OFFLINE"}
 #mtabs button:hover{color:#fff!important;background:rgba(255,255,255,.05)!important}
 #mtabs button.on{color:#ffe600!important;border-bottom-color:#ffe600!important;background:rgba(255,255,255,.04)!important}
 #menubody{grid-column:1!important;grid-row:3!important;padding:6px max(20px,calc((100% - 980px)/2)) 48px!important}
+/* invites and notifications */
+#cards{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);transform:translateX(-50%);z-index:140;display:grid;gap:8px;width:min(440px,calc(100vw - 24px));pointer-events:none;font-family:var(--ll-f)}
+#cards .cd{position:relative;display:flex;align-items:center;gap:14px;padding:12px 14px 12px 18px;background:#0a150d;color:#fff;border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.5),inset 0 0 0 1.5px rgba(179,255,107,.35);overflow:hidden;pointer-events:auto;opacity:0;transform:translateY(-16px);transition:opacity .2s,transform .2s}
+#cards .cd.on{opacity:1;transform:none}#cards .tx{flex:1;min-width:0}
+#cards b{display:block;font:italic 800 21px/1.1 var(--ll-f);color:#b3ff6b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#cards .tx span{font:600 15px/1.25 var(--ll-f);color:rgba(255,255,255,.82)}
+#cards .bt{display:flex;gap:6px;flex:none}#cards button{border:0;border-radius:999px;padding:9px 15px;font:700 16px/1 var(--ll-f);cursor:pointer;background:rgba(255,255,255,.1);color:#fff}#cards button.y{background:#ffe600;color:#0a140d}
+#cards button:focus-visible{outline:2px solid #fff;outline-offset:2px}#cards i{position:absolute;left:0;right:0;bottom:0;height:3px;background:#b3ff6b;transform-origin:0 50%;transition:transform .25s linear}
+#cards .busy{pointer-events:none;margin-top:44px;justify-self:center;padding:7px 14px;background:rgba(10,21,13,.82)}#cards .busy .bt{display:none}#cards .busy b{font-size:16px}#cards .busy .tx span{font-size:13px}
+body.rep #cards{display:none}@media(prefers-reduced-motion:reduce){#cards .cd{transition:none}}
+#lbfriends .fnot{display:flex;align-items:center;gap:12px;background:rgba(179,255,107,.09);border-radius:15px;padding:11px 14px;margin-bottom:12px!important}#lbfriends .fnot div{flex:1;min-width:0}
+#lbfriends .fnot b{display:block;font:700 17px var(--ll-f);color:#fff}#lbfriends .fnot small{font:500 14px/1.3 var(--ll-f);color:var(--k-dim)}
+#lbfriends .fnot button{flex:none;background:#ffe600;color:#0a140d;border:0;border-radius:999px;transform:none;box-shadow:none;padding:9px 16px;font:700 16px/1 var(--ll-f);font-style:normal;letter-spacing:.01em}#lbfriends .fnot.ok button{background:rgba(255,255,255,.1);color:#fff}
+#lbfriends .fivh{font:italic 800 14px var(--ll-f);letter-spacing:.08em;margin:.4em 0;opacity:.8;text-transform:uppercase}#lbfriends .fri .iv{min-width:78px}#lbinv{display:grid;gap:7px;max-height:min(34vh,260px);overflow:auto;margin:0 0 12px;text-align:left}
+#lbinv .fri{display:flex;align-items:center;gap:10px;background:var(--k-ink2);border-radius:15px;padding:8px 10px 8px 14px}#lbinv .fri i{width:10px;height:10px;border-radius:50%;background:#7b867d;flex:none}#lbinv .fri.on i{background:var(--k-lime)}
+#lbinv .fri div{flex:1;min-width:0}#lbinv .fri b{display:block;font:600 17px/1.15 var(--ll-f);color:var(--k-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#lbinv .fri small{font:500 13px var(--ll-f);color:var(--k-dim)}
+#lbinv .fri button{min-width:78px;background:var(--k-lime);color:#0e1812;border:0;border-radius:var(--r3);padding:9px 12px;font:600 16px/1 var(--ll-f);cursor:pointer}#lbinv .fri button:disabled{opacity:.4;cursor:default}#lbinv .no{text-align:center}
 #lbfriends,#lbrules{place-items:stretch!important;background:rgba(4,8,6,.94)!important;backdrop-filter:blur(10px)}
 #lbfriends .box,#lbrules .box{width:100%!important;max-width:none!important;height:100%!important;max-height:none!important;border-radius:0!important;border:0!important;box-shadow:none!important;background:transparent!important;padding:0 0 48px!important;overflow:auto;zoom:1}
 #lbfriends .box>*,#lbrules .box>*{width:min(760px,calc(100% - 40px))!important;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box}
@@ -1345,14 +1361,14 @@ body.locker #lbtoast{z-index:60!important}
   <div id="cmty"><section><h3>Daily challenges</h3><p class="sub" id="cmday"></p><div id="cmch"></div><p class="sub" id="cmun"></p></section><section><h3 id="cmq">Vote</h3><div id="cmpoll"></div><h3>Top 10 this week</h3><div id="cmtop"></div></section><section><h3>What's new</h3><div id="cmnew"></div></section></div>
   <div id="lbtoast"></div>
   <div id="lbtip"></div>
-  <div id="lbmodal"><div class="box"><h2>YOUR LOBBY CODE</h2><div id="lbmycode">------</div>
-    <button class="b" id="lbcopy" type="button">Copy</button><p>Friends type this code to join you. You start the match.</p>
+  <div id="lbmodal"><div class="box"><h2>Invite friends</h2><div id="lbinv"></div><p>Or send your lobby code</p><div id="lbmycode">------</div>
+    <button class="b" id="lbcopy" type="button">Copy</button>
     <p>Join a friend's lobby</p><input id="lbjoin" maxlength="10" placeholder="CODE" autocomplete="off" spellcheck="false"><br>
     <button class="b" id="lbjoinbtn" type="button">Join</button><button class="b" id="lbleave" type="button">Leave party</button><button class="b" id="lbclose" type="button">Close</button>
     <p id="lbjoined"></p></div></div>
 </div>
 <div id="rot">rotate your phone sideways ↻</div>
-<div class="loading" id="loading"><small id="ldver">Version 2.29.1, build 70</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
+<div class="loading" id="loading"><small id="ldver">Version 2.30.0, build 71</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
   <div id="menu"><div class="card">
     <header><h1>LimeLite</h1><p><span id="resumehint">Paused.</span> Click Play to jump in.</p><button id="play" type="button" disabled>Loading…</button></header>
     <div id="menubody"></div>
@@ -3349,6 +3365,19 @@ $('play').addEventListener('click',()=>{if(S27.lobby){closeMenu();return}started
    ================================================================ */
 const S27={lobby:false,spawn:{x:0,z:24},lobYaw:Math.PI*.12,saved:null,lastSend:0};
 const NETTOK=(()=>{try{let t=sessionStorage.getItem('ll_tok');if(!t){t=Math.random().toString(36).slice(2,12)+Date.now().toString(36);sessionStorage.setItem('ll_tok',t)}return t}catch(e){return Math.random().toString(36).slice(2,12)}})();
+/* The key proves that a lobby code is yours, so friends and notifications stay with it. It never leaves this browser except
+   to the game server. On an iPhone the Home Screen app starts with empty storage and gets both from its start link. */
+const NETKEY=(()=>{
+  const q=new URLSearchParams(location.search),me=(q.get('me')||'').split('.'),home=navigator.standalone===true||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches;
+  if(q.has('me')){q.delete('me');try{history.replaceState(null,'',location.pathname+(q.size?'?'+q:''))}catch(e){}}
+  let k=Store.get('ll_key');
+  if(!k&&home&&/^[A-Z0-9]{4,10}$/.test(me[0])&&/^[a-z0-9]{20,40}$/.test(me[1]||'')){k=me[1];Store.set('ll_code',me[0]);Store.set('ll_key',k)}
+  if(!k){k=[...crypto.getRandomValues(new Uint8Array(24))].map(b=>'abcdefghijklmnopqrstuvwxyz012345'[b&31]).join('');Store.set('ll_key',k)}
+  return k})();
+// is this code already in use by another tab of this browser?
+const tabCh=(()=>{try{const c=new BroadcastChannel('limelite-tab');c.onmessage=e=>{const m=e.data;if(m&&m.q&&Net.ready&&m.q===Net.code)c.postMessage({a:m.q})};return c}catch(e){return null}})();
+const tabHas=code=>new Promise(res=>{if(!tabCh)return res(false);let c;try{c=new BroadcastChannel('limelite-tab')}catch(e){return res(false)}
+  const end=v=>{try{c.close()}catch(e){}res(v)};c.onmessage=e=>{if(e.data&&e.data.a===code)end(true)};c.postMessage({q:code});setTimeout(()=>end(false),300)});
 const NETP='limelite-yard-',CODE_CH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const RULE_DEFS=[
   ['infAmmo','Infinite ammo','Players can turn on unlimited ammo in settings'],
@@ -3390,24 +3419,26 @@ class BCPeer{
 }
 /* ---- real online transport: WebSocket switchboard (server.js) ---- */
 class WSPeer{
-  constructor(id){this.id=id;this.h={};this.conns=new Map();this.opened=false;this.dead=false;this._connect();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!this.dead&&this.ws&&this.ws.readyState===1)this.ws.send('{"k":"p","n":'+Date.now()+'}')})}
+  constructor(id,own){this.id=id;this.own=own;this.h={};this.conns=new Map();this.opened=false;this.dead=false;this._connect();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!this.dead&&this.ws&&this.ws.readyState===1)this.ws.send('{"k":"p","n":'+Date.now()+'}')})}
   on(ev,f){this.h[ev]=f;return this}_emit(ev,a){this.h[ev]&&this.h[ev](a)}
   _post(m){if(this.ws&&this.ws.readyState===1)this.ws.send(JSON.stringify(m))}
   _connect(){
     let ws;try{ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws')}catch(e){this._emit('error',{type:'network'});return}
     this.ws=ws;
-    ws.onopen=()=>{this.lastRx=Date.now();this._lt=Date.now();ws.send(JSON.stringify({k:'reg',id:this.id,tok:NETTOK}));clearInterval(this._pg);this._pg=setInterval(()=>{if(ws.readyState!==1)return;const n=Date.now();if(n-this._lt<6000&&n-this.lastRx>10000&&this.opened){this._stale(ws);return}this._lt=n;ws.send('{"k":"p","n":'+n+'}')},3000)};
-    ws.onmessage=e=>{this.lastRx=Date.now();let m;try{m=JSON.parse(e.data)}catch(_){return}if(m.k==='q'){window.__ping=Math.max(1,Date.now()-m.n);return}if(m.k==='o'){window.__onFriendsOnline&&window.__onFriendsOnline(m.on||[],m.nm||{});return}if(m.k==='fsr'||m.k==='fri'||m.k==='frl'||m.k==='fra'||m.k==='frs'){window.__onFriendMsg&&window.__onFriendMsg(m);return}if(m.k==='cmd'){window.__onCommunity&&window.__onCommunity(m);return}this._m(m)};
+    ws.onopen=()=>{this.lastRx=Date.now();this._lt=Date.now();ws.send(JSON.stringify(this._reg()));clearInterval(this._pg);this._pg=setInterval(()=>{if(ws.readyState!==1)return;const n=Date.now();if(n-this._lt<6000&&n-this.lastRx>10000&&this.opened){this._stale(ws);return}this._lt=n;ws.send('{"k":"p","n":'+n+'}')},3000)};
+    ws.onmessage=e=>{this.lastRx=Date.now();let m;try{m=JSON.parse(e.data)}catch(_){return}if(m.k==='q'){window.__ping=Math.max(1,Date.now()-m.n);return}if(m.k==='o'){window.__onFriendsOnline&&window.__onFriendsOnline(m.on||[],m.nm||{});return}if(m.k==='fsr'||m.k==='fri'||m.k==='frl'||m.k==='fra'||m.k==='frs'||m.k==='inv'||m.k==='ivl'||m.k==='ivs'||m.k==='fls'||m.k==='vk'||m.k==='psr'){window.__onFriendMsg&&window.__onFriendMsg(m);return}if(m.k==='cmd'){window.__onCommunity&&window.__onCommunity(m);return}this._m(m)};
     ws.onclose=this._oc=()=>{if(this._cl===ws)return;this._cl=ws;clearInterval(this._pi);clearInterval(this._pg);for(const c of this.conns.values())c._close();this.conns.clear();if(this.dead)return;
       if(!this.opened)this._emit('error',{type:'network'});else{this._emit('disconnected');setTimeout(()=>{if(!this.dead)this._connect()},1500)}};
     ws.onerror=()=>{};
     this._pi=setInterval(()=>{if(ws.readyState===1)ws.send('{"k":"p"}')},20000);
   }
+  _reg(){return{k:'reg',id:this.id,tok:NETTOK,key:NETKEY,own:this.own?1:0,nm:Net.name}}
   _stale(ws){if(ws!==this.ws)return;try{ws.close()}catch(e){}this._oc&&this._oc()}
   connect(to){const cid=Math.random().toString(36).slice(2),c=new BCConn(this,to,cid);this.conns.set(cid,c);this._post({k:'c',to,cid});return c}
   _m(m){
     if(m.k==='ok'){this._tk=0;if(!this.opened){this.opened=true;this._emit('open',this.id)}else this._emit('reconnected');return}
-    if(m.k==='taken'){if(this.opened&&(this._tk=(this._tk||0)+1)<=20){const w=this.ws;setTimeout(()=>{if(this.ws===w&&w.readyState===1)w.send(JSON.stringify({k:'reg',id:this.id,tok:NETTOK}))},2000);return}this.dead=true;try{this.ws.close()}catch(e){}this._emit('error',{type:'unavailable-id'});return}
+    if(m.k==='taken'){if(this.opened&&(this._tk=(this._tk||0)+1)<=20){const w=this.ws;setTimeout(()=>{if(this.ws===w&&w.readyState===1)w.send(JSON.stringify(this._reg()))},2000);return}this.dead=true;try{this.ws.close()}catch(e){}this._emit('error',{type:'unavailable-id',live:m.why==='live'});return}
+    if(m.k==='moved'){this.dead=true;clearInterval(this._pi);this._emit('moved');return}
     if(m.k==='m'||m.k==='qa'||m.k==='qn'||m.k==='qx'){this._emit('mm',m);return}
     if(m.k==='nf'){const c=this.conns.get(m.cid);if(c){this.conns.delete(m.cid);c._emit('error',{type:'peer-unavailable'})}return}
     if(m.k==='c'){const c=new BCConn(this,m.from,m.cid);this.conns.set(m.cid,c);this._post({k:'a',to:m.from,cid:m.cid});this._emit('connection',c);setTimeout(()=>c._open(),0)}
@@ -3440,17 +3471,20 @@ const Net={
   async start(){
     const useWS=/^https?:$/.test(location.protocol)&&!window.__forceBC;
     this.mode=useWS?'online':'local';
+    let tmp=false; // a second tab plays under a throwaway code and leaves your real one alone
     for(let tries=0;tries<(useWS?1e4:8);tries++){
+      const own=useWS&&!tmp&&!(await tabHas(this.code));if(useWS&&!own&&!tmp){tmp=true;this.code=genCode()}
       const ok=await new Promise(res=>{
-        let p;try{p=useWS?new WSPeer(this.id):new BCPeer(this.id)}catch(e){return res(false)}
+        let p;try{p=useWS?new WSPeer(this.id,own):new BCPeer(this.id)}catch(e){return res(false)}
         let done=false;const fin=v=>{if(!done){done=true;res(v)}};
         p.on('open',()=>{this.peer=p;fin(true)});
-        p.on('error',err=>{if(err&&err.type==='unavailable-id'){try{p.destroy()}catch(e){}this.code=genCode();fin(false)}else if(!this.peer){try{p.destroy()}catch(e){}fin(false)}});
+        p.on('error',err=>{if(err&&err.type==='unavailable-id'){try{p.destroy()}catch(e){}if(err.live)tmp=true;this.code=genCode();fin(false)}else if(!this.peer){try{p.destroy()}catch(e){}fin(false)}});
         p.on('connection',c=>this._incoming(c));p.on('mm',m=>this._mm(m));
         p.on('disconnected',()=>{this.ready=false;UI.refresh()});
-        p.on('reconnected',()=>{this.ready=true;const q=this.qmode;this._toSolo();UI.refresh();if(q){this.qmode=null;this.queue(q)}});
+        p.on('moved',()=>{this.ready=false;this.moved=true;UI.refresh();window.__onMoved&&window.__onMoved()});
+        p.on('reconnected',()=>{this.ready=true;window.__onOnline&&window.__onOnline();const q=this.qmode;this._toSolo();UI.refresh();if(q){this.qmode=null;this.queue(q)}});
         setTimeout(()=>{if(!done){try{p&&p.destroy()}catch(e){}}fin(false)},15000)});
-      if(ok){this.ready=true;Store.set('ll_code',this.code);this._roster();UI.refresh();return}
+      if(ok){this.ready=true;this.tmp=tmp;if(!tmp)Store.set('ll_code',this.code);window.__onOnline&&window.__onOnline();this._roster();UI.refresh();return}
       if(useWS&&tries>=2&&!this.peer){const up=await fetch('/healthz',{cache:'no-store'}).then(r=>r.ok).catch(()=>false);if(!up){this.mode='local';return this.startLocal()}}
       await new Promise(r=>setTimeout(r,Math.min(600+tries*400,5000)));
     }
@@ -3867,7 +3901,7 @@ const UI={
     nm.oninput=()=>{const q=nm.value.replace(/[^\w \-.]/g,'');if(q!==nm.value)nm.value=q;const v=nm.value.replace(/[^\w \-.]/g,'').slice(0,16)||'Player';Store.set('ll_name',v);if(isBadName(v))UI.toast('That name is not allowed');Net.isHost?Net._roster():Net.hc&&Net.hc.send({t:'name',name:v})};
     nm.onkeydown=e=>e.stopPropagation();
     $('lbplay').onclick=()=>{SND.init();Net.unqueue(true);if(Net.isHost){const nr=[...Net.members.values()].filter(m=>!m.rd).length;if(nr&&!(Net._warn&&Date.now()-Net._warn<4000)){Net._warn=Date.now();return UI.toast(nr+' not ready - press PLAY again to start anyway')}hostStart()}else{Net.rdy=!Net.rdy;Net.pushProfile();UI.refresh();UI.toast(Net.rdy?'You are ready':'Ready cancelled')}};
-    $('lbcode').onclick=()=>{SND.init();$('lbmodal').classList.add('on');$('lbjoin').value='';UI.refresh()};
+    $('lbcode').onclick=()=>{SND.init();window.__drawInvites&&window.__drawInvites();$('lbmodal').classList.add('on');$('lbjoin').value='';UI.refresh()};
     $('lbclose').onclick=()=>$('lbmodal').classList.remove('on');
     $('lbcopy').onclick=()=>{try{navigator.clipboard.writeText(Net.code)}catch(e){}UI.toast('Code copied')};
     $('lbjoinbtn').onclick=async()=>{const r=await Net.join($('lbjoin').value);
@@ -5367,7 +5401,7 @@ $('lbpanel').insertBefore(mrow,$('lbplay'));
   const sp=$('lbplay').firstChild;if(sp)sp.textContent=(Net.hasPeers&&!Net.isHost)?(Net.rdy?'UNREADY':'READY'):'PLAY'}}
 {const lc=document.createElement('button');lc.className='b';lc.type='button';lc.textContent='Copy invite link';
   lc.onclick=()=>{const u=location.origin+location.pathname+'?join='+Net.code;try{navigator.clipboard.writeText(u);UI.toast('Invite link copied')}catch(e){prompt('Invite link',u)}};$('lbcopy').after(lc)}
-{const j=new URLSearchParams(location.search).get('join');if(j&&/^[A-Za-z0-9]{3,10}$/.test(j)){const iv=setInterval(()=>{if(Net.ready){clearInterval(iv);try{Net.join(j.toUpperCase())}catch(e){}}},400);setTimeout(()=>clearInterval(iv),60000)}}
+{const j=new URLSearchParams(location.search).get('join');if(j&&/^[A-Za-z0-9]{3,10}$/.test(j)){const iv=setInterval(()=>{if(Net.ready){clearInterval(iv);const f=(new URLSearchParams(location.search).get('from')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,10);try{history.replaceState(null,'',location.pathname)}catch(e){}window.__openInvite(j.toUpperCase(),f)}},400);setTimeout(()=>clearInterval(iv),60000)}}
 // ------- settings: ping toggle + share code -------
 {const _g=TAB_FN.game;TAB_FN.game=function(box){_g(box);toggle(box,'Ping counter','showPing','Shows latency while playing online');const rows=[...box.querySelectorAll('.srow')],fr=rows.find(r=>/^FPS counter/.test(r.textContent)),pr=rows[rows.length-1];if(fr&&pr!==fr)fr.after(pr)}}
 {const _c=TAB_FN.controls;TAB_FN.controls=function(box){_c(box);sec(box,'Share settings');
@@ -5422,10 +5456,14 @@ new MutationObserver(()=>{const e=$('mend');if(e.style.display==='flex'&&!e._c){
 {
 const KEY='ll_friends',PRE=NETP;
 const load=()=>{try{const a=JSON.parse(Store.get(KEY)||'[]');return Array.isArray(a)?a.filter(f=>f&&/^[A-Z0-9]{3,10}$/.test(f.c)).slice(0,60):[]}catch(e){return[]}};
-let FR=load();const saveF=()=>Store.set(KEY,JSON.stringify(FR));
+const NEWHERE=Store.get(KEY)==null;let FR=load(),syncT=0;
+const post=m=>{try{Net.peer._post(m)}catch(e){}},isOn=()=>Net.mode==='online'&&Net.ready&&!!Net.peer;
+// the server keeps a copy, so it knows whose invites you want
+const sync=()=>{if(isOn()&&!Net.tmp)post({k:'fl',list:FR})};
+const saveF=()=>{Store.set(KEY,JSON.stringify(FR));clearTimeout(syncT);syncT=setTimeout(sync,400)};
 const clean=v=>String(v||'').replace(/[^\w \-.]/g,'').slice(0,16);
 const w=document.createElement('div');w.id='lbfriends';
-w.innerHTML='<div class="box"><h2>Friends</h2><p class="sub">Search a player by display name, or add by code. They have to accept your request.</p><div class="fme"></div><div class="fadd"><input id="lbfn" maxlength="16" placeholder="Search by name" autocomplete="off"><button type="button" id="lbfsb">SEARCH</button></div><div class="fres"></div><div class="fadd"><input id="lbfc" maxlength="10" placeholder="Friend code" autocomplete="off"><button type="button" id="lbfaddb">ADD</button></div><div class="freqh">Friend requests</div><div class="freq"></div><div class="frl"></div><div class="rb"><button type="button" id="lbfparty">ADD PARTY MEMBERS</button><button type="button" id="lbfdone">DONE</button></div></div>';
+w.innerHTML='<div class="box"><h2>Friends</h2><p class="sub">Search a player by display name, or add by code. They have to accept your request.</p><div class="fme"></div><div class="fnot"><div><b></b><small></small></div><button type="button"></button></div><div class="fivh">Invites</div><div class="fiv"></div><div class="fadd"><input id="lbfn" maxlength="16" placeholder="Search by name" autocomplete="off"><button type="button" id="lbfsb">SEARCH</button></div><div class="fres"></div><div class="fadd"><input id="lbfc" maxlength="10" placeholder="Friend code" autocomplete="off"><button type="button" id="lbfaddb">ADD</button></div><div class="freqh">Friend requests</div><div class="freq"></div><div class="frl"></div><div class="rb"><button type="button" id="lbfparty">ADD PARTY MEMBERS</button><button type="button" id="lbfdone">DONE</button></div></div>';
 document.body.appendChild(w);w.addEventListener('keydown',e=>e.stopPropagation());
 const list=w.querySelector('.frl'),me=w.querySelector('.fme');
 let on=new Set();
@@ -5435,24 +5473,25 @@ const draw=()=>{
   if(!FR.length){list.innerHTML='<div class="fe">No friends yet - search a name above.</div>';return}
   const sorted=[...FR].sort((a,b)=>(on.has(PRE+b.c)-on.has(PRE+a.c))||a.n.localeCompare(b.n));
   for(const f of sorted){const o=on.has(PRE+f.c),r=document.createElement('div');r.className='fri'+(o?' on':'');
-    r.innerHTML='<i></i><div><b></b><small></small></div><button type="button" class="j">JOIN</button><button type="button" class="x">✕</button>';
+    r.innerHTML='<i></i><div><b></b><small></small></div><button type="button" class="j iv"></button><button type="button" class="jn">Join</button><button type="button" class="x" aria-label="Remove friend">✕</button>';
     r.querySelector('b').textContent=f.n||f.c;r.querySelector('small').textContent=(o?'online · ':'offline · ')+f.c;
-    const j=r.querySelector('.j');j.disabled=!o;
+    inviteBtn(r.querySelector('.iv'),f);const j=r.querySelector('.jn');j.style.display=o?'':'none';
     j.onclick=async()=>{const s=await Net.join(f.c);if(s==='ok'){w.classList.remove('on');UI.toast('Joined '+(f.n||f.c))}else UI.toast(s==='self'?'That is you':s==='notfound'?'Not in a lobby right now':'Could not join ('+s+')')};
     r.querySelector('.x').onclick=()=>{FR=FR.filter(x=>x.c!==f.c);saveF();draw();badge()};list.appendChild(r)}};
-const badge=()=>{const b=$('lbfr');if(!b)return;const n=FR.filter(f=>on.has(PRE+f.c)).length;b.textContent=reqs.length?'FRIENDS · '+reqs.length+' NEW':n?'FRIENDS · '+n:'FRIENDS';b.classList.toggle('on',n>0||reqs.length>0)};
+const badge=()=>{const b=$('lbfr');if(!b)return;const n=FR.filter(f=>on.has(PRE+f.c)).length;const nw=reqs.length+invs.length;b.textContent=nw?'FRIENDS · '+nw+' NEW':n?'FRIENDS · '+n:'FRIENDS';b.classList.toggle('on',n>0||nw>0);b.classList.toggle('new',nw>0)};
 const fres=w.querySelector('.fres'),freq=w.querySelector('.freq'),freqh=w.querySelector('.freqh');
-let sent=new Set(),reqs=[],sres=[];
+let sent=new Set(),reqs=[],sres=[],invs=[];
 const codeOf=id=>String(id).slice(PRE.length);
 const addFriend=(c,n)=>{if(!c||FR.some(f=>f.c===c)||FR.length>=60)return false;FR.push({c,n:clean(n)||c});saveF();return true};
 const request=c=>{c=String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length<3)return UI.toast('Enter a friend code');if(c===Net.code)return UI.toast('That is your own code');
   if(FR.some(f=>f.c===c))return UI.toast('Already friends');if(Net.mode!=='online'||!Net.peer)return UI.toast('Go online to add friends');
   if(FR.length>=60)return UI.toast('Friend list is full');
   const inc=reqs.find(r=>codeOf(r.from)===c);if(inc){accept(inc);return}
-  Net.peer._post({k:'fr',to:PRE+c});sent.add(c);UI.toast('Friend request sent');drawExtra()};
-const accept=r=>{reqs=reqs.filter(x=>x.from!==r.from);if(addFriend(codeOf(r.from),r.nm)){try{Net.peer._post({k:'fy',from:r.from})}catch(e){}UI.toast('You and '+(clean(r.nm)||codeOf(r.from))+' are friends now');poll()}else{try{Net.peer._post({k:'fn',from:r.from})}catch(e){}}draw();badge()};
+  Net.peer._post({k:'fr',to:PRE+c});sent.add(c);UI.toast('Friend request sent');drawExtra();askPush()};
+const accept=r=>{reqs=reqs.filter(x=>x.from!==r.from);if(addFriend(codeOf(r.from),r.nm)){try{Net.peer._post({k:'fy',from:r.from})}catch(e){}UI.toast('You and '+(clean(r.nm)||codeOf(r.from))+' are friends now');poll();askPush()}else{try{Net.peer._post({k:'fn',from:r.from})}catch(e){}}draw();badge()};
 const decline=r=>{reqs=reqs.filter(x=>x.from!==r.from);try{Net.peer._post({k:'fn',from:r.from})}catch(e){}draw();badge()};
 function drawExtra(){
+  drawNotify();drawInv();
   fres.innerHTML='';
   for(const r of sres){const c=codeOf(r.id),row=document.createElement('div');row.className='fri on';
     row.innerHTML='<i></i><div><b></b><small></small></div><button type="button" class="j"></button>';
@@ -5466,11 +5505,14 @@ function drawExtra(){
 const search=()=>{const q=clean($('lbfn').value).trim();if(q.length<2)return UI.toast('Type at least 2 letters');if(Net.mode!=='online'||!Net.peer)return UI.toast('Go online to search players');
   try{Net.peer._post({k:'nm',n:Net.name});Net.peer._post({k:'fs',q})}catch(e){}};
 window.__onFriendMsg=m=>{
+  if(onSocial(m))return;
   if(m.k==='fsr'){sres=(m.res||[]).filter(r=>r&&typeof r.id==='string'&&String(r.id).startsWith(PRE)).map(r=>({id:r.id,nm:clean(r.nm)}));if(!sres.length)UI.toast('No online players with that name');drawExtra()}
   else if(m.k==='fri'||m.k==='frl'){const l=m.k==='fri'?[m]:(m.list||[]);let n=0;for(const r of l){if(!r||typeof r.from!=='string'||!r.from.startsWith(PRE))continue;const c=codeOf(r.from);
       if(FR.some(f=>f.c===c)){try{Net.peer._post({k:'fy',from:r.from})}catch(e){}continue}
       if(!reqs.some(x=>x.from===r.from)){reqs.push({from:r.from,nm:clean(r.nm)});n++}}
-    if(n)UI.toast(m.k==='fri'?(clean(m.nm)||'Someone')+' sent you a friend request':n+' friend request'+(n>1?'s':'')); drawExtra();badge()}
+    if(m.k==='fri'&&n){const r=reqs[reqs.length-1],show=()=>post({k:'ia',from:r.from});whenSeen(show);
+      Card.show({id:'fr'+r.from,title:clean(r.nm)||codeOf(r.from),text:'wants to be friends',yes:'Accept',onYes:()=>accept(r),no:'Later'})}
+    else if(n)UI.toast(n+' friend request'+(n>1?'s':''));drawExtra();badge()}
   else if(m.k==='fra'){for(const r of (m.list||[])){if(!r||typeof r.id!=='string'||!r.id.startsWith(PRE))continue;const c=codeOf(r.id);sent.delete(c);if(addFriend(c,r.nm))UI.toast((clean(r.nm)||c)+' accepted your friend request')}poll();draw();badge()}
   else if(m.k==='frs'&&m.ok===false)UI.toast('Their request list is full')};
 $('lbfaddb').onclick=()=>{request($('lbfc').value);$('lbfc').value=''};$('lbfsb').onclick=search;$('lbfn').addEventListener('keydown',e=>{if(e.key==='Enter')search()});
@@ -5485,8 +5527,120 @@ const refreshNames=()=>{let ch=0;for(const m of Net.roster){if(m.id===Net.id||!S
 {const _r=UI.refresh;UI.refresh=function(){_r.apply(this,arguments);refreshNames()}}
 // presence
 function poll(){if(Net.mode!=='online'||!Net.peer)return;try{Net.peer._post({k:'nm',n:Net.name});if(FR.length)Net.peer._post({k:'w',ids:FR.map(f=>PRE+f.c)})}catch(e){}}
-window.__onFriendsOnline=(ids,nm)=>{on=new Set(ids);let ch=0;if(nm)for(const f of FR){const n=clean(nm[PRE+f.c]);if(n&&n!==f.n){f.n=n;ch=1}}if(ch)saveF();badge();if(w.classList.contains('on'))draw()};
+window.__onFriendsOnline=(ids,nm)=>{on=new Set(ids);let ch=0;if(nm)for(const f of FR){const n=clean(nm[PRE+f.c]);if(n&&n!==f.n){f.n=n;ch=1}}if(ch)saveF();badge();if(w.classList.contains('on'))draw();if($('lbmodal').classList.contains('on'))drawModal()};
 setInterval(()=>{if(S27.lobby||w.classList.contains('on'))poll()},7000);setTimeout(()=>{poll();badge()},4000);
+
+/* ---- popups: an invite or a request, on top of whatever is open. During a match they are only a short note ---- */
+const Card=(()=>{
+  const box=document.createElement('div');box.id='cards';box.setAttribute('aria-live','polite');document.body.appendChild(box);const all=new Map();
+  const hide=id=>{const c=all.get(id);if(!c)return;all.delete(id);clearInterval(c.t);c.el.classList.remove('on');setTimeout(()=>c.el.remove(),220)};
+  const show=o=>{hide(o.id);const busy=!S27.lobby,el=document.createElement('div');el.className='cd'+(busy?' busy':'');
+    el.innerHTML='<div class="tx"><b></b><span></span></div><div class="bt"><button type="button" class="y"></button><button type="button" class="n"></button></div><i></i>';
+    el.querySelector('b').textContent=o.title;el.querySelector('.tx span').textContent=busy&&o.busy?o.busy:o.text;const y=el.querySelector('.y'),n=el.querySelector('.n');
+    y.textContent=o.yes||'OK';n.textContent=o.no||'Close';y.onclick=()=>{hide(o.id);o.onYes&&o.onYes()};n.onclick=()=>{hide(o.id);o.onNo&&o.onNo()};
+    box.appendChild(el);el.offsetWidth;el.classList.add('on');
+    const len=o.stay?0:busy?5:o.secs||25,bar=el.querySelector('i');let left=len;if(!len)bar.remove();
+    // the clock only runs while you can see it
+    const t=setInterval(()=>{if(document.hidden||!len)return;left-=.25;bar.style.transform='scaleX('+Math.max(0,left/len)+')';if(left<=0)hide(o.id)},250);
+    all.set(o.id,{el,t});while(all.size>3)hide(all.keys().next().value);
+    try{SND.play('build_select')}catch(e){}};
+  return{show,hide}})();
+// run now, or as soon as the player looks at the game again
+const TITLE=document.title;let unseen=[];
+const whenSeen=f=>{if(!document.hidden)return f();unseen.push(f);document.title='('+unseen.length+') '+TITLE};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;document.title=TITLE;const l=unseen;unseen=[];l.forEach(f=>f())});
+
+/* ---- party invites ---- */
+const invited=new Map(),nameOf=c=>{const f=FR.find(x=>x.c===c);return f&&f.n||c};
+function invite(c){
+  if(!isOn())return UI.toast('You need to be online to invite');
+  if(Net.roster.some(m=>m.id===PRE+c))return UI.toast(nameOf(c)+' is already in your party');
+  post({k:'nm',n:Net.name});post({k:'inv',to:PRE+c,code:Net.isHost?Net.code:Net.hostCode});invited.set(c,Date.now()+15000);redraw();setTimeout(redraw,15100)}
+function inviteBtn(b,f){const inP=Net.roster.some(m=>m.id===PRE+f.c),was=(invited.get(f.c)||0)>Date.now();b.textContent=inP?'In party':was?'Invited':'Invite';b.disabled=inP||was;b.onclick=()=>invite(f.c)}
+const redraw=()=>{if(w.classList.contains('on'))draw();if($('lbmodal').classList.contains('on'))drawModal()};
+const dropInv=from=>{invs=invs.filter(x=>x.from!==from);post({k:'ivd',from});Card.hide('iv'+from);drawExtra();badge()};
+async function openInvite(code,c){
+  const s=await Net.join(code),who=c?nameOf(c):'The party';if(c)dropInv(PRE+c);
+  if(s==='ok'){w.classList.remove('on');$('lbmodal').classList.remove('on');$('lbplaytab').click();return UI.toast(c?'Joined '+who:'Joined the party')}
+  if(s==='self')return;
+  if(s==='notfound'&&c&&FR.some(f=>f.c===c))return Card.show({id:'gone',title:who,text:'is not in that party any more',yes:'Invite back',onYes:()=>invite(c),no:'Close'});
+  UI.toast(s==='full'?'That party is full':s==='notfound'?'That party is closed':s==='busy'?'They joined another party':'Could not join')}
+window.__openInvite=openInvite;
+const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'just now':m<60?m+' min ago':Math.round(m/60)+' h ago'};
+function addInv(r){if(!r||typeof r.from!=='string'||!r.from.startsWith(PRE)||!/^[A-Z0-9]{4,10}$/.test(r.code))return null;const c=codeOf(r.from);
+  if(!FR.some(f=>f.c===c)){post({k:'ivd',from:r.from});return null} // only friends can invite you
+  const v={from:r.from,code:r.code,nm:clean(r.nm)||nameOf(c),t:Date.now()-(+r.ago||0)};invs=invs.filter(x=>x.from!==r.from);invs.unshift(v);return v}
+function drawInv(){const el=w.querySelector('.fiv');el.innerHTML='';w.querySelector('.fivh').style.display=invs.length?'':'none';
+  for(const v of invs){const row=document.createElement('div');row.className='fri on';row.innerHTML='<i></i><div><b></b><small></small></div><button type="button" class="j">Join</button><button type="button" class="x" aria-label="Dismiss">✕</button>';
+    row.querySelector('b').textContent=v.nm;row.querySelector('small').textContent='invited you · '+ago(v.t);row.querySelector('.j').onclick=()=>openInvite(v.code,codeOf(v.from));row.querySelector('.x').onclick=()=>dropInv(v.from);el.appendChild(row)}}
+// the same list inside "Invite friends"
+function drawModal(){const el=$('lbinv');el.innerHTML='';
+  if(!FR.length){el.innerHTML='<p class="no">Add friends to invite them from here, even when they are offline.</p>';const b=document.createElement('button');b.type='button';b.className='b';b.textContent='Add friends';b.onclick=()=>{$('lbmodal').classList.remove('on');fb.click()};el.appendChild(b);return}
+  for(const f of [...FR].sort((a,b)=>(on.has(PRE+b.c)-on.has(PRE+a.c))||a.n.localeCompare(b.n))){const o=on.has(PRE+f.c),r=document.createElement('div');r.className='fri'+(o?' on':'');
+    r.innerHTML='<i></i><div><b></b><small></small></div><button type="button" class="j"></button>';r.querySelector('b').textContent=f.n||f.c;r.querySelector('small').textContent=o?'online':'offline';inviteBtn(r.querySelector('.j'),f);el.appendChild(r)}}
+window.__drawInvites=()=>{poll();drawModal()};
+function onSocial(m){
+  if(m.k==='inv'||m.k==='ivl'){
+    if(m.k==='inv'){const v=addInv(m);if(!v)return true;whenSeen(()=>{post({k:'ia',from:v.from});if(!invs.includes(v))return;
+        Card.show({id:'iv'+v.from,title:v.nm,text:'invited you to their party',busy:'invited you. It waits in Friends',yes:'Join',onYes:()=>openInvite(v.code,codeOf(v.from)),no:'Not now'})})}
+    else{const l=(m.list||[]).map(addInv).filter(Boolean);if(l.length===1){const v=l[0];Card.show({id:'iv'+v.from,title:v.nm,text:'invited you '+ago(v.t),yes:'Join',onYes:()=>openInvite(v.code,codeOf(v.from)),no:'Not now'})}else if(l.length)UI.toast(l.length+' friends invited you')}
+    drawExtra();badge();return true}
+  if(m.k==='ivs'){const c=codeOf(m.to),n=nameOf(c);if(m.how==='no'||m.how==='wait'){invited.delete(c);redraw()}
+    UI.toast({live:n+' got your invite',push:n+' got a notification',saved:n+' will see your invite when they open the game',no:n+' does not have you as a friend any more',wait:'Wait a moment before you invite '+n+' again'}[m.how]||'Invite sent');
+    if(m.how!=='no'&&m.how!=='wait')askPush();return true}
+  if(m.k==='fls'){let n=0;for(const f of m.list||[])if(f&&/^[A-Z0-9]{3,10}$/.test(f.c)&&addFriend(f.c,f.n))n++;if(n){poll();badge();redraw()}return true}
+  if(m.k==='vk'){vkey=String(m.key||'');vwait.splice(0).forEach(f=>f(vkey));return true}
+  if(m.k==='psr'){if(!m.ok)UI.toast('Notifications could not be turned on');return true}
+  return false}
+
+/* ---- notifications from the browser, also when the game is closed ---- */
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1,HOME=navigator.standalone===true||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches;
+const CAN='serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window&&isSecureContext;
+let vkey='',vwait=[],swReg=null,pushOn=false,pushBusy=false;
+const getKey=()=>vkey?Promise.resolve(vkey):new Promise((res,rej)=>{vwait.push(res);post({k:'vk'});setTimeout(()=>rej(new Error('no answer')),6000)});
+const swReady=CAN?navigator.serviceWorker.register('/sw.js').then(()=>navigator.serviceWorker.ready).then(r=>swReg=r).catch(()=>null):Promise.resolve(null);
+const bytes=t=>Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+async function subscribe(){
+  const reg=await swReady,key=await getKey();if(!reg)throw new Error('no worker');
+  let sub=await reg.pushManager.getSubscription();
+  if(sub&&sub.options&&sub.options.applicationServerKey&&b64(sub.options.applicationServerKey)!==key){await sub.unsubscribe();sub=null}
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes(key)});
+  post({k:'ps',e:sub.endpoint,p:b64(sub.getKey('p256dh')),a:b64(sub.getKey('auth'))});pushOn=true}
+async function pushSet(want){
+  if(pushBusy)return;pushBusy=true;
+  try{
+    if(want){
+      if(!isOn())throw new Error('offline');
+      const p=await Notification.requestPermission();if(p!=='granted'){drawNotify();if(p==='denied')UI.toast('Notifications are blocked for this site');return}
+      if(Net.tmp){UI.toast('Turn this on in your other LimeLite tab');return}
+      await subscribe();Store.set('ll_push','1');UI.toast('Notifications are on')}
+    else{Store.set('ll_push','0');pushOn=false;const reg=await swReady,sub=reg&&await reg.pushManager.getSubscription();if(sub){post({k:'pu',e:sub.endpoint});await sub.unsubscribe()}UI.toast('Notifications are off')}
+  }catch(e){console.warn('push',e);pushOn=false;UI.toast(e.message==='offline'?'You need to be online for this':'Notifications could not be turned on')}
+  finally{pushBusy=false;drawNotify()}}
+// [title, explanation, button]
+function pushState(){
+  if(!CAN)return IOS&&!HOME?['Get notified about invites','Tap Share, then Add to Home Screen, and open LimeLite from there',null]:['Notifications','This browser does not support them',null];
+  if(Notification.permission==='denied')return['Notifications are blocked','Allow them for this site in your browser or phone settings',null];
+  return pushOn?['Notifications are on','You hear about invites even when the game is closed','Turn off']:['Get notified about invites','Even when the game is closed','Turn on']}
+function drawNotify(){const el=w.querySelector('.fnot'),[a,b,c]=pushState(),bt=el.querySelector('button');el.classList.toggle('ok',pushOn);el.querySelector('b').textContent=a;el.querySelector('small').textContent=b;bt.style.display=c?'':'none';bt.textContent=c||'';bt.disabled=pushBusy;bt.onclick=()=>pushSet(!pushOn)}
+// ask once, at a moment when it makes sense
+function askPush(){if(pushOn||Store.get('ll_push')==='0'||Store.get('ll_pask')||!S27.lobby)return;
+  if(CAN?Notification.permission!=='default':!(IOS&&!HOME))return;Store.set('ll_pask','1');const [a,b,c]=pushState();
+  setTimeout(()=>Card.show({id:'ask',title:c?'Hear back from friends':a,text:c?'Get a notification when a friend invites you, even when the game is closed':b,yes:c||'Got it',onYes:()=>{if(c)pushSet(true)},no:'Not now',secs:40}),1800)}
+window.__onOnline=()=>{
+  if(NEWHERE&&!FR.length)post({k:'fl',get:1});else sync();
+  if(CAN&&Store.get('ll_push')==='1'&&Notification.permission==='granted'&&!Net.tmp)subscribe().then(drawNotify).catch(e=>console.warn('push',e));
+  if(IOS&&!HOME&&!Net.tmp)$('mfst').href='/app.webmanifest?me='+Net.code+'.'+NETKEY;
+  setTimeout(poll,300)};
+window.__onMoved=()=>Card.show({id:'moved',title:'Opened somewhere else',text:'LimeLite is running in another window now',yes:'Play here',onYes:()=>location.reload(),no:'Close',stay:1});
+if(CAN)navigator.serviceWorker.addEventListener('message',e=>{const m=e.data&&e.data.ll==='tap'&&e.data.m;if(!m)return;
+  if(m.t!=='inv'){if(S27.lobby)fb.click();return}
+  const c=String(m.from||'').replace(/[^A-Z0-9]/g,'');if(S27.lobby)return openInvite(m.code,c);
+  Card.show({id:'iv'+PRE+c,title:nameOf(c),text:'invited you. It waits in Friends'})});
+if(new URLSearchParams(location.search).has('friends')){try{history.replaceState(null,'',location.pathname)}catch(e){}setTimeout(()=>fb.click(),1200)}
+{const _o=TAB_FN.online;TAB_FN.online=function(box){_o(box);sec(box,'Notifications');const [a,b,c]=pushState(),bt=c?mbtn(c,async()=>{await pushSet(!pushOn);buildMenu()}):el('b','pill','Off');row(box,a,b,bt)}}
+if(Net.ready)window.__onOnline();
+window.__social={invite,openInvite,pushState,pushSet,Card,get invs(){return invs},get friends(){return FR},add:(c,n)=>addFriend(c,n),get pushOn(){return pushOn}};
 }
 /* heals (shield potion / med kit), kill confirm sound, 1v1 score, mobile practice reset */
 {
@@ -6319,4 +6473,4 @@ const loadBar=$('lp');
 })();
 })();
 </script>
-<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.29.1 (build 70)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
+<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.30.0 (build 71)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
