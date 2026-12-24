@@ -1378,7 +1378,7 @@ body.locker #lbtoast{z-index:60!important}
     <p id="lbjoined"></p></div></div>
 </div>
 <div id="rot">rotate your phone sideways ↻</div>
-<div class="loading" id="loading"><small id="ldver">Version 2.33.0, build 76</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
+<div class="loading" id="loading"><small id="ldver">Version 2.33.1, build 77</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
   <div id="menu"><div class="card">
     <header><h1>LimeLite</h1><p><span id="resumehint">Paused.</span> Click Play to jump in.</p><button id="play" type="button" disabled>Loading…</button></header>
     <div id="menubody"></div>
@@ -2765,7 +2765,6 @@ addEventListener('keydown',e=>{
   if(menuOpen())return;
   keys[e.code]=true;
   if(e.code==='Space'||e.code==='Tab'||/^F([1-9]|10)$/.test(e.code))e.preventDefault();
-  if(e.code==='KeyH'&&started){shSide=-shSide;return}
   if(e.code==='Escape'){if(editing)cancelEdit();return}
   if(e.code==='Backspace'){if(RUL('dev'))clearAllPieces();return}
   if(!started)return;
@@ -2805,7 +2804,7 @@ document.addEventListener('pointerlockchange',()=>{
 /* =====================================================================
    MAIN UPDATE
    ===================================================================== */
-const camPos=new THREE.Vector3();let camDist=3.0,shoulder=.78,shSide=1,camCh=1.7,camFov=SET.fov,visPos=new THREE.Vector3();
+const camPos=new THREE.Vector3();let camDist=3.0,shoulder=.78,camCh=1.7,camFov=SET.fov,visPos=new THREE.Vector3();
 let slideLock=0;
 function startSlide(){
   if(P.sliding>0||!P.grounded)return;
@@ -3267,7 +3266,7 @@ window.__cd=()=>chestDelta();function chestDelta(){const out=new THREE.Vector3()
   const r=playerRoot.localToWorld(_chRef.clone());out.copy(w).sub(r)}catch(e){}return out}
 function updateCamera(dt){
   let aimMode=P.ads;
-  const tDist=(aimMode?1.7:2.7)*(SET.camDist||1),tSh=(aimMode?.4:.38)*(SET.camShoulder??1)*shSide;
+  const tDist=(aimMode?1.7:2.7)*(SET.camDist||1),tSh=(aimMode?.4:.38)*(SET.camShoulder??1);
   camDist+=(tDist-camDist)*(1-Math.exp(-dt*14));shoulder+=(tSh-shoulder)*(1-Math.exp(-dt*14));
   let tf=Math.min(SET.fov,RUL('fov')?999:FOVCAP);if(P.ads)tf*=(P.cur==='sniper'?.2:.78);
   camFov+=(tf-camFov)*(1-Math.exp(-dt*10));
@@ -4997,7 +4996,7 @@ function liftAfterPlace(p){
 }
 /* ---- lobby personality: rotating tips ---- */
 (()=>{
-  const TIPS=['Look up before you place a floor: it goes overhead, perfect for 90s.','Stairs not placing? Aim at a wall edge and they drop into your own tile.','Hold fire in build mode for turbo building.','Edit mode lets you cut windows and doors out of any piece.','Share your lobby code with a friend to 1v1 online.','Jump while building: pieces keep your level, so ramps still connect mid-air.','Press H in a match to swap shoulders.','Stand on stairs and your next piece builds from the top level.','Settings has a Dev\'s keybind preset if you play Fortnite-style.','Pieces placed on you push you up or let you phase out, so keep building.'];
+  const TIPS=['Look up before you place a floor: it goes overhead, perfect for 90s.','Stairs not placing? Aim at a wall edge and they drop into your own tile.','Hold fire in build mode for turbo building.','Edit mode lets you cut windows and doors out of any piece.','Share your lobby code with a friend to 1v1 online.','Jump while building: pieces keep your level, so ramps still connect mid-air.','Stand on stairs and your next piece builds from the top level.','Settings has a Dev\'s keybind preset if you play Fortnite-style.','Pieces placed on you push you up or let you phase out, so keep building.'];
   let i=Math.floor(Math.random()*TIPS.length),el=null;
   function show(){
     el=el||document.getElementById('lbtip');if(!el)return;
@@ -6091,6 +6090,11 @@ const talkBox=mk('div','talk');
 const showTalk=names=>{const t=names.join('\n');if(talkBox._t===t)return;talkBox._t=t;talkBox.textContent='';for(const n of names){const d=document.createElement('div');d.textContent=n;talkBox.appendChild(d)}};
 const addIce=async(p,c)=>{if(p.pc.remoteDescription)await p.pc.addIceCandidate(c);else p.wait.push(c)};
 const flush=async p=>{for(const c of p.wait.splice(0))await p.pc.addIceCandidate(c)};
+// less delay: ask for 10 ms packets instead of 20, keep almost nothing in the playback buffer and send voice ahead of other traffic
+const quick=d=>{let s=d.sdp;const m=/a=rtpmap:(\d+) opus\/48000/i.exec(s);if(!m)return d;
+  s=s.replace(/a=(max)?ptime:\d+\r\n/g,'').replace(new RegExp('a=fmtp:'+m[1]+' ([^\\r\\n]*)'),(_,v)=>'a=fmtp:'+m[1]+' '+v.replace(/;?minptime=\d+/,'').replace(/^;/,'')+';minptime=10\r\na=ptime:10');return{type:d.type,sdp:s}};
+const soon=rc=>{try{if('jitterBufferTarget' in rc)rc.jitterBufferTarget=0;else if('playoutDelayHint' in rc)rc.playoutDelayHint=0}catch(e){}};
+const first=async pc=>{for(const t of pc.getSenders())try{const q=t.getParameters();if(!q.encodings||!q.encodings.length)continue;for(const e of q.encodings){e.priority='high';e.networkPriority='high'}await t.setParameters(q)}catch(e){}};
 // my voice to one player
 async function speakTo(id){
   dropOut(id);const n=Math.random().toString(36).slice(2,10),pc=new RTCPeerConnection(ICE),p={pc,n,wait:[],retry:0};V.out.set(id,p);
@@ -6104,7 +6108,7 @@ async function hear(from,data,n){
   drop(from);const pc=new RTCPeerConnection(ICE),audio=document.createElement('audio');audio.autoplay=true;audio.playsInline=true;document.body.appendChild(audio);
   const p={pc,audio,n,wait:[]};V.peers.set(from,p);
   pc.onicecandidate=e=>{if(e.candidate)sig(from,'ice2',e.candidate.toJSON(),n)};
-  pc.ontrack=e=>{const st=e.streams[0]||new MediaStream([e.track]);audio.srcObject=st;p.meter=meter(st);const pr=audio.play();if(pr&&pr.catch)pr.catch(()=>{})};
+  pc.ontrack=e=>{soon(e.receiver);const st=e.streams[0]||new MediaStream([e.track]);audio.srcObject=st;p.meter=meter(st);const pr=audio.play();if(pr&&pr.catch)pr.catch(()=>{})};
   pc.onconnectionstatechange=()=>{if(pc.connectionState==='failed'&&V.peers.get(from)===p)drop(from)};
   await pc.setRemoteDescription(data);await flush(p);await pc.setLocalDescription(await pc.createAnswer());sig(from,'answer',pc.localDescription.toJSON(),n)}
 async function onRtc(from,k,data,n){
@@ -6112,7 +6116,7 @@ async function onRtc(from,k,data,n){
   try{
     const o=V.out.get(from),p=V.peers.get(from);
     if(k==='offer'){if(SET.voiceIn===false)sig(from,'deaf');else if(data&&data.type==='offer')await hear(from,data,n)}
-    else if(k==='answer'){if(o&&o.n===n){await o.pc.setRemoteDescription(data);await flush(o)}}
+    else if(k==='answer'){if(o&&o.n===n){await o.pc.setRemoteDescription(quick(data)).catch(()=>o.pc.setRemoteDescription(data));await flush(o);first(o.pc)}}
     else if(k==='ice'){if(p&&p.n===n)await addIce(p,data)}
     else if(k==='ice2'){if(o&&o.n===n)await addIce(o,data)}
     else if(k==='bye')drop(from);
@@ -6125,7 +6129,7 @@ const voiceOn=async()=>{
   if(!Net.hasPeers)return UI.toast('Voice works once someone is in your lobby');
   if(!navigator.mediaDevices||!window.RTCPeerConnection)return UI.toast('This browser has no voice chat support');
   if(V.asking)return;V.asking=true;
-  try{V.mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}
+  try{V.mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1,latency:0}})}
   catch(e){const n=e&&e.name;return UI.toast(n==='NotAllowedError'?'Mic blocked: allow it in the address bar and in your computer privacy settings':n==='NotFoundError'?'No microphone found':n==='NotReadableError'?'Another app is using your mic':'Could not start the mic ('+n+')')}
   finally{V.asking=false}
   V.on=true;V.meter=meter(V.mic);vbtn.textContent='MIC ON (N)';vbtn.classList.add('on');UI.toast('Voice on: players near you can hear you');watchMic(V.mic)};
@@ -6869,4 +6873,4 @@ const loadBar=$('lp');
 })();
 })();
 </script>
-<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.33.0 (build 76)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
+<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.33.1 (build 77)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
