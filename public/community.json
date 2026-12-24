@@ -5,6 +5,7 @@
     "options": ["Bots that fill empty queues", "More outfits", "A second map", "Weekend tournaments"]
   },
   "updates": [
+    { "v": "2.32", "date": "Dec 24", "items": ["Cleaner, lighter character model that fits every outfit", "Denim is the starting outfit now, the two old default outfits are gone"] },
     { "v": "2.31", "date": "Dec 24", "items": ["Ye Series: four new outfits that unlock after 10 hours of playing, see your progress in the locker"] },
     { "v": "2.30", "date": "Dec 24", "items": ["Invite friends to your party from the Friends page or the Invite button, online or offline", "Turn on notifications in Friends to hear about invites and friend requests when the game is closed", "On iPhone, add LimeLite to your Home Screen first", "Leaving the game for a moment on your phone no longer drops you from the party", "You hear voice chat even with your own mic off"] },
     { "v": "2.29", "date": "Dec 24", "items": ["The classic map is back, rebuilt to run as fast as possible", "Switch maps from the play panel or in Video settings, it only changes your own screen"] },
