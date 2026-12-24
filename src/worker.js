@@ -11,7 +11,7 @@ const FR_MAX = 25;
 const INV_TTL = 12 * 3600 * 1000; // an invite nobody answered is dropped after half a day
 const AWAY = 5 * 60 * 1000; // someone who drops out (a phone in a pocket) keeps their place in the party this long
 // these codes run the game. The key check at sign in makes sure it is really them
-const ADMINS = ["YKZ95K", "EMNHC3"];
+const ADMINS = ["YKZ95K", "EMNHC9"];
 const SITE = "https://limelite.chriszis.workers.dev";
 const codeOf = (id) => id.replace("limelite-yard-", "");
 const sha = async (t) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))].map((b) => b.toString(16).padStart(2, "0")).join("");
