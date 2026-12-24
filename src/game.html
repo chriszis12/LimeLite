@@ -1133,7 +1133,8 @@ body.inlobby #lbstats{top:calc(2vh + 58px)!important;color:rgba(8,26,8,.8)!impor
 #lobby#lobby#lobby#lobby #lbpanel .ph{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0;color:#fff;font:italic 800 clamp(16px,2.4vh,23px)/1.1 var(--ll-f);letter-spacing:.02em}
 #lobby#lobby#lobby#lobby #lbpanel .ph.p2{margin-top:5px;padding-top:12px;border-top:1px solid var(--p-line)}
 #lobby#lobby#lobby#lobby #lbrl{position:static!important;padding:2px 0!important;color:rgba(255,255,255,.66)!important;font:600 clamp(13px,1.8vh,17px)/1 var(--ll-f)!important;font-style:normal!important;letter-spacing:.01em!important;text-transform:none!important;text-decoration:underline;text-underline-offset:3px}
-#lobby#lobby#lobby#lobby #lbrl:hover{color:#fff!important}
+#lobby#lobby#lobby#lobby #lbrl:hover,#lbmap:hover{color:#fff!important}
+#lbmap{margin-left:auto;text-transform:none;padding:2px 0;background:none;border:0;cursor:pointer;color:rgba(255,255,255,.66);font:600 clamp(13px,1.8vh,17px)/1 var(--ll-f);letter-spacing:.01em;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 #lobby#lobby#lobby#lobby .sg{display:grid!important;grid-auto-flow:column;grid-auto-columns:1fr;gap:0!important;padding:4px!important;background:rgba(255,255,255,.07)!important;border-radius:4px!important}
 #lobby#lobby#lobby#lobby .sg .mchip,#lobby#lobby#lobby#lobby .sg .mchip:not(#lbrl){min-width:0!important;padding:clamp(6px,1vh,11px) 4px!important;background:none!important;color:rgba(255,255,255,.72)!important;box-shadow:none!important;transform:none!important;border-radius:3px!important;font:italic 800 clamp(15px,2.2vh,22px)/1 var(--ll-f)!important;text-align:center!important}
 #lobby#lobby#lobby#lobby .sg .mchip:hover{color:#fff!important;background:rgba(255,255,255,.07)!important}
@@ -1193,7 +1194,7 @@ body.paused #mhud,body.paused #prreset,body.paused #feed,body.paused #usep,body.
 @media (max-height:520px){
  #lobby#lobby#lobby#lobby #lbnav{gap:16px!important}#lobby#lobby#lobby#lobby #lbnav button{font-size:17px!important}
  #lobby#lobby#lobby#lobby #lbprof{font-size:14px!important;padding:3px 6px 3px 12px!important}#lobby#lobby#lobby#lobby #lbprof i{width:26px!important;height:26px!important;font-size:13px!important}
- body.inlobby #lbstats{top:52px!important}
+ body.inlobby #lbstats{display:none!important}
  #lobby#lobby#lobby#lobby #lbpanel{width:clamp(250px,33vw,320px)!important;bottom:2.5vh!important;padding:9px 12px 10px!important;gap:6px!important}
  #lobby#lobby#lobby#lobby #lbpanel .ph{font-size:15px}#lobby#lobby#lobby#lobby #lbpanel .ph.p2{margin-top:2px;padding-top:7px}
  #lobby#lobby#lobby#lobby #lbplay{padding:8px!important;font-size:27px!important}#lobby#lobby#lobby#lobby .sg{padding:3px!important}#lobby#lobby#lobby#lobby .sg .mchip,#lobby#lobby#lobby#lobby .sg .mchip:not(#lbrl){padding:6px 3px!important;font-size:15px!important}
@@ -1351,7 +1352,7 @@ body.locker #lbtoast{z-index:60!important}
     <p id="lbjoined"></p></div></div>
 </div>
 <div id="rot">rotate your phone sideways ↻</div>
-<div class="loading" id="loading"><small id="ldver">Version 2.28.1, build 68</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
+<div class="loading" id="loading"><small id="ldver">Version 2.29.0, build 69</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
   <div id="menu"><div class="card">
     <header><h1>LimeLite</h1><p><span id="resumehint">Paused.</span> Click Play to jump in.</p><button id="play" type="button" disabled>Loading…</button></header>
     <div id="menubody"></div>
@@ -1692,8 +1693,9 @@ function shapeGeometry(p,mat,plain){
     if(!plain&&!ramp&&mid===H)bar([T/2-.17,mid-.03,T/2],[T/2+.17,mid-.03,T/2],[0,0,.17],[0,.12,0],0,1.04)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P0,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(NR,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(UV,2));g.setAttribute('color',new THREE.Float32BufferAttribute(CO,3));g.setIndex(IX);return g}
 const _shapes=new Map();
-function geoFor(p,plain){const rd=rampDirOf(p),k=p.type+(p.o||'')+(p.type==='S'?p.dir||0:'')+':'+Array.from(cellsOf(p)).join('')+(plain?'-':p.mat);let g=_shapes.get(k);if(!g){g=shapeGeometry(p,p.mat,plain);_shapes.set(k,g)}return g}
+function geoFor(p,plain){const rd=rampDirOf(p),k=p.type+(p.o||'')+(p.type==='S'?p.dir||0:'')+':'+Array.from(cellsOf(p)).join('')+(plain===2?'~'+p.mat:plain?'-':p.mat);let g=_shapes.get(k);if(!g){g=shapeGeometry(p,p.mat,plain);_shapes.set(k,g)}return g}
 
+const meshGeo=p=>LITE?liteGeo(p):geoFor(p);
 function pieceKey(type,i,j,k,o){return type==='W'?`W${o}:${i},${j},${k}`:`${type}:${i},${j},${k}`}
 function pieceEdges(type,i,j,k,o,dir){
   const e=(a,x,y,z)=>`${a}:${x},${y},${z}`;
@@ -1747,8 +1749,8 @@ function makePiece(type,i,j,k,o,dir,mat){
 function pieceRebuild(p){
   for(const b of p.boxes)removeBox(b);
   p.boxes=computeBoxes(p).map(b=>{b.piece=p;return addBox(b)});
-  if(p.mesh)scene.remove(p.mesh); // shapes are shared, so nothing to free
-  p.mesh=new THREE.Mesh(geoFor(p),p.prog>=1?pieceMats[p.mat]:buildMats[p.mat]);p.mesh.position.set(p.i*T,p.k*H,p.j*T);scene.add(p.mesh);p.mesh.castShadow=p.mesh.receiveShadow=true;
+  if(p.mesh){p.mesh.layers.mask=1;scene.remove(p.mesh)} // shapes are shared, so nothing to free
+  p.mesh=new THREE.Mesh(meshGeo(p),p.prog>=1?matOf(p):matNew(p));p.mesh.position.set(p.i*T,p.k*H,p.j*T);scene.add(p.mesh);p.mesh.castShadow=p.mesh.receiveShadow=true;
 }
 function addPiece(p){
   pieces.set(p.key,p);for(const e of p.edges){let s=edgeMap.get(e);if(!s){s=new Set();edgeMap.set(e,s)}s.add(p)}
@@ -1759,7 +1761,7 @@ function removePiece(p,fx){
   for(const e of p.edges){const s=edgeMap.get(e);if(s){s.delete(p);if(!s.size)edgeMap.delete(e)}}
   for(const b of p.boxes)removeBox(b);
   if(fx)spawnDebris(p);
-  if(p.mesh){scene.remove(p.mesh);p.mesh=null}
+  if(p.mesh){p.mesh.layers.mask=1;scene.remove(p.mesh);p.mesh=null}
   if(editing&&editing.piece===p)cancelEdit();
 }
 function staticGround(c){return false;
@@ -1795,7 +1797,7 @@ const debrisGeo=(()=>{const o={};for(const [k,l] of Object.entries({wood:[[1.5,.
 function spawnDebris(p){
   const b=pieceBounds(p),cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2,cz=(b.z0+b.z1)/2;
   for(let n=0;n<10;n++){
-    const m=new THREE.Mesh(debrisGeo[p.mat][n%3],pieceMats[p.mat]);m.rotation.set(Math.random()*6,Math.random()*6,0);
+    const m=new THREE.Mesh(debrisGeo[p.mat][n%3],matOf(p));m.rotation.set(Math.random()*6,Math.random()*6,0);
     m.position.set(lerp(b.x0,b.x1,Math.random()),lerp(b.y0,b.y1,Math.random()),lerp(b.z0,b.z1,Math.random()));
     m.scale.setScalar(.8+Math.random()*.6);scene.add(m);
     debris.push({m,v:new THREE.Vector3((Math.random()-.5)*5+(m.position.x-cx),Math.random()*4+1,(Math.random()-.5)*5+(m.position.z-cz)),t:1.2+Math.random()*.6,r:new THREE.Vector3(Math.random()*6,Math.random()*6,0)});
@@ -2197,7 +2199,7 @@ function updatePieces(dt){
       const dur=MAT[p.mat].time;const nprog=Math.min(1,(now-p.t0)/dur);
       const before=p.prog;p.prog=nprog;
       const full=p.maxHp;p.hp=Math.min(full,Math.max(p.hp,0)+full*0.9*(nprog-before)*(1));
-      if((nprog>=1||now-p.t0>.15)&&p.mesh&&p.mesh.material!==pieceMats[p.mat]){p.mesh.material=pieceMats[p.mat]}if(nprog>=1)p.hp=Math.min(p.hp,full)
+      if((nprog>=1||now-p.t0>.15)&&p.mesh&&p.mesh.material!==matOf(p)){p.mesh.material=matOf(p)}if(nprog>=1)p.hp=Math.min(p.hp,full)
     }
     if(p.hitT>0)p.hitT-=dt;
     if(p.mesh&&(p.pop||p.hitT>0||p._sc)){ // snaps into place with a little overshoot, and shudders when hit
@@ -2630,7 +2632,8 @@ function hudInit(){
   updateBuildKeys();
   HUDapi.onMapDraw=drawMinimap;
   try{const dm=[],g0=new THREE.BoxGeometry(.01,.01,.01);
-    for(const m of [...Object.values(pieceMats),...Object.values(buildMats),ghostMat.ok,ghostMat.bad,...Object.values(EM)]){const o=new THREE.Mesh(g0,m);o.frustumCulled=false;o.position.set(P.pos.x,P.pos.y+1,P.pos.z);scene.add(o);dm.push(o)}
+    for(const m of [...Object.values(LITE?litePiece:pieceMats),...Object.values(LITE?liteBuild:buildMats),ghostMat.ok,ghostMat.bad,...Object.values(EM)]){const o=new THREE.Mesh(g0,m);o.frustumCulled=false;o.position.set(P.pos.x,P.pos.y+1,P.pos.z);scene.add(o);dm.push(o)}
+    if(LITE){const o=new THREE.InstancedMesh(debrisGeo.wood[0],litePiece.wood,1);o.frustumCulled=false;scene.add(o);dm.push(o)}
     renderer.render(scene,camera);for(const o of dm)scene.remove(o);g0.dispose()}catch(e){}
   try{const d=win.document;
     // anchor HUD groups to screen corners (fortnite style) instead of one centred 16:9 box
@@ -3795,7 +3798,7 @@ function hostStart(mode){
 let lobBlob=null;
 function showLobby(){
   S27.lobby=true;document.body.classList.add('inlobby');$('lobby').style.display='block';$('lbbg').style.display='block';
-  $('hudframe').style.visibility='hidden';ghost.visible=false;if(worldGroup)worldGroup.visible=false;if(skyGroup)skyGroup.visible=false;renderer.setClearColor(0x000000,0);
+  $('hudframe').style.visibility='hidden';ghost.visible=false;if(worldGroup)worldGroup.visible=false;if(skyGroup)skyGroup.visible=false;clearSky();
   layoutLobby();
   if(!lobBlob){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,4,64,64,62);g.addColorStop(0,'rgba(0,0,0,.6)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,128,128);
     lobBlob=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));lobBlob.rotation.x=-Math.PI/2;lobBlob.position.y=.01;scene.add(lobBlob)}
@@ -3803,7 +3806,7 @@ function showLobby(){
 function hideLobby(){
   $('lbplaytab').click();if(camera.view)camera.clearViewOffset(); // leave the locker or community page first
   S27.lobby=false;document.body.classList.remove('inlobby');$('lobby').style.display='none';$('lbbg').style.display='none';
-  if(worldGroup)worldGroup.visible=true;if(skyGroup)skyGroup.visible=true;renderer.setClearColor(0xe07a3c,1);$('hudframe').style.visibility='visible';if(lobBlob)lobBlob.visible=false;hideLobAvatars();
+  if(worldGroup)worldGroup.visible=true;if(skyGroup)skyGroup.visible=true;clearSky();$('hudframe').style.visibility='visible';if(lobBlob)lobBlob.visible=false;hideLobAvatars();
   camera.fov=SET.fov;camera.updateProjectionMatrix()}
 const _lobR=new Map(),_rc=new THREE.Raycaster(),_pl=new THREE.Plane(new THREE.Vector3(0,1,0),0),_hv=new THREE.Vector3();
 function lobbyAvatars(dt,L,ax,ay,offs){
@@ -3898,14 +3901,14 @@ function applyUiSettings(){try{SND.setVol(SET.mute?0:(SET.volume??.8));applyQual
 /* ---- per-frame driver ---- */
 let _charSh=false;
 function frame(dt,now){
-  resize();setMood(S27.lobby?'lobby':'game');
+  resize();setMood(S27.lobby?'lobby':LITE?'classic':'game');
   if(S27.lobby&&modelReady){lobbyFrame(dt)}
   else{
     if(modelReady){update(dt);footsteps(dt);Net.tick(dt,now);sunFollow();Rep.frame(dt,now);Touch.tick()}
   }
   if(skyGroup)skyGroup.position.copy(camera.position);
   if(modelReady&&!_charSh){_charSh=true;charModel.traverse(o=>{if(o.isMesh||o.isSkinnedMesh)o.castShadow=true});for(const k in weaponMeshes)weaponMeshes[k].traverse(o=>{if(o.isMesh)o.castShadow=true})}
-  FXP.tick(dt);
+  FXP.tick(dt);Batch.sync();
   qualityTick(dt*1000);
   renderer.render(scene,camera);
 }
@@ -3917,7 +3920,7 @@ function frame(dt,now){
 let worldGroup=null;
 const SUNDIR=new THREE.Vector3(.82,.52,-.24).normalize();
 // one set of lights for the match and one for the lobby, which has its own studio look
-const MOOD={game:{h:0xffb887,g:0x8a5a34,hi:2.05,s:0xffa04e,si:3.5,r:0xffb08a,ri:1.05,rp:[-40,26,16]},lobby:{h:0xa7b0ff,g:0x8a7650,hi:1.15,s:0xfff0da,si:2.7,r:0x8fb2ff,ri:.75,rp:[-30,26,-40]}};
+const MOOD={classic:{h:0xa7b0ff,g:0x8a7650,hi:1.15,s:0xfff0da,si:2.7,r:0x8fb2ff,ri:.75,rp:[-30,26,-40]},game:{h:0xffb887,g:0x8a5a34,hi:2.05,s:0xffa04e,si:3.5,r:0xffb08a,ri:1.05,rp:[-40,26,16]},lobby:{h:0xa7b0ff,g:0x8a7650,hi:1.15,s:0xfff0da,si:2.7,r:0x8fb2ff,ri:.75,rp:[-30,26,-40]}};
 let _mood='',rimSun=null;
 function setMood(k){if(_mood===k)return;_mood=k;const m=MOOD[k];hemi.color.setHex(m.h);hemi.groundColor.setHex(m.g);hemi.intensity=m.hi;sun.color.setHex(m.s);sun.intensity=m.si;rimSun.color.setHex(m.r);rimSun.intensity=m.ri;rimSun.position.set(...m.rp);
   if(k==='lobby'){sun.position.set(40,70,25);sun.target.position.set(0,0,0);sun.target.updateMatrixWorld()}}
@@ -3930,10 +3933,9 @@ function setMood(k){if(_mood===k)return;_mood=k;const m=MOOD[k];hemi.color.setHe
   for(const k in pieceMats){pieceMats[k].shadowSide=THREE.DoubleSide;groundShade(pieceMats[k])}
   // the preview sits exactly on finished builds, so pull it slightly forward to stop the flicker
   for(const m of [ghostMat.ok,ghostMat.bad]){m.polygonOffset=true;m.polygonOffsetFactor=-2;m.polygonOffsetUnits=-4}
-  scene.fog={isFog:true,name:'',color:new THREE.Color(0xf0843c),near:30,far:330};
 }
 function sunFollow(){const tx=Math.round(P.pos.x),tz=Math.round(P.pos.z);
-  sun.target.position.set(tx,0,tz);sun.position.set(tx+SUNDIR.x*90,SUNDIR.y*90,tz+SUNDIR.z*90);sun.target.updateMatrixWorld()}
+  sun.target.position.set(tx,0,tz);const d=LITE?LSUN:SUNDIR;sun.position.set(tx+d.x*90,d.y*90,tz+d.z*90);sun.target.updateMatrixWorld()}
 
 let skyGroup=null;
 /* Sunset sky: two ready made pictures. One dome has the gradient, the sun and the thin clouds, the other the purple cloud
@@ -3949,7 +3951,7 @@ function makeSkyGroup(){
   if(!window.__SAFE){const bank=new THREE.Mesh(new THREE.SphereGeometry(510,48,12,0,Math.PI*2,Math.PI/2-SKY_E1,SKY_E1-SKY_E0),skyMat('tex/clouds'+q+'.webp',1));bank.renderOrder=-9;bank.frustumCulled=false;
     bank.onBeforeRender=()=>{bank.rotation.y=(performance.now()/1000)*.0016%(Math.PI*2)};g.add(bank)}
   scene.add(g);return g}
-canvas.addEventListener('webglcontextrestored',()=>setTimeout(()=>renderer.setClearColor(S27.lobby?0x000000:0xe07a3c,S27.lobby?0:1),50));
+canvas.addEventListener('webglcontextrestored',()=>setTimeout(()=>{clearSky();Batch.drop()},50));
 // if a phone went down during the first seconds of a match, the next visit starts without the extras
 try{window.__SAFE=!!window.__TOUCH&&localStorage.getItem('ll_risk')==='1'}catch(e){}
 {let t=0;const clr=()=>{try{localStorage.removeItem('ll_risk')}catch(e){}};
@@ -3957,7 +3959,7 @@ try{window.__SAFE=!!window.__TOUCH&&localStorage.getItem('ll_risk')==='1'}catch(
   addEventListener('pagehide',()=>{if(!window.__SAFE)clr()})}
 
 /* the country around the arena: a grass plain, rocky hills and trees. Only scenery, nobody can get there */
-function makeLand(){
+function makeLand(root){
   const g=new THREE.Group();let s=41;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
   const wob=(a,f,o)=>Math.sin(a*f+o)+.5*Math.sin(a*f*2.3+o*1.7)+.25*Math.sin(a*f*4.9+o*3.1);
   const G0=-7,hill=(a,r)=>{const k=Math.max(0,Math.min(1,(r-120)/70)),e=k*k*(3-2*k),pl=16+9*wob(a,3,1)+7*wob(a,7,4);
@@ -3984,7 +3986,7 @@ function makeLand(){
     for(let i=0;i<n;i++){let a=rnd()*Math.PI*2,r=i%3?168+rnd()*70:78+rnd()*70;if(kind&&i%2)r=80+rnd()*60;const z=(kind?1.2:1.15)+rnd()*1.1+(r>160?.5:0);dm.position.set(Math.sin(a)*r,hill(a,r)-.3,Math.cos(a)*r);if(Math.max(Math.abs(dm.position.x),Math.abs(dm.position.z))<WORLD+9)dm.position.multiplyScalar(1.35).setY(G0-.2);dm.rotation.set(0,rnd()*7,0);dm.scale.set(z,z*(.9+rnd()*.35),z);dm.updateMatrix();sl[Math.floor(a/(Math.PI*2)*SL)%SL].push(dm.matrix.clone())}
     for(const l of sl){if(!l.length)continue;const m=new THREE.InstancedMesh(o,mat,l.length);l.forEach((q,i)=>m.setMatrixAt(i,q));if(m.computeBoundingSphere)m.computeBoundingSphere();else m.frustumCulled=false;trees.add(m)}}
   setInterval(()=>{trees.visible=SET.skyFx!==false},1000);
-  worldGroup.add(g);return g}
+  root.add(g);return g}
 function floorTexture(){
   const c=document.createElement('canvas');c.width=c.height=window.__TOUCH?512:1024;const x=c.getContext('2d');x.scale(c.width/1024,c.width/1024);
   let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647,N=1024;
@@ -4024,14 +4026,13 @@ function propMats(){
   if(!_steel){_steel=steelTexture();_stone=new THREE.MeshStandardMaterial({map:_steel,color:0xe6dccb,roughness:.85,metalness:.05});groundShade(_stone);
     _stone.userData.edge=new THREE.LineBasicMaterial({color:0x2b3342,transparent:true,opacity:.55})}
   return _stone}
-function rampAt(ox,oz,th){ // low end at (ox,oz), rises toward local +x, rotated th
-  const {W:Wr,L:Lr,H:Hr,N}=RAMP,D=Lr/N,SH=Hr/N,boxes=[];
-  for(let s=0;s<N;s++)boxes.push({x0:s*D,x1:(s+1)*D,z0:-Wr/2,z1:Wr/2,y0:0,y1:(s+1)*SH});
-  const g=new THREE.Group();g.position.set(ox,0,oz);g.rotation.y=th;worldGroup.add(g);
+const rampBoxes=()=>{const {W:w,L:l,H:h,N}=RAMP;return Array.from({length:N},(_,s)=>({x0:s*l/N,x1:(s+1)*l/N,z0:-w/2,z1:w/2,y0:0,y1:(s+1)*h/N}))};
+function rampAt(root,ox,oz,th){ // low end at (ox,oz), rises toward local +x, rotated th
+  const {W:Wr,L:Lr,H:Hr}=RAMP,boxes=rampBoxes();
+  const g=new THREE.Group();g.position.set(ox,0,oz);g.rotation.y=th;root.add(g);
   const steel=steelTexture();
   const m=new THREE.Mesh(boxesGeometry(boxes),new THREE.MeshStandardMaterial({map:steel,color:0xffffff,roughness:.5,metalness:.1}));
   m.castShadow=m.receiveShadow=true;g.add(m);
-  for(const b of boxes)addBox(wbox(b,th,ox,oz));
   const railM=new THREE.MeshStandardMaterial({color:0xb7bfcc,roughness:.35,metalness:.45}),neon=new THREE.MeshBasicMaterial({color:0x39d0ff});
   const len=Math.hypot(Lr,Hr),ang=Math.atan2(Hr,Lr);
   for(const zz of [-Wr/2,Wr/2]){
@@ -4047,13 +4048,18 @@ function solidAt(x0,x1,z0,z1,h){ // stone block (cube / wall) with collision and
 const cubeAt=(i,j,n)=>solidAt(i*T,(i+1)*T,j*T,(j+1)*T,(n||1)*H);
 const wallX=(i,j)=>solidAt(i*T,(i+1)*T,(j+.5)*T-.35,(j+.5)*T+.35,H);
 const wallZ=(i,j)=>solidAt((i+.5)*T-.35,(i+.5)*T+.35,j*T,(j+1)*T,H);
-function buildProps(){
+const RAMPS=[[0,T/2,0],[0,T/2,Math.PI]];
+function buildProps(root){
   // centre: a V of two ramps in one row, low ends meeting in the middle, climbing outward left and right
   // grid-aligned ramps; their high edges are build anchors
-  rampAt(0,T/2,0);rampAt(0,T/2,Math.PI);
+  for(const r of RAMPS)rampAt(root,...r);
 }
 function layoutWorld(){
   worldGroup=new THREE.Group();scene.add(worldGroup);
+  for(const [x,z,a] of RAMPS)for(const b of rampBoxes())addBox(wbox(b,a,x,z));
+  applyMap();clearSky();
+}
+function sunsetArena(root){
   const S=WORLD;
   const ft=floorTexture();ft.repeat.set(2*S/T,2*S/T);const off=1-((S/T)%1);ft.offset.set(off,off);
   const floor=new THREE.Mesh(new THREE.PlaneGeometry(2*S,2*S),new THREE.MeshStandardMaterial({map:ft,color:0xffcf98,roughness:.92,metalness:0}));
@@ -4063,19 +4069,115 @@ function layoutWorld(){
     `#include <map_fragment>
     {float n=sin(vFl.x*.11+1.7*sin(vFl.y*.07))*sin(vFl.y*.13+1.3*sin(vFl.x*.09));diffuseColor.rgb*=1.+.10*n;diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.25,.98,.72),smoothstep(.1,.9,n)*.6);
      vec2 e=abs(vFl)/${S.toFixed(1)};diffuseColor.rgb*=1.-.18*smoothstep(.55,1.,max(e.x,e.y));}`)};
-  floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;worldGroup.add(floor);
+  floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;root.add(floor);
   const body=new THREE.Mesh(new THREE.BoxGeometry(2*S,6,2*S),new THREE.MeshStandardMaterial({color:0x6b4229,roughness:.95}));
-  body.position.y=-3.02;worldGroup.add(body);
+  body.position.y=-3.02;root.add(body);
   const trimM=new THREE.MeshStandardMaterial({color:0xcdb893,roughness:.8});
-  for(const [w,d,x,z] of [[2*S,.7,0,S-.35],[2*S,.7,0,-S+.35],[.7,2*S,S-.35,0],[.7,2*S,-S+.35,0]]){const t=new THREE.Mesh(new THREE.PlaneGeometry(w,d),trimM);t.rotation.x=-Math.PI/2;t.position.set(x,.012,z);worldGroup.add(t)}
-  buildProps();makeLand();
-  skyGroup=makeSkyGroup();renderer.setClearColor(0xe07a3c,1);
+  for(const [w,d,x,z] of [[2*S,.7,0,S-.35],[2*S,.7,0,-S+.35],[.7,2*S,S-.35,0],[.7,2*S,-S+.35,0]]){const t=new THREE.Mesh(new THREE.PlaneGeometry(w,d),trimM);t.rotation.x=-Math.PI/2;t.position.set(x,.012,z);root.add(t)}
+  buildProps(root);makeLand(root);
 }
+
+
+/* ---------------- classic map, made to run fast ----------------
+   Same arena, same ramps, same collisions as the sunset map. Every player picks the map for their own screen.
+   The light is worked out once and stored in the vertices, so nothing is lit per pixel: no shadows, no fog, no trees and
+   no see-through fences. Builds use simple shapes, and all builds of one shape are drawn together. */
+let LITE=false,mapGroup=null;const mapParts={},liteSky={};
+const LSUN=new THREE.Vector3(.42,.78,.3).normalize();
+const bake=(()=>{const h=new THREE.Color(0xa7b0ff),g=new THREE.Color(0x8a7650),s=new THREE.Color(0xfff0da),o=new THREE.Color();
+  return(x,y,z)=>{const d=Math.max(0,x*LSUN.x+y*LSUN.y+z*LSUN.z)*2.7/Math.PI;o.copy(g).lerp(h,y*.5+.5).multiplyScalar(1.75/Math.PI);o.r+=s.r*d;o.g+=s.g*d;o.b+=s.b*d;return o}})();
+const litePiece={},liteBuild={};
+for(const k of MATS){litePiece[k]=new THREE.MeshBasicMaterial({map:matTex[k],vertexColors:true});
+  liteBuild[k]=new THREE.MeshBasicMaterial({map:matTex[k],vertexColors:true,color:new THREE.Color(.8,1.5,2.6),transparent:true,opacity:.8})}
+const matOf=p=>(LITE?litePiece:pieceMats)[p.mat],matNew=p=>(LITE?liteBuild:buildMats)[p.mat];
+const _liteGeo=new Map();
+function liteGeo(p){
+  const src=geoFor(p,2);let g=_liteGeo.get(src);if(g)return g;
+  g=src.clone();const n=g.attributes.normal,c=g.attributes.color,q=g.attributes.position;
+  for(let i=0;i<c.count;i++){const l=bake(n.getX(i),n.getY(i),n.getZ(i)),k=c.getX(i)*(.8+.2*Math.min(1,Math.max(0,q.getY(i)/H)));c.setXYZ(i,l.r*k,l.g*k,l.b*k)}
+  g.deleteAttribute('normal');_liteGeo.set(src,g);return g}
+// finished builds that are not moving are taken out of the scene and drawn as one batch per shape and material
+const Batch=(()=>{
+  const sets=new Map(),m4=new THREE.Matrix4();let last=0;
+  const drop=()=>{for(const s of sets.values()){scene.remove(s.im);s.im.dispose()}sets.clear();last=0;for(const p of pieces.values()){p._bm=null;if(p.mesh)p.mesh.layers.mask=1}};
+  const sync=()=>{
+    if(!LITE)return;let n=0,dirty=false;
+    for(const p of pieces.values()){const m=p.mesh,on=!!m&&m.visible&&!p.pop&&!p._sc&&!(p.hitT>0)&&m.material===litePiece[p.mat];if(on)n++;
+      if((on?m:null)!==(p._bm||null)){p._bm=on?m:null;dirty=true}if(m)m.layers.mask=on?0:1}
+    if(!dirty&&n===last)return;last=n;
+    for(const s of sets.values())s.n=0;
+    for(const p of pieces.values()){if(!p._bm)continue;const g=p._bm.geometry,k=g.uuid+p.mat;let s=sets.get(k);if(!s)sets.set(k,s={l:[],n:0,im:null,g,m:litePiece[p.mat]});s.l[s.n++]=p}
+    for(const s of sets.values()){
+      if(!s.im||s.im.instanceMatrix.count<s.n){if(s.im){scene.remove(s.im);s.im.dispose()}s.im=new THREE.InstancedMesh(s.g,s.m,Math.max(16,s.n*2));s.im.frustumCulled=false;scene.add(s.im)}
+      s.l.length=s.n;s.im.count=s.n;s.im.visible=s.n>0;for(let i=0;i<s.n;i++){const p=s.l[i];s.im.setMatrixAt(i,m4.makeTranslation(p.i*T,p.k*H,p.j*T))}s.im.instanceMatrix.needsUpdate=true}};
+  return{sync,drop,sets}})();
+// everything that stands still goes into one mesh
+function liteArena(){
+  const P0=[],C0=[],S=WORLD,c=new THREE.Color();
+  const quad=(q,hex,flat)=>{const [a,b,d]=q,ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=d[0]-a[0],vy=d[1]-a[1],vz=d[2]-a[2];let x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;const l=Math.hypot(x,y,z)||1;
+    c.setHex(hex);if(!flat){const k=bake(x/l,y/l,z/l);c.r*=k.r;c.g*=k.g;c.b*=k.b}
+    for(const i of q.length===4?[0,1,2,0,2,3]:[0,1,2]){P0.push(...q[i]);C0.push(c.r,c.g,c.b)}};
+  const box=(x0,x1,y0,y1,z0,z1,hex,flat)=>{quad([[x0,y1,z0],[x0,y1,z1],[x1,y1,z1],[x1,y1,z0]],hex,flat);
+    quad([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],hex,flat);quad([[x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0]],hex,flat);
+    quad([[x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1]],hex,flat);quad([[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0]],hex,flat)};
+  // the two ramps in the middle
+  const {W:Wr,L:Lr,H:Hr,N}=RAMP,z0=T/2-Wr/2,z1=T/2+Wr/2,D=Lr/N,U=Hr/N;
+  for(const s of [1,-1]){const f=(x,y,z)=>[s*x,y,z],q=(a,hex,flat)=>quad(s>0?a:a.slice().reverse(),hex,flat);
+    for(let i=0;i<N;i++){const a=i*D,b=a+D,y=i*U,t=y+U;
+      q([f(a,y,z1),f(a,t,z1),f(a,t,z0),f(a,y,z0)],0x5f76a4);q([f(a,t,z0),f(a,t,z1),f(b,t,z1),f(b,t,z0)],0x8b9dbe);
+      q([f(a,0,z1),f(b,0,z1),f(b,t,z1),f(a,t,z1)],0x5580cc);q([f(b,0,z0),f(a,0,z0),f(a,t,z0),f(b,t,z0)],0x5580cc)}
+    q([f(Lr,0,z1),f(Lr,0,z0),f(Lr,Hr,z0),f(Lr,Hr,z1)],0x5580cc);
+    for(const z of [z0,z1]){const w=.07,h=.1,Y=Hr+U*.6;q([f(0,U*.6,z-w),f(0,U*.6,z+w),f(Lr,Y,z+w),f(Lr,Y,z-w)],0x9fe4ff,1);for(const e of [-w,w]){const a=[f(0,U*.6-h*2,z+e),f(Lr,Y-h*2,z+e),f(Lr,Y,z+e),f(0,U*.6,z+e)];q(e>0?a:a.reverse(),0x6cb9dd,1)}}}
+  // edge of the arena: a low bright curb, one rail and four tall posts
+  const L=0x9fdc5f,R=0xcfff8a;
+  for(const e of [-S,S]){box(-S,S,0,.35,e-.12,e+.12,L,1);box(e-.12,e+.12,0,.35,-S,S,L,1);box(-S,S,5,5.09,e-.04,e+.04,L,1);box(e-.04,e+.04,5,5.09,-S,S,L,1);
+    for(const g of [-S,S])box(e-.4,e+.4,0,26,g-.4,g+.4,R,1);
+    for(let i=1;i<8;i++){const a=-S+i*S/4;box(a-.05,a+.05,0,5,e-.05,e+.05,L,1);box(e-.05,e+.05,0,5,a-.05,a+.05,L,1)}}
+  box(-S,S,-6,-.05,-S,S,0x2c313c);
+  return liteMesh(P0,C0)}
+const liteFlat=new THREE.MeshBasicMaterial({vertexColors:true});
+function liteMesh(P0,C0){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P0,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C0,3));return new THREE.Mesh(g,liteFlat)}
+// spawn circles and the centre mark, as solid lines on the floor
+function liteMarks(){
+  const P0=[],C0=[],c=new THREE.Color(),ring=(z,r,w,hex)=>{c.setHex(hex);for(let i=0,n=40;i<n;i++){const a=i/n*TAU,b=(i+1)/n*TAU,p=(t,q)=>[Math.sin(t)*q,.03,z+Math.cos(t)*q],q=[p(a,r-w),p(a,r),p(b,r),p(b,r-w)];for(const k of [0,1,2,0,2,3]){P0.push(...q[k]);C0.push(c.r,c.g,c.b)}}};
+  for(const [z,k] of [[26,0x5b93cf],[-26,0xcf6658]]){ring(z,7,.45,k);ring(z,3.85,.45,k)}
+  ring(0,10,.4,0xd8c7a0);ring(0,4,.4,0xc2b08a);return liteMesh(P0,C0)}
+function liteFloor(){
+  const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+  for(let a=0;a<2;a++)for(let b=0;b<2;b++){const v=(rnd()-.5)*12,X=a*256,Y=b*256;x.fillStyle=`rgb(${141+v|0},${125+v|0},${91+v|0})`;x.fillRect(X,Y,256,256);
+    x.lineWidth=2;x.strokeStyle='rgba(255,246,220,.16)';x.beginPath();x.moveTo(X+8,Y+248);x.lineTo(X+8,Y+8);x.lineTo(X+248,Y+8);x.stroke();x.strokeStyle='rgba(30,22,10,.18)';x.beginPath();x.moveTo(X+248,Y+8);x.lineTo(X+248,Y+248);x.lineTo(X+8,Y+248);x.stroke()}
+  for(let i=0;i<6000;i++){x.fillStyle=rnd()<.5?'rgba(0,0,0,.05)':'rgba(255,240,200,.05)';x.fillRect(rnd()*512,rnd()*512,1+rnd()*2,1+rnd()*2)}
+  x.strokeStyle='rgba(50,40,24,.55)';x.lineWidth=3;x.beginPath();x.moveTo(256,0);x.lineTo(256,512);x.moveTo(0,256);x.lineTo(512,256);x.stroke();x.strokeStyle='rgba(30,22,10,.55)';x.lineWidth=5;x.strokeRect(2,2,508,508);
+  const t=new THREE.CanvasTexture(c),S=WORLD,off=1-((S/T)%1);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=window.__TOUCH?2:4;t.repeat.set(2*S/T,2*S/T);t.offset.set(off,off);
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(2*S,2*S),new THREE.MeshBasicMaterial({map:t,color:bake(0,1,0).clone().multiplyScalar(.92)}));m.rotation.x=-Math.PI/2;return m}
+// the purple night sky is a small dome with a colour in every corner. Drawn last, so only where the sky shows
+function makeLiteSky(){
+  const g=new THREE.SphereGeometry(500,28,16),q=g.attributes.position,k=[],a=new THREE.Color(),lo=new THREE.Color(0x7434cc),mid=new THREE.Color(0x4a23a0),hi=new THREE.Color(0x150d3a);
+  for(let i=0;i<q.count;i++){const x=q.getX(i)/500,y=q.getY(i)/500,z=q.getZ(i)/500,n=.5+.5*Math.sin(x*3.1+1.3*Math.sin(z*2.7+1))*Math.cos(z*2.9+y*3+1.1*Math.sin(x*2.3)),e=Math.max(0,y);
+    a.copy(lo).lerp(mid,Math.min(1,e*2.6)).lerp(hi,Math.min(1,e*.95)).lerp(hi,(1-n)*.6);k.push(a.r,a.g,a.b)}
+  g.setAttribute('color',new THREE.Float32BufferAttribute(k,3));
+  const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide,depthWrite:false,fog:false,toneMapped:false}));m.renderOrder=50;m.frustumCulled=false;scene.add(m);return m}
+
+const mapFog={isFog:true,name:'',color:new THREE.Color(0xf0843c),near:30,far:330};
+const clearSky=()=>renderer.setClearColor(S27.lobby?0x000000:LITE?0x3a1d80:0xe07a3c,S27.lobby?0:1);
+/* put up the map the player picked. Each one is only built when it is needed, so the other one costs no memory */
+function applyMap(){
+  const lite=SET.map==='classic',id=lite?'classic':'sunset',first=!mapGroup;if(!first&&lite===LITE)return;
+  LITE=lite;if(mapGroup)mapGroup.visible=false;if(skyGroup)skyGroup.visible=false;
+  let m=mapParts[id];if(!m){m=mapParts[id]={g:new THREE.Group()};worldGroup.add(m.g);
+    if(lite){const a=liteFloor(),b=liteArena();m.g.add(a,b);m.sky=makeLiteSky()}else{sunsetArena(m.g);m.sky=makeSkyGroup()}
+    m.g.updateMatrixWorld(true);if(lite)m.g.traverse(o=>{o.matrixAutoUpdate=false})}
+  mapGroup=m.g;mapGroup.visible=true;skyGroup=m.sky;skyGroup.visible=SET.skyFx!==false&&!S27.lobby;
+  scene.fog=lite?null:mapFog;if(!first)clearSky();
+  Batch.drop();for(const p of pieces.values())if(p.mesh){const fin=p.mesh.material===pieceMats[p.mat]||p.mesh.material===litePiece[p.mat];p.mesh.geometry=meshGeo(p);p.mesh.material=fin?matOf(p):matNew(p)}
+  if(MODES.dress)MODES.dress();
+  applyQuality()}
+window.__setMap=k=>{SET.map=k==='classic'?'classic':'sunset';saveSettings();applyMap()};
 
 /* ---------------- adaptive quality + sky/lobby switching ---------------- */
 const Q={ema:16,slow:0,level:window.__TOUCH?2:0,off:!!window.__noAdapt};
 function applyQuality(){
-  const want=SET.shadows!==false&&Q.level<2;
+  const want=SET.shadows!==false&&Q.level<2&&!LITE;
   if(renderer.shadowMap.enabled!==want){renderer.shadowMap.enabled=want;sun.castShadow=want;scene.traverse(o=>{if(o.material){const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>m.needsUpdate=true)}})}
   const pr=Math.max(.4,Math.min(2,(Q.level>=3?1:Math.min(devicePixelRatio,window.__TOUCH?1.25:1.5))*(SET.resScale||1)));if(renderer.getPixelRatio()!==pr){renderer.setPixelRatio(pr);renderer.setSize(canvas.clientWidth,canvas.clientHeight,false)}
 }
@@ -4481,7 +4583,7 @@ const PRESETS={
 };
 window.LimeLitePresets=PRESETS;
 const NEWSET={camDist:1,camShoulder:1,crosshair:true,hitMarkers:true,dmgNumbers:true,hurtFx:true,killFeed:true,wheelSwap:true,toggleAds:false,
-  quality:'auto',resScale:1,brightness:1,vSfx:1,vStep:1,vHit:1,touchSens:1,touchScale:1,touchOpacity:.9,haptics:true,tapFire:false,hudStyle:'classic',charStyle:'default',hair:'brown',lan:false,quickPlace:false};
+  quality:'auto',resScale:1,brightness:1,vSfx:1,vStep:1,vHit:1,touchSens:1,touchScale:1,touchOpacity:.9,haptics:true,tapFire:false,map:'sunset',hudStyle:'classic',charStyle:'default',hair:'brown',lan:false,quickPlace:false};
 for(const k in NEWSET){if(DEF_SET[k]===undefined)DEF_SET[k]=NEWSET[k];if(SET[k]===undefined)SET[k]=NEWSET[k]}
 
 const presetBinds=id=>{const o=JSON.parse(JSON.stringify(DEF_BINDS));const p=(PRESETS[id]||{}).binds||{};for(const a in p)o[a]=p[a].slice();return o};
@@ -4971,7 +5073,7 @@ const GFX=(()=>{
     return 'auto'};
   G.gpuName=()=>{try{const gl=renderer.getContext(),x=gl.getExtension('WEBGL_debug_renderer_info');return x?String(gl.getParameter(x.UNMASKED_RENDERER_WEBGL)).replace(/ANGLE \(|\)$/g,'').slice(0,60):'unknown GPU'}catch(e){return 'unknown GPU'}};
   if(!Store.get('ll_gfx')){Store.set('ll_gfx','1')}   // first play stays on Auto graphics (adaptive quality)
-  const _ags=applyGameSettings;applyGameSettings=function(){_ags();try{G.apply()}catch(e){}};
+  const _ags=applyGameSettings;applyGameSettings=function(){_ags();try{G.apply();if(worldGroup)applyMap()}catch(e){}};
   setInterval(()=>{const w=SET.skyFx!==false&&!S27.lobby;if(skyGroup&&skyGroup.visible!==w)skyGroup.visible=w},1000);
   // settings tab
   TAB_FN.video=function(box){
@@ -4981,6 +5083,8 @@ const GFX=(()=>{
       b.onclick=()=>{if(id==='custom')return;G.pick(id);buildMenu()};w.appendChild(b)}
     row(box,'Quality preset','Pick one, then tweak below. Auto starts high and drops detail by itself if the game lags.',w);
     box.appendChild(el('div','kbhint','Detected: '+G.gpuName()+' · '+(navigator.hardwareConcurrency||'?')+' threads'));
+    sec(box,'Map');
+    seg(box,'Arena look','map',[['sunset','Sunset'],['classic','Classic']],'Classic is the old arena, rebuilt to run as fast as possible: no shadows, simple builds. Only changes your own screen',()=>applyMap());
     sec(box,'Performance');
     slider(box,'Resolution scale','resScale',.35,2,.05,{fmt:v=>Math.round(v*100)+'%',hint:'The biggest FPS lever. Lower = faster, higher = sharper',on:G.custom});
     seg(box,'Frame rate limit','fpsCap',[[30,'30'],[60,'60'],[90,'90'],[120,'120'],[144,'144'],[0,'Max']],'Cap it to save battery and heat',G.custom);
@@ -5045,7 +5149,7 @@ const rng=s=>{let a=s>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^
 function clearBots(){for(const b of bots){scene.remove(b.g);if(b.av){try{disposeRemote(b.av)}catch(e){}b.av=null}}bots.length=0;if(window.__botQ)window.__botQ.length=0}
 const deco=new THREE.Group();scene.add(deco);
 const upd=[];   // per-frame animators for the current mode
-function clearDeco(){upd.length=0;for(const c of [...deco.children]){deco.remove(c);if(c.geometry)c.geometry.dispose();if(c.material){if(c.material.map)c.material.map.dispose();c.material.dispose()}}}
+function clearDeco(){upd.length=0;for(const c of [...deco.children]){deco.remove(c);if(c.geometry)c.geometry.dispose();if(c.material&&c.material!==liteFlat){if(c.material.map)c.material.map.dispose();c.material.dispose()}}}
 function disc(x,z,r,col,op,ring){const m=new THREE.Mesh(ring?new THREE.RingGeometry(r-.5,r,56):new THREE.CircleGeometry(r,48),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:op,depthWrite:false,side:THREE.DoubleSide}));
   m.rotation.x=-Math.PI/2;m.position.set(x,.04,z);deco.add(m);return m}
 function cv(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;return t}
@@ -5062,7 +5166,11 @@ function border(){
 // arena dressing: spawn pads with team colours + soft centre mark
 function pads(r,z){disc(0,z,r,0x4fa7ff,.16);disc(0,z,r,0x4fa7ff,.55,true);disc(0,z,r*.55,0x4fa7ff,.35,true);disc(0,-z,r,0xff5a4d,.16);disc(0,-z,r,0xff5a4d,.55,true);disc(0,-z,r*.55,0xff5a4d,.35,true)}
 function buildMap(mode){
-  clearDeco();clearBots();border();
+  clearDeco();clearBots();MODES.dress=()=>{clearDeco();dress(mode)};dress(mode);
+}
+function dress(mode){
+  if(LITE){if(mode==='classic'||mode==='zonewar'){const m=liteMarks();m.matrixAutoUpdate=false;deco.add(m)}return}
+  border();
   if(mode==='classic'||mode==='zonewar')pads(7,26);
   if(mode==='classic'){disc(0,0,10,0xffffff,.10);disc(0,0,10,0xffffff,.45,true);disc(0,0,4,0xffffff,.25,true)}
 }
@@ -5953,7 +6061,11 @@ setTimeout(load,2500);
 {
 const p=$('lbpanel'),h=(t,c)=>{const e=document.createElement('div');e.className='ph '+c;const s=document.createElement('span');s.textContent=t;e.appendChild(s);return e},row=document.createElement('div'),seg=document.createElement('div');
 row.className='row';seg.className='sg';
-const top=h('Play with your party','p1');top.appendChild($('lbrl'));
+const top=h('Play with your party','p1'),mp=document.createElement('button');mp.type='button';mp.id='lbmap';mp.title='Classic runs the fastest. Only changes your own screen';
+const mapName=()=>{mp.textContent='Map: '+(SET.map==='classic'?'Classic':'Sunset')};mapName();
+mp.onclick=()=>{__setMap(SET.map==='classic'?'sunset':'classic');UI.toast(SET.map==='classic'?'Classic map: runs the fastest':'Sunset map')};
+{const _a=applyMap;applyMap=function(){_a();mapName()}}
+top.append(mp,$('lbrl'));
 for(const id of ['lbm1','lbm2','lbm3'])seg.appendChild($(id));
 $('lbmodes').classList.add('sg');top.lastChild.textContent='Rules';row.append($('lbcode'),$('lblan'));
 p.append(top,$('lbmodes'),$('lbplay'),h('Find an opponent','p2'),$('lbmm'),row);$('lbmm').append(seg,$('lbfind'));
@@ -6198,11 +6310,11 @@ const loadBar=$('lp');
     P.visY=0;
     window.__game={weaponMeshes,THREE,dbg:{rayBot,raycastWorld,aimDir},setAim(y,p){camYaw=y;camPitch=p},fire:()=>fireWeapon(),P,pieces,bots,scene,camera,renderer,setMode,selectPiece,selectWeapon,tryPlace,startEdit,confirmEdit,toggleEdit,get editing(){return editing},keys,btn,
       setCam:(y,p)=>{camYaw=y;camPitch=p},get camYaw(){return camYaw},computeCandidate,candValid,get cand(){return cand},update,fireWeapon,swingPick,props,MV,hudInit,get HUD(){return HUDapi},bones,weaponMeshes,SET,
-      setStarted:()=>{started=true;locked=true},get binds(){return binds},computeCandidate,candValid,get cand(){return cand},edgeMap,pieceEdges,standLevel,Net,S27,SND,beginMatch,showLobby,hideLobby,leaveMatch,hostStart,Q,worldGroup:()=>worldGroup,animLabel:()=>animLabel,clearAllPieces,integrityCheck};
+      setStarted:()=>{started=true;locked=true},get binds(){return binds},computeCandidate,candValid,get cand(){return cand},edgeMap,pieceEdges,standLevel,Net,S27,SND,Batch,get LITE(){return LITE},beginMatch,showLobby,hideLobby,leaveMatch,hostStart,Q,worldGroup:()=>worldGroup,animLabel:()=>animLabel,clearAllPieces,integrityCheck};
     requestAnimationFrame(tick);
     UI.init();showLobby();Net.start();setInterval(()=>{document.body.dataset.net=Net.mode==='online'?(Net.ready?'on':'wait'):'off'},700);
   }catch(err){console.error(err);setLoad('Error: '+(err&&err.message||err))}
 })();
 })();
 </script>
-<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.28.1 (build 68)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
+<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.29.0 (build 69)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
