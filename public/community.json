@@ -5,6 +5,7 @@
     "options": ["Bots that fill empty queues", "More outfits", "A second map", "Weekend tournaments"]
   },
   "updates": [
+    { "v": "2.35", "date": "Dec 24", "items": ["Ye Series outfits unlock one at a time: Red Suit at 1 hour, Stripes at 2.5, Pink Knit at 5, Sherpa at 8", "Hair has real strands now", "New unlockable hair: Cherry Tips, White Streak, Midnight, Platinum and Split Dye. The old lime, blue and pink are gone"] },
     { "v": "2.34.1", "date": "Dec 24", "items": ["Shotgun hits show one total number, and clipping someone counts for at least 3 pellets"] },
     { "v": "2.34", "date": "Dec 24", "items": ["Builds put themselves together: an outline first, then the boards, bricks and panels fly in and lock", "Broken builds fall apart into their real pieces", "New blueprint look for the build preview", "Visualize sound effects is a new ring around the crosshair, turn it on in Settings, Audio"] },
     { "v": "2.33.1", "date": "Dec 24", "items": ["Less delay in voice chat", "Shoulder swap on H is gone"] },

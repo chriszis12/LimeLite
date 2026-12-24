@@ -1378,7 +1378,7 @@ body.locker #lbtoast{z-index:60!important}
     <p id="lbjoined"></p></div></div>
 </div>
 <div id="rot">rotate your phone sideways ↻</div>
-<div class="loading" id="loading"><small id="ldver">Version 2.34.1, build 79</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
+<div class="loading" id="loading"><small id="ldver">Version 2.35.0, build 80</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
   <div id="menu"><div class="card">
     <header><h1>LimeLite</h1><p><span id="resumehint">Paused.</span> Click Play to jump in.</p><button id="play" type="button" disabled>Loading…</button></header>
     <div id="menubody"></div>
@@ -5110,28 +5110,61 @@ function liftAfterPlace(p){
 })();
 /* ---- character styles (alt textures) ---- */
 const STYLES=[{id:'denim',name:'Denim',tex:'skin_denim',face:'face2',url:'tex/skin_denim.webp'},{id:'biker',name:'Biker',tex:'skin_biker',face:'face2',url:'tex/skin_biker.webp'},{id:'rugby',name:'Rugby',tex:'skin_rugby',face:'face2',url:'tex/skin_rugby.webp'},
-  ...[['redsuit','Red Suit'],['sherpa','Sherpa'],['stripes','Stripes'],['pinkknit','Pink Knit']].map(([id,name])=>({id,name,tex:'skin_'+id,face:'face2',url:'tex/skin_'+id+'.webp',pack:'ye',thumb:'tex/card_'+id+'.webp'}))];
-// packs open after an amount of time played
-const PACKS={ye:{name:'Ye Series',hours:10}};
+  // the series opens one at a time, best one last. `hours` is time spent in matches
+  ...[['redsuit','Red Suit',1],['stripes','Stripes',2.5],['pinkknit','Pink Knit',5],['sherpa','Sherpa',8]].map(([id,name,hours])=>({id,name,hours,tex:'skin_'+id,face:'face2',url:'tex/skin_'+id+'.webp',pack:'ye',thumb:'tex/card_'+id+'.webp'}))];
+const PACKS={ye:{name:'Ye Series'}};
 const played=()=>+Store.get('ll_play')||0;
-const styleOpen=id=>{const st=STYLES.find(x=>x.id===id);return!!st&&(!st.pack||!!window.__admin||played()>=PACKS[st.pack].hours*3600)};
+const styleOpen=id=>{const st=STYLES.find(x=>x.id===id);return!!st&&(!st.pack||!!window.__admin||played()>=st.hours*3600)};
+const hoursTxt=h=>{const m=Math.max(1,Math.ceil(h*60-.01));return m>=60?Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':''):m+' min'};
 window.LimeLiteStyles=STYLES;
-const HAIRS={brown:['Brown',0x3a2c22],black:['Black',0x0e0c0b],blonde:['Blonde',0xd2a95c],lime:['Lime',0x8be03a,1],blue:['Blue',0x3f7fe0,3],pink:['Pink',0xf06ab0,7]}; // third value: days of finished challenges needed
+const HAIRS={brown:['Brown',0x3a2c22],black:['Black',0x0e0c0b],blonde:['Blonde',0xd2a95c],
+  // [name, colour, days of finished challenges needed, second colour, where it goes: 1 ends, 2 front streak, 3 other half, 4 roots]
+  cherry:['Cherry Tips',0x17100f,1,0xc4142c,1],streak:['White Streak',0x0f0d0d,3,0xe9e6df,2],midnight:['Midnight',0x0b0c14,4,0x2b4fd8,1],
+  platinum:['Platinum',0xd9d2c4,6,0x2a211c,4],split:['Split Dye',0x0e0c0c,9,0xe6e0d6,3]};
+/* The hair model is one smooth shape. Strands, a shine band and the second colour are painted on by where a point sits on the head:
+   everything runs back to the hair tie at the neck, and past it along the ponytail */
+const HAIRGL=`
+{vec3 B=vec3(.04,.09,1.47),q=vHr.xyz,v=q-B;float tail=smoothstep(1.475,1.455,q.z);
+ vec3 A=normalize(mix(vec3(-.05,-.17,.15),vec3(.05,-.11,-.08),step(.5,tail))),U=normalize(cross(A,vec3(1.,.02,0.))),W=cross(A,U);
+ float an=atan(dot(v,U),dot(v,W)),n1=hnoise(an*9.),n2=hnoise(an*26.+7.),n3=hnoise(an*61.+3.),st=n1*.35+n2*.4+n3*.25;
+ float front=smoothstep(-.03,-.06,q.y),m=0.;
+ if(uHm==1)m=max(smoothstep(1.475,1.41,q.z+(n2-.5)*.03),front*smoothstep(1.605,1.555,q.z+(n2-.5)*.03));
+ else if(uHm==2){float bk=smoothstep(-.05,.1,q.y),w=mix(.016,.002,bk);m=1.-smoothstep(w*.75,w*1.25+.001,abs(q.x-mix(.018,.034,bk))+(n3-.5)*.007);m*=smoothstep(1.5,1.55,q.z);}
+ else if(uHm==3)m=smoothstep(-.003,.003,q.x+.004+(n3-.5)*.006);
+ else if(uHm==4)m=(1.-smoothstep(.035,.085,distance(q,vec3(-.005,-.045,1.635))+(n2-.5)*.03))*.85;
+ vec3 c=mix(diffuseColor.rgb,uH2,m);
+ float lum=dot(c,vec3(.3,.6,.1)),band=exp(-pow((q.z-1.615+(n2-.5)*.012)/.016,2.))*(1.-tail)+exp(-pow((q.z-1.43)/.012,2.))*tail;
+ c*=mix(.62,1.28,st);c+=(c*.9+vec3(.035)*(1.-lum))*band*(.35+.9*n3);
+ // brows and lashes are part of the same material and stay dark
+ diffuseColor.rgb=mix(vec3(.018,.013,.011),c,vHr.w);}
+`;
+const hairMask=g=>{const P=g.attributes.position,I=g.index,G=g.groups.length?g.groups:[{start:0,count:I?I.count:P.count}],par=new Map(),n=new Map(),key=i=>Math.round(P.getX(i)*200)+','+Math.round(P.getY(i)*200)+','+Math.round(P.getZ(i)*200);
+  const f=a=>{if(!par.has(a))par.set(a,a);while(par.get(a)!==a)a=par.get(a);return a},M=new Float32Array(P.count).fill(1);
+  return mi=>{const L=[];for(const q of G)if((q.materialIndex||0)===mi)for(let t=q.start;t<q.start+q.count;t+=3){const v=[0,1,2].map(k=>I?I.getX(t+k):t+k),k=v.map(key);par.set(f(k[0]),f(k[1]));par.set(f(k[1]),f(k[2]));L.push([v,k[0]])}
+    for(const [,k] of L)n.set(f(k),(n.get(f(k))||0)+1);for(const [v,k] of L)if(n.get(f(k))<40)for(const i of v)M[i]=0;
+    g.setAttribute('aHm',new THREE.BufferAttribute(M,1))}};
+let _hm=null; // the same for every copy of the character
+function hairShader(o,m,mi){const g=o.geometry;if(!g.attributes.aHm){if(_hm&&_hm.count===g.attributes.position.count)g.setAttribute('aHm',_hm);else{hairMask(g)(mi);_hm=g.attributes.aHm}}
+  if(m._hu)return m._hu;const u=m._hu={uH2:{value:new THREE.Color()},uHm:{value:0}};
+  m.onBeforeCompile=sh=>{rimLight(sh);Object.assign(sh.uniforms,u);
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float aHm;varying vec4 vHr;').replace('#include <begin_vertex>','#include <begin_vertex>\nvHr=vec4(position,aHm);');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 vHr;uniform vec3 uH2;uniform int uHm;\nfloat hh(float n){return fract(sin(n*127.1)*43758.5453);}float hnoise(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(hh(i),hh(i+1.),f);}').replace('#include <color_fragment>','#include <color_fragment>'+HAIRGL)};
+  m.customProgramCacheKey=()=>'hair';m.needsUpdate=true;return u}
 const hairOpen=id=>!!window.__admin||!HAIRS[id]||!HAIRS[id][2]||(window.__dailyDays?__dailyDays():0)>=HAIRS[id][2];
 // what other players need to draw you: outfit and hair colour in one short string
 window.__look=()=>(styleOpen(SET.charStyle)?SET.charStyle:'denim')+'~'+(HAIRS[SET.hair]?SET.hair:'brown');
 function applyStyleTo(root,id){
-  const [sid,hid]=String(id||'').split('~'),st=STYLES.find(x=>x.id===sid)||STYLES[0],hair=(HAIRS[hid]||HAIRS.brown)[1];
+  const [sid,hid]=String(id||'').split('~'),st=STYLES.find(x=>x.id===sid)||STYLES[0],H_=HAIRS[hid]||HAIRS.brown;
   if(st.url&&!TEX[st.tex]&&!(st._l>Date.now()-6000)){st._l=Date.now();loadTex(st.url).then(t=>{TEX[st.tex]=t;st._l=0;try{applyCharStyle()}catch(e){}}).catch(()=>{})}
   st.ready=!!TEX[st.tex];
   const t=TEX[st.tex]||TEX.skin,ft=TEX[st.face]||TEX.face;if(!t||!root)return st;
-  root.traverse(o=>{if(!(o.isMesh||o.isSkinnedMesh))return;for(const m of (Array.isArray(o.material)?o.material:[o.material])){if(m&&m.userData){if(m.userData.hr)m.color.setHex(hair);if(m.userData.sk&&m.map!==t){m.map=t;m.needsUpdate=true}if(m.userData.fc&&ft&&m.map!==ft){m.map=ft;m.needsUpdate=true}}}});
+  root.traverse(o=>{if(!(o.isMesh||o.isSkinnedMesh))return;for(const [mi,m] of (Array.isArray(o.material)?o.material:[o.material]).entries()){if(m&&m.userData){if(m.userData.hr){m.color.setHex(H_[1]);const u=hairShader(o,m,mi);u.uHm.value=H_[4]||0;u.uH2.value.setHex(H_[3]||0)}if(m.userData.sk&&m.map!==t){m.map=t;m.needsUpdate=true}if(m.userData.fc&&ft&&m.map!==ft){m.map=ft;m.needsUpdate=true}}}});
   return st;
 }
 window.LimeLiteApplyStyle=applyStyleTo;
 {let act=Date.now(),sec=0;const hit=()=>{act=Date.now()};for(const e of ['keydown','mousemove','pointerdown','touchmove'])addEventListener(e,hit,{passive:true,capture:true});
   const save=()=>{if(!sec)return;const a=played(),b=a+sec;sec=0;Store.set('ll_play',String(Math.round(b)));
-    for(const k of Object.values(PACKS)){const n=k.hours*3600;if(a<n&&b>=n)UI.toast(k.name+' unlocked! Find it in the locker')}};
+    for(const st of STYLES){const n=(st.hours||0)*3600;if(n&&a<n&&b>=n)UI.toast(st.name+' unlocked! Find it in the locker')}};
   let last=Date.now();setInterval(()=>{const n=Date.now(),d=(n-last)/1000;last=n;if(document.hidden||S27.lobby||!started||!Net.inMatch||n-act>60000)return;sec+=Math.min(d,2);if(sec>=15)save()},1000);
   addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()})}
 function applyCharStyle(){
@@ -5144,19 +5177,21 @@ setInterval(()=>{try{if(!window.__stop)applyCharStyle()}catch(e){}},700);
 const OUTFIT_COL={denim:['#5b8fd0','#24406b'],biker:['#4a4a52','#141417'],rugby:['#f1f1ee','#1a2033'],redsuit:['#d8231f','#4a0b0b'],sherpa:['#d8bd92','#6b5a44'],stripes:['#f26a16','#1f3fb8'],pinkknit:['#d873b4','#47235f']};
 function paintLocker(){
   for(const b of document.querySelectorAll('#locker button')){const on=b.dataset.st?b.dataset.st===__look().split('~')[0]:b.dataset.hr===(HAIRS[SET.hair]?SET.hair:'brown');if(b.classList.contains('on')!==on)b.classList.toggle('on',on);if(b.dataset.hr)b.classList.toggle('lock',!hairOpen(b.dataset.hr));if(b.dataset.st)b.classList.toggle('lock',!styleOpen(b.dataset.st))}
-  for(const e of document.querySelectorAll('#lkout .pk')){const k=PACKS[e.dataset.pk],h=played()/3600,open=!!window.__admin||h>=k.hours;e.lastChild.textContent=open?'Unlocked':(Math.floor(h*10)/10)+' of '+k.hours+' hours played';e.style.setProperty('--p',open?1:h/k.hours)}
+  for(const e of document.querySelectorAll('#lkout .pk')){const L=STYLES.filter(x=>x.pack===e.dataset.pk),h=played()/3600,i=window.__admin?-1:L.findIndex(x=>h<x.hours),n=L[i],from=i>0?L[i-1].hours:0;
+    e.lastChild.textContent=n?n.name+' in '+hoursTxt(n.hours-h):'All unlocked';e.style.setProperty('--p',n?(h-from)/(n.hours-from):1)}
+  for(const b of document.querySelectorAll('#lkout button[data-st]')){const x=STYLES.find(q=>q.id===b.dataset.st);if(!x.hours)continue;const t=styleOpen(x.id)?x.name:x.hours+' h';if(b.lastChild.textContent!==t)b.lastChild.textContent=t}
 }
 {const out=document.getElementById('lkout'),hair=document.getElementById('lkhair'),lb=document.getElementById('lblocker'),pl=document.getElementById('lbplaytab');
   const add=(box,key,id,name,fill,set)=>{const b=document.createElement('button');b.type='button';b.dataset[key]=id;b.innerHTML='<i></i><span></span>';b.firstChild.style.background=fill;b.lastChild.textContent=name;
     b.onclick=()=>{if(key==='hr'&&!hairOpen(id)){const n=HAIRS[id][2];UI.toast('Finish the daily challenges on '+n+(n>1?' days':' day')+' to unlock '+name);return}
-      if(key==='st'&&!styleOpen(id)){const k=PACKS[STYLES.find(x=>x.id===id).pack],m=Math.ceil((k.hours*3600-played())/60);UI.toast('Play '+(m>=60?Math.floor(m/60)+' h '+(m%60?m%60+' min ':''):m+' min ')+'more to unlock '+k.name);return}set(id);saveSettings();applyCharStyle();try{SND.play('ui_click')}catch(e){}};box.appendChild(b)};
+      if(key==='st'&&!styleOpen(id)){UI.toast('Play '+hoursTxt(STYLES.find(x=>x.id===id).hours-played()/3600)+' more to unlock '+name);return}set(id);saveSettings();applyCharStyle();try{SND.play('ui_click')}catch(e){}};box.appendChild(b)};
   let pk='';for(const st of STYLES){if(st.pack&&st.pack!==pk){pk=st.pack;const h=document.createElement('div');h.className='pk';h.dataset.pk=pk;h.innerHTML='<b></b><span></span>';h.firstChild.textContent='Unlockable';out.appendChild(h)}
     const c=OUTFIT_COL[st.id]||['#888','#333'];add(out,'st',st.id,st.name,`linear-gradient(160deg,${c[0]},${c[1]})`,v=>SET.charStyle=v);
     if(st.thumb){const im=new Image();im.alt='';im.loading='lazy';im.src=st.thumb;out.lastChild.firstChild.appendChild(im)}}
-  for(const [id,h] of Object.entries(HAIRS))add(hair,'hr',id,h[0],'#'+h[1].toString(16).padStart(6,'0'),v=>SET.hair=v);
+  for(const [id,h] of Object.entries(HAIRS)){const c=[h[1],h[3]].map(v=>v==null?'':'#'+v.toString(16).padStart(6,'0'));add(hair,'hr',id,h[0],!c[1]?c[0]:h[4]===3?`linear-gradient(90deg,${c[0]} 50%,${c[1]} 50%)`:h[4]===2?`linear-gradient(105deg,${c[0]} 40%,${c[1]} 40% 60%,${c[0]} 60%)`:h[4]===4?`linear-gradient(180deg,${c[1]},${c[0]} 45%)`:`linear-gradient(180deg,${c[0]} 35%,${c[1]} 85%)`,v=>SET.hair=v)}
   const tab=open=>{document.body.classList.toggle('locker',open);lb.classList.toggle('act',open);pl.classList.toggle('act',!open);paintLocker()};
   lb.onclick=()=>{tab(true);try{SND.play('ui_click')}catch(e){}};pl.onclick=()=>tab(false)}
-function fadeRoot(root,a){if(!root)return;root.traverse(o=>{if(!(o.isMesh||o.isSkinnedMesh)||!o.material)return;if(!o.userData._fm){o.material=Array.isArray(o.material)?o.material.map(m=>m.clone()):o.material.clone();o.userData._fm=1}for(const m of (Array.isArray(o.material)?o.material:[o.material])){const t=a<.999;if(m.transparent!==t){m.transparent=t;m.depthWrite=!t;m.needsUpdate=true}m.opacity=a}})}
+function fadeRoot(root,a){if(!root)return;root.traverse(o=>{if(!(o.isMesh||o.isSkinnedMesh)||!o.material)return;if(!o.userData._fm){const cp=m=>{const c=m.clone();c.onBeforeCompile=m.onBeforeCompile;c.customProgramCacheKey=m.customProgramCacheKey;if(m._hu)c._hu=m._hu;return c};o.material=Array.isArray(o.material)?o.material.map(cp):cp(o.material);o.userData._fm=1}for(const m of (Array.isArray(o.material)?o.material:[o.material])){const t=a<.999;if(m.transparent!==t){m.transparent=t;m.depthWrite=!t;m.needsUpdate=true}m.opacity=a}})}
 
 /* ---- pickaxe hold: use the real Fortnite two-handed melee pose (I_pick / CI_pick) for the arms, pickaxe rides the right hand ---- */
 const PKH=(()=>{
@@ -6513,7 +6548,7 @@ lk.addEventListener('pointermove',e=>{if(!drag)return;const d=(e.clientX-drag.x)
 for(const n of ['pointerup','pointercancel'])lk.addEventListener(n,()=>{if(drag&&performance.now()-drag.t>90)vel=0;drag=null});
 $('lkdone').onclick=()=>$('lbplaytab').click();
 addEventListener('keydown',e=>{if(e.key==='Escape'&&S27.lobby&&(open()||document.body.classList.contains('cmty'))&&!menuOpen())$('lbplaytab').click()});
-{const f=paintLocker;paintLocker=function(){f();const st=STYLES.find(x=>x.id===__look().split('~')[0])||STYLES[0],h=HAIRS[SET.hair]||HAIRS.brown;$('lknm').textContent=st.name;$('lkpk').textContent=st.pack?PACKS[st.pack].name:'';$('lkhr').textContent=h[0]+' hair'}}
+{const f=paintLocker;paintLocker=function(){f();const st=STYLES.find(x=>x.id===__look().split('~')[0])||STYLES[0],h=HAIRS[SET.hair]||HAIRS.brown;$('lknm').textContent=st.name;$('lkpk').textContent=st.pack?PACKS[st.pack].name:'';$('lkhr').textContent=h[0]+(h[3]==null?' hair':'')}}
 paintLocker();
 // today's challenges on the play page
 const day=$('lbday'),dl=day.querySelector('.dl');let sig='';
@@ -6995,4 +7030,4 @@ const loadBar=$('lp');
 })();
 })();
 </script>
-<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.34.1 (build 79)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
+<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.35.0 (build 80)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
