@@ -1264,6 +1264,7 @@ body.locker #lbstats,body.locker #cvb,body.locker #vst{visibility:hidden!importa
 #locker .lkp h3{font:italic 800 clamp(17px,2.4vh,23px)/1.1 var(--ll-f);text-transform:none;letter-spacing:.02em;margin:0 0 10px}
 #locker #lkout{grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:20px}
 #locker #lkout button i{height:auto;aspect-ratio:4/5}#locker button i img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0}#locker button.lock i:has(img){opacity:.6}
+#locker .lkn em{display:block;font:italic 800 clamp(17px,3.4vh,26px)/1.1 var(--ll-f);color:#b3ff6b;letter-spacing:.02em}#locker .lkn em:empty{display:none}
 #lkout .pk{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:6px;padding-bottom:7px;background:linear-gradient(#b3ff6b,#b3ff6b) 0 100%/calc(var(--p,0)*100%) 3px no-repeat,linear-gradient(rgba(255,255,255,.14),rgba(255,255,255,.14)) 0 100%/100% 3px no-repeat}#lkout .pk b{font:italic 800 19px/1 var(--ll-f);color:#fff}#lkout .pk span{font:600 14px/1 var(--ll-f);color:rgba(255,255,255,.7)}
 #locker #lkout button i canvas{object-position:50% 0}
 #locker .lkg.hr{grid-template-columns:repeat(6,1fr);gap:10px}#locker .hr button i{height:clamp(30px,8vh,70px)}
@@ -1358,7 +1359,7 @@ body.locker #lbtoast{z-index:60!important}
     <button id="lbplay" type="button"><span>PLAY</span></button></div>
   <div id="lbstatus"></div>
   <div id="lbtag"><svg viewBox="0 0 24 16" width="1.4em" height="1em"><path d="M1 14 L3 3 L8 8 L12 1 L16 8 L21 3 L23 14 Z" fill="#ffd84a" stroke="#000" stroke-width="1.2" stroke-linejoin="round"/></svg><div><input id="lbnameIn" maxlength="16" spellcheck="false" autocomplete="off"><small id="lbrole">Ready</small></div></div>
-  <div id="locker"><header><h2>Locker</h2><button id="lkdone" type="button">Done</button></header><div class="lkn"><b id="lknm"></b><span id="lkhr"></span><small>Drag to spin</small></div><div class="lkp"><h3>Outfits</h3><div class="lkg" id="lkout"></div><h3>Hair color</h3><div class="lkg hr" id="lkhair"></div></div></div>
+  <div id="locker"><header><h2>Locker</h2><button id="lkdone" type="button">Done</button></header><div class="lkn"><em id="lkpk"></em><b id="lknm"></b><span id="lkhr"></span><small>Drag to spin</small></div><div class="lkp"><h3>Outfits</h3><div class="lkg" id="lkout"></div><h3>Hair color</h3><div class="lkg hr" id="lkhair"></div></div></div>
   <button id="lbday" type="button"><span class="dh">Today's challenges</span><span class="dl"></span></button>
   <div id="cmty"><section><h3>Daily challenges</h3><p class="sub" id="cmday"></p><div id="cmch"></div><p class="sub" id="cmun"></p></section><section><h3 id="cmq">Vote</h3><div id="cmpoll"></div><h3>Top 10 this week</h3><div id="cmtop"></div></section><section><h3>What's new</h3><div id="cmnew"></div></section></div>
   <div id="lbtoast"></div>
@@ -5062,7 +5063,7 @@ function paintLocker(){
   const add=(box,key,id,name,fill,set)=>{const b=document.createElement('button');b.type='button';b.dataset[key]=id;b.innerHTML='<i></i><span></span>';b.firstChild.style.background=fill;b.lastChild.textContent=name;
     b.onclick=()=>{if(key==='hr'&&!hairOpen(id)){const n=HAIRS[id][2];UI.toast('Finish the daily challenges on '+n+(n>1?' days':' day')+' to unlock '+name);return}
       if(key==='st'&&!styleOpen(id)){const k=PACKS[STYLES.find(x=>x.id===id).pack],m=Math.ceil((k.hours*3600-played())/60);UI.toast('Play '+(m>=60?Math.floor(m/60)+' h '+(m%60?m%60+' min ':''):m+' min ')+'more to unlock '+k.name);return}set(id);saveSettings();applyCharStyle();try{SND.play('ui_click')}catch(e){}};box.appendChild(b)};
-  let pk='';for(const st of STYLES){if(st.pack&&st.pack!==pk){pk=st.pack;const h=document.createElement('div');h.className='pk';h.dataset.pk=pk;h.innerHTML='<b></b><span></span>';h.firstChild.textContent=PACKS[pk].name;out.appendChild(h)}
+  let pk='';for(const st of STYLES){if(st.pack&&st.pack!==pk){pk=st.pack;const h=document.createElement('div');h.className='pk';h.dataset.pk=pk;h.innerHTML='<b></b><span></span>';h.firstChild.textContent='Unlockable';out.appendChild(h)}
     const c=OUTFIT_COL[st.id]||['#888','#333'];add(out,'st',st.id,st.name,`linear-gradient(160deg,${c[0]},${c[1]})`,v=>SET.charStyle=v);
     if(st.thumb){const im=new Image();im.alt='';im.loading='lazy';im.src=st.thumb;out.lastChild.firstChild.appendChild(im)}}
   for(const [id,h] of Object.entries(HAIRS))add(hair,'hr',id,h[0],'#'+h[1].toString(16).padStart(6,'0'),v=>SET.hair=v);
@@ -6379,7 +6380,7 @@ lk.addEventListener('pointermove',e=>{if(!drag)return;const d=(e.clientX-drag.x)
 for(const n of ['pointerup','pointercancel'])lk.addEventListener(n,()=>{if(drag&&performance.now()-drag.t>90)vel=0;drag=null});
 $('lkdone').onclick=()=>$('lbplaytab').click();
 addEventListener('keydown',e=>{if(e.key==='Escape'&&S27.lobby&&(open()||document.body.classList.contains('cmty'))&&!menuOpen())$('lbplaytab').click()});
-{const f=paintLocker;paintLocker=function(){f();const st=STYLES.find(x=>x.id===__look().split('~')[0])||STYLES[0],h=HAIRS[SET.hair]||HAIRS.brown;$('lknm').textContent=st.name;$('lkhr').textContent=h[0]+' hair'}}
+{const f=paintLocker;paintLocker=function(){f();const st=STYLES.find(x=>x.id===__look().split('~')[0])||STYLES[0],h=HAIRS[SET.hair]||HAIRS.brown;$('lknm').textContent=st.name;$('lkpk').textContent=st.pack?PACKS[st.pack].name:'';$('lkhr').textContent=h[0]+' hair'}}
 paintLocker();
 // today's challenges on the play page
 const day=$('lbday'),dl=day.querySelector('.dl');let sig='';
