@@ -10,6 +10,8 @@ const FR_TTL = 14 * 24 * 3600 * 1000; // pending friend requests expire after tw
 const FR_MAX = 25;
 const INV_TTL = 12 * 3600 * 1000; // an invite nobody answered is dropped after half a day
 const AWAY = 5 * 60 * 1000; // someone who drops out (a phone in a pocket) keeps their place in the party this long
+// these codes run the game. The key check at sign in makes sure it is really them
+const ADMINS = ["YKZ95K", "EMNHC3"];
 const SITE = "https://limelite.chriszis.workers.dev";
 const codeOf = (id) => id.replace("limelite-yard-", "");
 const sha = async (t) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))].map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -143,6 +145,12 @@ export class Switchboard extends DurableObject {
         this.send(ws, { k: "taken", why: "key" });
         return;
       }
+      const boss = ADMINS.includes(codeOf(message.id));
+      if (!boss && ((await this.ctx.storage.get("ban:" + message.id)) || (kh && (await this.ctx.storage.get("bank:" + kh))))) {
+        this.send(ws, { k: "banned" });
+        ws.close(1008, "banned");
+        return;
+      }
       const old = this.peer(message.id);
       if (old) {
         // Same client coming back after a network blip or phone sleep: its dead socket can linger for minutes,
@@ -171,9 +179,14 @@ export class Switchboard extends DurableObject {
       state.id = message.id;
       state.kh = kh;
       state.own = !!owner;
+      state.adm = false;
       if (typeof message.nm === "string") state.nm = message.nm.replace(/[^\w \-.]/g, "").slice(0, 16);
       ws.serializeAttachment(state);
       this.byId.set(state.id, ws);
+      if (boss && (await this.claim(ws, state))) {
+        state.adm = true;
+        ws.serializeAttachment(state);
+      }
       await this.ctx.storage.delete("gone:" + state.id);
       // the same page coming back keeps its party, a freshly loaded page has to join again
       const cids = [];
@@ -183,11 +196,15 @@ export class Switchboard extends DurableObject {
           this.send(this.peer(link.a === state.id ? link.b : link.a), { k: "bk", from: state.id, cid: key.slice(5) });
         }
       } else await this.dropLinks(state.id, "re");
-      this.send(ws, { k: "ok", cids });
+      this.send(ws, { k: "ok", cids, adm: state.adm ? 1 : 0 });
       await this.deliverFriends(ws, state.id);
       return;
     }
     if (!state.id) return;
+    if (message.k === "adm") {
+      if (state.adm) await this.admin(ws, state, message);
+      return;
+    }
     if (message.k === "by") {
       // the page is being closed on purpose
       await this.dropLinks(state.id);
@@ -464,6 +481,56 @@ export class Switchboard extends DurableObject {
       if (await this.seen(target, to, me)) return say("live");
       say((await this.notify(to, { t: "inv", from: codeOf(me), nm, code })) ? "push" : "saved");
     }
+  }
+  // commands from an admin. Everything that touches somebody else goes through here, never from player to player
+  async admin(ws, state, message) {
+    const say = (text) => this.send(ws, { k: "adr", text });
+    const store = this.ctx.storage, text = String(message.text || "").slice(0, 160), who = String(message.who || "").trim().slice(0, 20);
+    const all = this.ctx.getWebSockets().map((w) => ({ w, st: this.clientState(w) })).filter((x) => x.st.id && x.w.readyState === WebSocket.OPEN);
+    const label = (x) => `${cleanName(x.st.nm) || "Player"} (${codeOf(x.st.id)})`;
+    if (message.c === "players") return say(`${all.length} online: ` + all.slice(0, 40).map(label).join(", "));
+    if (message.c === "say") {
+      if (text) for (const x of all) this.send(x.w, { k: "adx", c: "say", text });
+      return;
+    }
+    if (message.c === "bans") {
+      const rows = [...(await store.list({ prefix: "ban:", limit: 60 }))];
+      return say(rows.length ? "Banned: " + rows.map(([k, v]) => `${v.nm} (${codeOf(k.slice(4))})`).join(", ") : "Nobody is banned");
+    }
+    if (message.c === "unban") {
+      const id = "limelite-yard-" + who.toUpperCase(), row = await store.get("ban:" + id);
+      if (!row) return say("That code is not banned");
+      await store.delete("ban:" + id);
+      if (row.kh) await store.delete("bank:" + row.kh);
+      return say(row.nm + " can play again");
+    }
+    if (!["kick", "ban", "heal", "kill", "bring"].includes(message.c) || !who) return;
+    let hit = all.filter((x) => codeOf(x.st.id) === who.toUpperCase());
+    if (!hit.length) hit = all.filter((x) => cleanName(x.st.nm).toLowerCase() === who.toLowerCase());
+    if (hit.length > 1) return say("More than one player has that name, use the code: " + hit.map(label).join(", "));
+    const t = hit[0];
+    if (!t) {
+      if (message.c !== "ban" || !ID_RE.test("limelite-yard-" + who.toUpperCase())) return say("Nobody online with that name or code");
+    }
+    const id = t ? t.st.id : "limelite-yard-" + who.toUpperCase();
+    if (id !== state.id && ADMINS.includes(codeOf(id)) && (message.c === "kick" || message.c === "ban")) return say("You can't do that to another admin");
+    if (id === state.id && (message.c === "kick" || message.c === "ban")) return say("That is you");
+    if (message.c === "ban") {
+      const kh = (t && t.st.kh) || (await store.get("key:" + id)) || null, nm = t ? cleanName(t.st.nm) || "Player" : "Player";
+      await store.put("ban:" + id, { nm, kh, t: Date.now() });
+      if (kh) await store.put("bank:" + kh, id);
+      if (t) {
+        this.send(t.w, { k: "banned" });
+        await this.dropLinks(id);
+        try { t.w.close(1008, "banned"); } catch {}
+      }
+      return say(`${nm} (${codeOf(id)}) is banned`);
+    }
+    const p = message.c === "bring" && Array.isArray(message.p) && message.p.length === 3 && message.p.every((v) => Number.isFinite(v) && Math.abs(v) < 500) ? message.p : undefined;
+    if (message.c === "bring" && !p) return;
+    this.send(t.w, { k: "adx", c: message.c, p });
+    if (message.c === "kick") await this.dropLinks(id);
+    say(({ kick: "Kicked ", heal: "Healed ", kill: "Eliminated ", bring: "Brought " })[message.c] + label(t));
   }
   async unsub(id, endpoint) {
     const store = this.ctx.storage, list = (await store.get("ps:" + id)) || [], left = list.filter((s) => s.e !== endpoint);

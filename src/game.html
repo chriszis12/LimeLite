@@ -1263,7 +1263,9 @@ body.locker #lbstats,body.locker #cvb,body.locker #vst{visibility:hidden!importa
 #locker .lkp{position:absolute;right:max(20px,5vw);top:88px;max-height:calc(95vh - 88px);width:min(720px,50vw);box-sizing:border-box;padding:18px 20px;overflow:auto;background:rgba(5,12,8,.62);border-top:4px solid var(--k-lime);border-radius:6px;cursor:default;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#3b5a40 transparent}
 #locker .lkp h3{font:italic 800 clamp(17px,2.4vh,23px)/1.1 var(--ll-f);text-transform:none;letter-spacing:.02em;margin:0 0 10px}
 #locker #lkout{grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:20px}
-#locker #lkout button i{height:auto;aspect-ratio:4/5}#locker #lkout button i canvas{object-position:50% 0}
+#locker #lkout button i{height:auto;aspect-ratio:4/5}#locker button i img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0}#locker button.lock i:has(img){opacity:.6}
+#lkout .pk{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:6px;padding-bottom:7px;background:linear-gradient(#b3ff6b,#b3ff6b) 0 100%/calc(var(--p,0)*100%) 3px no-repeat,linear-gradient(rgba(255,255,255,.14),rgba(255,255,255,.14)) 0 100%/100% 3px no-repeat}#lkout .pk b{font:italic 800 19px/1 var(--ll-f);color:#fff}#lkout .pk span{font:600 14px/1 var(--ll-f);color:rgba(255,255,255,.7)}
+#locker #lkout button i canvas{object-position:50% 0}
 #locker .lkg.hr{grid-template-columns:repeat(6,1fr);gap:10px}#locker .hr button i{height:clamp(30px,8vh,70px)}
 #locker .lkp button{overflow:hidden;font:600 clamp(13px,1.9vh,17px)/1.2 var(--ll-f);cursor:pointer}#locker .lkp button span{padding:6px 3px 7px}
 #locker .lkp button.on{background:#fff;color:#0a140d;border-color:#fff}
@@ -1368,7 +1370,7 @@ body.locker #lbtoast{z-index:60!important}
     <p id="lbjoined"></p></div></div>
 </div>
 <div id="rot">rotate your phone sideways ↻</div>
-<div class="loading" id="loading"><small id="ldver">Version 2.30.2, build 73</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
+<div class="loading" id="loading"><small id="ldver">Version 2.31.0, build 74</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
   <div id="menu"><div class="card">
     <header><h1>LimeLite</h1><p><span id="resumehint">Paused.</span> Click Play to jump in.</p><button id="play" type="button" disabled>Loading…</button></header>
     <div id="menubody"></div>
@@ -2833,7 +2835,7 @@ function update(dt){
   // target speed
   let tgt=MV.JOG;
   if(P.sprinting)tgt=MV.SPRINT;else if(P.crouch)tgt=MV.CROUCH;else if(P.ads)tgt=MV.ADS;else if(iz<0)tgt=MV.BACK;
-  if(P.mode==='build'&&false)tgt=MV.JOG;
+  const G=window.__god;if(G&&G.speed!==1)tgt*=G.speed;
   // velocity
   if(P.sliding>0){
     P.sliding-=dt;P.slideV.multiplyScalar(Math.exp(-dt*MV.SLIDE_FRIC));
@@ -2861,6 +2863,7 @@ function update(dt){
       if(P.sliding>0){P.airCap=Math.max(P.airCap,Math.hypot(P.slideV.x,P.slideV.y));P.sliding=0}
     }
   }
+  if(G&&G.fly&&!P.dead){const v=14*G.speed;P.vel.x=dx*v;P.vel.z=dz*v;P.vy=(actDown('jump')?10:0)-(actDown('crouch')?10:0)+MV.GRAVITY*Math.min(dt,.05)*.5;P.grounded=false;P.sliding=0;P.jumped=false;P.fallStart=P.pos.y}
   // physics via generic body
   const B=P._body||(P._body={pos:P.pos,r:MV.W/2,stepped:false,
     get vx(){return P.vel.x},set vx(v){P.vel.x=v},get vz(){return P.vel.z},set vz(v){P.vel.z=v},
@@ -3444,10 +3447,12 @@ class WSPeer{
   _stale(ws){if(ws!==this.ws)return;try{ws.close()}catch(e){}this._oc&&this._oc()}
   connect(to){const cid=Math.random().toString(36).slice(2),c=new BCConn(this,to,cid);this.conns.set(cid,c);this._post({k:'c',to,cid});return c}
   _m(m){
-    if(m.k==='ok'){this._tk=0;if(!this.opened){this.opened=true;this._emit('open',this.id)}else{ // the party members the server still has us connected to
+    if(m.k==='ok'){this._tk=0;window.__setAdmin&&window.__setAdmin(!!m.adm);if(!this.opened){this.opened=true;this._emit('open',this.id)}else{ // the party members the server still has us connected to
         this.fails=0;const l=m.cids||[];for(const [id,c] of [...this.conns])if(!l.includes(id)){this.conns.delete(id);Net._gone=true;try{c._close('gone')}finally{Net._gone=false}}this._emit('reconnected')}return}
     if(m.k==='aw'||m.k==='bk'){const c=this.conns.get(m.cid);c&&c._emit(m.k==='aw'?'away':'back');return}
     if(m.k==='taken'){if(this.opened&&(this._tk=(this._tk||0)+1)<=20){const w=this.ws;setTimeout(()=>{if(this.ws===w&&w.readyState===1)w.send(JSON.stringify(this._reg()))},2000);return}this.dead=true;try{this.ws.close()}catch(e){}this._emit('error',{type:'unavailable-id',live:m.why==='live'});return}
+    if(m.k==='banned'){this.dead=true;clearInterval(this._pi);for(const c of this.conns.values())c._close();this.conns.clear();this._emit('banned');return}
+    if(m.k==='adr'||m.k==='adx'){window.__onAdmin&&window.__onAdmin(m);return}
     if(m.k==='moved'){this.dead=true;clearInterval(this._pi);for(const c of this.conns.values())c._close();this.conns.clear();this._emit('moved');return}
     if(m.k==='m'||m.k==='qa'||m.k==='qn'||m.k==='qx'){this._emit('mm',m);return}
     if(m.k==='nf'){const c=this.conns.get(m.cid);if(c){this.conns.delete(m.cid);c._emit('error',{type:'peer-unavailable'})}return}
@@ -3483,6 +3488,7 @@ const Net={
     this.net=useWS?'online':'local';
     let tmp=false; // a second tab plays under a throwaway code and leaves your real one alone
     for(let tries=0;tries<(useWS?1e4:8);tries++){
+      if(this.banned)return;
       const own=useWS&&!tmp&&!(await tabHas(this.code));if(useWS&&!own&&!tmp){tmp=true;this.code=genCode()}
       const ok=await new Promise(res=>{
         let p;try{p=useWS?new WSPeer(this.id,own):new BCPeer(this.id)}catch(e){return res(false)}
@@ -3493,6 +3499,7 @@ const Net={
         p.on('disconnected',()=>{this.ready=false;UI.refresh()});
         p.on('moved',()=>{this.ready=false;this.moved=true;UI.refresh();window.__onMoved&&window.__onMoved()});
         p.on('reconnected',()=>{this.ready=true;window.__onOnline&&window.__onOnline();const q=this.qmode;this._resume();if(q){this.qmode=null;this.queue(q)}});
+        p.on('banned',()=>{this.ready=false;this.banned=true;UI.refresh();window.__onBanned&&window.__onBanned()});
         p.on('stuck',()=>this._reload());
         setTimeout(()=>{if(!done){try{p&&p.destroy()}catch(e){}}fin(false)},15000)});
       if(ok){this.ready=true;this.tmp=tmp;if(!tmp)Store.set('ll_code',this.code);window.__onOnline&&window.__onOnline();this._roster();UI.refresh();this._backIn();return}
@@ -5014,12 +5021,17 @@ function liftAfterPlace(p){
   show();
 })();
 /* ---- character styles (alt textures) ---- */
-const STYLES=[{id:'default',name:'Default',tex:'skin',face:'face2'},{id:'red',name:'Default Red',tex:'skin_red',face:'face2'},{id:'denim',name:'Denim',tex:'skin_denim',face:'face2',url:'tex/skin_denim.webp'},{id:'biker',name:'Biker',tex:'skin_biker',face:'face2',url:'tex/skin_biker.webp'},{id:'rugby',name:'Rugby',tex:'skin_rugby',face:'face2',url:'tex/skin_rugby.webp'}];
+const STYLES=[{id:'default',name:'Default',tex:'skin',face:'face2'},{id:'red',name:'Default Red',tex:'skin_red',face:'face2'},{id:'denim',name:'Denim',tex:'skin_denim',face:'face2',url:'tex/skin_denim.webp'},{id:'biker',name:'Biker',tex:'skin_biker',face:'face2',url:'tex/skin_biker.webp'},{id:'rugby',name:'Rugby',tex:'skin_rugby',face:'face2',url:'tex/skin_rugby.webp'},
+  ...[['redsuit','Red Suit'],['sherpa','Sherpa'],['stripes','Stripes'],['pinkknit','Pink Knit']].map(([id,name])=>({id,name,tex:'skin_'+id,face:'face2',url:'tex/skin_'+id+'.webp',pack:'ye',thumb:'tex/card_'+id+'.webp'}))];
+// packs open after an amount of time played
+const PACKS={ye:{name:'Ye Series',hours:10}};
+const played=()=>+Store.get('ll_play')||0;
+const styleOpen=id=>{const st=STYLES.find(x=>x.id===id);return!st||!st.pack||!!window.__admin||played()>=PACKS[st.pack].hours*3600};
 window.LimeLiteStyles=STYLES;
 const HAIRS={brown:['Brown',0x3a2c22],black:['Black',0x0e0c0b],blonde:['Blonde',0xd2a95c],lime:['Lime',0x8be03a,1],blue:['Blue',0x3f7fe0,3],pink:['Pink',0xf06ab0,7]}; // third value: days of finished challenges needed
-const hairOpen=id=>!HAIRS[id]||!HAIRS[id][2]||(window.__dailyDays?__dailyDays():0)>=HAIRS[id][2];
+const hairOpen=id=>!!window.__admin||!HAIRS[id]||!HAIRS[id][2]||(window.__dailyDays?__dailyDays():0)>=HAIRS[id][2];
 // what other players need to draw you: outfit and hair colour in one short string
-window.__look=()=>(SET.charStyle||'default')+'~'+(HAIRS[SET.hair]?SET.hair:'brown');
+window.__look=()=>(styleOpen(SET.charStyle)&&SET.charStyle||'default')+'~'+(HAIRS[SET.hair]?SET.hair:'brown');
 function applyStyleTo(root,id){
   const [sid,hid]=String(id||'').split('~'),st=STYLES.find(x=>x.id===sid)||STYLES[0],hair=(HAIRS[hid]||HAIRS.brown)[1];
   if(st.url&&!TEX[st.tex]&&!(st._l>Date.now()-6000)){st._l=Date.now();loadTex(st.url).then(t=>{TEX[st.tex]=t;st._l=0;try{applyCharStyle()}catch(e){}}).catch(()=>{})}
@@ -5029,6 +5041,11 @@ function applyStyleTo(root,id){
   return st;
 }
 window.LimeLiteApplyStyle=applyStyleTo;
+{let act=Date.now(),sec=0;const hit=()=>{act=Date.now()};for(const e of ['keydown','mousemove','pointerdown','touchmove'])addEventListener(e,hit,{passive:true,capture:true});
+  const save=()=>{if(!sec)return;const a=played(),b=a+sec;sec=0;Store.set('ll_play',String(Math.round(b)));
+    for(const k of Object.values(PACKS)){const n=k.hours*3600;if(a<n&&b>=n)UI.toast(k.name+' unlocked! Find it in the locker')}};
+  let last=Date.now();setInterval(()=>{const n=Date.now(),d=(n-last)/1000;last=n;if(document.hidden||S27.lobby||!started||!Net.inMatch||n-act>60000)return;sec+=Math.min(d,2);if(sec>=15)save()},1000);
+  addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()})}
 function applyCharStyle(){
   const st=applyStyleTo(playerRoot,__look());
   paintLocker();
@@ -5036,14 +5053,18 @@ function applyCharStyle(){
 {const _a=applyUiSettings;applyUiSettings=function(){_a.apply(this,arguments);try{applyCharStyle()}catch(e){}}}
 setInterval(()=>{try{if(!window.__stop)applyCharStyle()}catch(e){}},700);
 /* locker: its own lobby tab, the avatar beside it is the preview */
-const OUTFIT_COL={default:['#b9553d','#5a4632'],red:['#e0323c','#6d1018'],denim:['#5b8fd0','#24406b'],biker:['#4a4a52','#141417'],rugby:['#f1f1ee','#1a2033']};
+const OUTFIT_COL={default:['#b9553d','#5a4632'],red:['#e0323c','#6d1018'],denim:['#5b8fd0','#24406b'],biker:['#4a4a52','#141417'],rugby:['#f1f1ee','#1a2033'],redsuit:['#d8231f','#4a0b0b'],sherpa:['#d8bd92','#6b5a44'],stripes:['#f26a16','#1f3fb8'],pinkknit:['#d873b4','#47235f']};
 function paintLocker(){
-  for(const b of document.querySelectorAll('#locker button')){const on=b.dataset.st?b.dataset.st===(SET.charStyle||'default'):b.dataset.hr===(HAIRS[SET.hair]?SET.hair:'brown');if(b.classList.contains('on')!==on)b.classList.toggle('on',on);if(b.dataset.hr)b.classList.toggle('lock',!hairOpen(b.dataset.hr))}
+  for(const b of document.querySelectorAll('#locker button')){const on=b.dataset.st?b.dataset.st===(SET.charStyle||'default'):b.dataset.hr===(HAIRS[SET.hair]?SET.hair:'brown');if(b.classList.contains('on')!==on)b.classList.toggle('on',on);if(b.dataset.hr)b.classList.toggle('lock',!hairOpen(b.dataset.hr));if(b.dataset.st)b.classList.toggle('lock',!styleOpen(b.dataset.st))}
+  for(const e of document.querySelectorAll('#lkout .pk')){const k=PACKS[e.dataset.pk],h=played()/3600,open=!!window.__admin||h>=k.hours;e.lastChild.textContent=open?'Unlocked':(Math.floor(h*10)/10)+' of '+k.hours+' hours played';e.style.setProperty('--p',open?1:h/k.hours)}
 }
 {const out=document.getElementById('lkout'),hair=document.getElementById('lkhair'),lb=document.getElementById('lblocker'),pl=document.getElementById('lbplaytab');
   const add=(box,key,id,name,fill,set)=>{const b=document.createElement('button');b.type='button';b.dataset[key]=id;b.innerHTML='<i></i><span></span>';b.firstChild.style.background=fill;b.lastChild.textContent=name;
-    b.onclick=()=>{if(key==='hr'&&!hairOpen(id)){const n=HAIRS[id][2];UI.toast('Finish the daily challenges on '+n+(n>1?' days':' day')+' to unlock '+name);return}set(id);saveSettings();applyCharStyle();try{SND.play('ui_click')}catch(e){}};box.appendChild(b)};
-  for(const st of STYLES){const c=OUTFIT_COL[st.id]||['#888','#333'];add(out,'st',st.id,st.name,`linear-gradient(160deg,${c[0]},${c[1]})`,v=>SET.charStyle=v)}
+    b.onclick=()=>{if(key==='hr'&&!hairOpen(id)){const n=HAIRS[id][2];UI.toast('Finish the daily challenges on '+n+(n>1?' days':' day')+' to unlock '+name);return}
+      if(key==='st'&&!styleOpen(id)){const k=PACKS[STYLES.find(x=>x.id===id).pack],m=Math.ceil((k.hours*3600-played())/60);UI.toast('Play '+(m>=60?Math.floor(m/60)+' h '+(m%60?m%60+' min ':''):m+' min ')+'more to unlock '+k.name);return}set(id);saveSettings();applyCharStyle();try{SND.play('ui_click')}catch(e){}};box.appendChild(b)};
+  let pk='';for(const st of STYLES){if(st.pack&&st.pack!==pk){pk=st.pack;const h=document.createElement('div');h.className='pk';h.dataset.pk=pk;h.innerHTML='<b></b><span></span>';h.firstChild.textContent=PACKS[pk].name;out.appendChild(h)}
+    const c=OUTFIT_COL[st.id]||['#888','#333'];add(out,'st',st.id,st.name,`linear-gradient(160deg,${c[0]},${c[1]})`,v=>SET.charStyle=v);
+    if(st.thumb){const im=new Image();im.alt='';im.loading='lazy';im.src=st.thumb;out.lastChild.firstChild.appendChild(im)}}
   for(const [id,h] of Object.entries(HAIRS))add(hair,'hr',id,h[0],'#'+h[1].toString(16).padStart(6,'0'),v=>SET.hair=v);
   const tab=open=>{document.body.classList.toggle('locker',open);lb.classList.toggle('act',open);pl.classList.toggle('act',!open);paintLocker()};
   lb.onclick=()=>{tab(true);try{SND.play('ui_click')}catch(e){}};pl.onclick=()=>tab(false)}
@@ -5962,15 +5983,49 @@ cbtn.type=vbtn.type='button';cbtn.textContent='CHAT (ENTER)';vbtn.textContent='M
 inp.maxLength=120;inp.placeholder='Message your lobby';inp.autocomplete='off';
 const add=(name,text)=>{const d=document.createElement('div'),b=document.createElement('b');b.textContent=name+': ';d.appendChild(b);d.appendChild(document.createTextNode(text));log.appendChild(d);
   while(log.children.length>7)log.firstChild.remove();setTimeout(()=>d.classList.add('old'),9000)};
-const open=()=>{if(!Net.hasPeers)return UI.toast('Chat works once someone is in your lobby');box.classList.add('open');setTimeout(()=>inp.focus(),0)};
+const open=()=>{if(!Net.hasPeers&&!window.__admin)return UI.toast('Chat works once someone is in your lobby');box.classList.add('open');setTimeout(()=>inp.focus(),0)};
 const close=()=>{box.classList.remove('open');inp.value='';inp.blur()};
 let last=0;
-const sendChat=()=>{const text=inp.value.trim().slice(0,120);if(!text)return close();const now=Date.now();if(now-last<700)return UI.toast('Slow down a little');last=now;
+const sendChat=()=>{const text=inp.value.trim().slice(0,120);if(!text)return close();if(window.__admin&&text[0]==='/'){close();return command(text)}const now=Date.now();if(now-last<700)return UI.toast('Slow down a little');last=now;
   const clean=censor(text);Net.send({t:'chat',text:clean});add(Net.name,clean);close()};
+/* admin commands, typed in the chat. The server decides who is an admin and passes on everything that affects others */
+const ADM=window.__god={god:false,fly:false,speed:1},info=t=>add('LimeLite',t);
+const HELP=[['/god','no damage'],['/fly','jump goes up, crouch goes down'],['/speed 2','from 0.5 to 5'],['/heal [name]','full health and shield'],['/tp name','go to a player'],['/bring name','bring a player to you'],['/kill name',''],['/clear','remove all builds'],['/bot','spawn a bot'],
+  ['/players','who is online'],['/say text','message to everyone online'],['/kick name','out of the match and party'],['/ban name or code',''],['/unban code',''],['/bans','']];
+const reset=()=>{ADM.god=ADM.fly=false;ADM.speed=1};
+function command(text){
+  const [c,...r]=text.slice(1).split(/\s+/),a=r.join(' ').trim(),cmd=c.toLowerCase(),post=m=>{if(!Net.ready||!Net.peer)return info('You are offline');Net.peer._post({k:'adm',...m})};
+  if(cmd==='help'||!cmd){HELP.forEach(([x,y])=>info(x+(y?': '+y:'')));return}
+  if(cmd==='players'||cmd==='bans')return post({c:cmd});
+  if(cmd==='say')return a?post({c:'say',text:a}):info('Write a message after /say');
+  if(cmd==='kick'||cmd==='ban'||cmd==='unban')return a?post({c:cmd,who:a}):info('Write a name or code after /'+cmd);
+  if(!['god','fly','speed','heal','tp','bring','kill','clear','bot'].includes(cmd))return info('No such command. Try /help');
+  if(!Net.inMatch||!started)return info('That one works in a match');
+  if(Net.ranked)return info('Not in ranked, it has to stay fair');
+  if(cmd==='god'){ADM.god=!ADM.god;return info('God mode '+(ADM.god?'on':'off'))}
+  if(cmd==='fly'){ADM.fly=!ADM.fly;return info('Flying '+(ADM.fly?'on':'off'))}
+  if(cmd==='speed'){const v=parseFloat(a);if(!(v>=.5&&v<=5))return info('Pick a number from 0.5 to 5');ADM.speed=v;return info('Speed x'+v)}
+  if(cmd==='heal'){if(a)return post({c:'heal',who:a});P.hp=P.sh=100;return info('Healed')}
+  if(cmd==='tp'){const q=a.toLowerCase(),f=Net.roster.find(x=>x.id!==Net.id&&(x.name.toLowerCase()===q||x.id.slice(NETP.length).toLowerCase()===q)),t=f&&Net.rem.get(f.id);if(!t||!t.seen)return info('No player with that name in this match');P.pos.copy(t.pos);P.pos.x+=1.2;P.vel.set(0,0,0);P.vy=0;P.fallStart=P.pos.y;return}
+  if(cmd==='bring'||cmd==='kill'){const q=a.toLowerCase(),f=Net.roster.find(x=>x.id!==Net.id&&(x.name.toLowerCase()===q||x.id.slice(NETP.length).toLowerCase()===q));if(!f)return info('No player with that name in this match');return post({c:cmd,who:f.id.slice(NETP.length),p:cmd==='bring'?[P.pos.x+1.2,P.pos.y,P.pos.z]:undefined})}
+  if(cmd==='clear'){clearAllPieces();Net.send({t:'clr'});return info('Builds cleared')}
+  if(cmd==='bot'){spawnBot(clamp(P.pos.x+Math.sin(camYaw)*10,-60,60),clamp(P.pos.z+Math.cos(camYaw)*10,-60,60));return}}
+window.__setAdmin=v=>{if(!!window.__admin===v)return;window.__admin=v;if(!v)reset();try{applyCharStyle()}catch(e){}if(v)setTimeout(()=>UI.toast('Admin: type /help in the chat'),1500)};
+window.__onAdmin=m=>{
+  if(m.k==='adr')return info(String(m.text||''));
+  if(m.c==='say'){const t=String(m.text||'').slice(0,160);add('Announcement',t);if(S27.lobby)UI.toast(t);else feed('<b>Announcement</b> '+t.replace(/[<>&]/g,''));return}
+  if(m.c==='kick'){if(Net.inMatch)leaveMatch();Net.leaveParty();return UI.toast('An admin removed you from the game')}
+  if(!Net.inMatch||!started||Net.ranked)return;
+  if(m.c==='heal'&&!P.dead)P.hp=P.sh=100;
+  else if(m.c==='kill'){const g=ADM.god;ADM.god=false;P.sh=0;hurtPlayer(999);ADM.god=g}
+  else if(m.c==='bring'&&Array.isArray(m.p)){P.pos.set(+m.p[0]||0,Math.max(0,+m.p[1]||0),+m.p[2]||0);P.vel.set(0,0,0);P.vy=0;P.fallStart=P.pos.y}};
+window.__onBanned=()=>{if(Net.inMatch)leaveMatch();window.__social.Card.show({id:'ban',title:'You are banned',text:'An admin removed you from online play',yes:'OK',no:'Close',stay:1})};
+{const f=hurtPlayer;hurtPlayer=function(d){if(ADM.god&&!Net.ranked)return;return f.apply(this,arguments)}}
+{const f=beginMatch;beginMatch=function(){reset();return f.apply(this,arguments)}}
 cbtn.onclick=()=>box.classList.contains('open')?close():open();
 // keydown stays in the box so typing never moves you; keyup passes through so held keys still release
 inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();sendChat()}else if(e.key==='Escape')close()});
-addEventListener('keydown',e=>{if(e.code==='Enter'&&!e.repeat&&document.activeElement!==inp&&Net.hasPeers&&!/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||'')){e.preventDefault();e.stopPropagation();open()}},true);
+addEventListener('keydown',e=>{if(e.code==='Enter'&&!e.repeat&&document.activeElement!==inp&&(Net.hasPeers||window.__admin&&!S27.lobby)&&!/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||'')){e.preventDefault();e.stopPropagation();open()}},true);
 
 // ---- same Wi-Fi mode: game traffic goes straight between the devices; the server only introduces them ----
 {const links=new Set();
@@ -6082,8 +6137,8 @@ vbtn.onclick=()=>V.on?voiceOff():voiceOn();
 // loudness follows distance in a match: full up close, silent far away. Everyone is audible in the lobby.
 const NEAR=8,FAR=45;
 setInterval(()=>{
-  const has=Net.hasPeers;bar.style.display=has?'flex':'none';
-  if(!has){if(V.on)voiceOff();for(const id of [...V.peers.keys()])drop(id);close();return}
+  const has=Net.hasPeers;bar.style.display=has||window.__admin?'flex':'none';
+  if(!has){if(V.on)voiceOff();for(const id of [...V.peers.keys()])drop(id);if(!window.__admin)close();return}
   const ids=new Set(Net.roster.map(r=>r.id));
   if(V.on){for(const id of [...V.out.keys()])if(Net.roster.length&&!ids.has(id))dropOut(id);
     for(const r of Net.roster){if(r.id===Net.id||r.aw)continue;const o=V.out.get(r.id);if(!o||o.retry&&performance.now()>o.retry)speakTo(r.id)}}
@@ -6180,7 +6235,7 @@ const FXE=(()=>{
   const snd=(n,p)=>{try{SND.play(n,{p:new THREE.Vector3(p.x,p.y+1,p.z),v:1.4})}catch(e){}};
   const skin=st=>{const [s,h]=String(st||'').split('~'),o=(OUTFIT_COL[s]||OUTFIT_COL.default).map(c=>parseInt(c.slice(1),16));return[...o,...o,0xd9a07c,0x2b2f36,(HAIRS[h]||HAIRS.brown)[1]]};
   const valid=k=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(KINDS,k)?k:'limes';
-  const open=k=>!KINDS[k][1]||(window.__dailyDays?__dailyDays():0)>=KINDS[k][1];
+  const open=k=>!!window.__admin||!KINDS[k][1]||(window.__dailyDays?__dailyDays():0)>=KINDS[k][1];
   return{KINDS,valid,open,grp,mine:()=>{const k=valid(SET.elimFx);return open(k)?k:'limes'},
     fade:k=>KINDS[valid(k)][2],
     play(k,p,bn,look){PLAY[valid(k)](p,spots(p,bn),skin(look))},
@@ -6293,7 +6348,7 @@ new MutationObserver(()=>document.body.classList.toggle('paused',!S27.lobby&&men
 const done=new Set(),cam=new THREE.PerspectiveCamera(26,.8,.1,20);
 function shoot(){
   if(!modelReady||!S27.lobby||!document.body.classList.contains('locker'))return;
-  const todo=STYLES.filter(st=>!done.has(st.id)&&applyStyleTo(playerRoot,st.id+'~'+SET.hair).ready);
+  const todo=STYLES.filter(st=>!st.thumb&&!done.has(st.id)&&applyStyleTo(playerRoot,st.id+'~'+SET.hair).ready);
   if(todo.length){
     const hid=[];for(const o of scene.children)if(o!==playerRoot&&!o.isLight&&o.visible){o.visible=false;hid.push(o)}
     const w=240,ht=300,pr=renderer.getPixelRatio(),y=playerRoot.rotation.y+.35,P0=playerRoot.position;
@@ -6304,7 +6359,7 @@ function shoot(){
       const i=document.querySelector('#lkout [data-st="'+st.id+'"] i');if(i){i.textContent='';i.appendChild(c)}done.add(st.id)}
     renderer.setScissorTest(false);renderer.setViewport(0,0,canvas.width/pr,canvas.height/pr);for(const o of hid)o.visible=true}
   applyStyleTo(playerRoot,__look());renderer.render(scene,camera)}
-setInterval(()=>{if(done.size<STYLES.length)try{shoot()}catch(e){console.warn('preview',e)}},450);
+setInterval(()=>{if(done.size<STYLES.filter(st=>!st.thumb).length)try{shoot()}catch(e){console.warn('preview',e)}},450);
 }
 /* ---- the locker page: its own studio, the character moved aside and free to spin ---- */
 {
@@ -6324,7 +6379,7 @@ lk.addEventListener('pointermove',e=>{if(!drag)return;const d=(e.clientX-drag.x)
 for(const n of ['pointerup','pointercancel'])lk.addEventListener(n,()=>{if(drag&&performance.now()-drag.t>90)vel=0;drag=null});
 $('lkdone').onclick=()=>$('lbplaytab').click();
 addEventListener('keydown',e=>{if(e.key==='Escape'&&S27.lobby&&(open()||document.body.classList.contains('cmty'))&&!menuOpen())$('lbplaytab').click()});
-{const f=paintLocker;paintLocker=function(){f();const st=STYLES.find(x=>x.id===(SET.charStyle||'default'))||STYLES[0],h=HAIRS[SET.hair]||HAIRS.brown;$('lknm').textContent=st.name;$('lkhr').textContent=h[0]+' hair'}}
+{const f=paintLocker;paintLocker=function(){f();const st=STYLES.find(x=>x.id===__look().split('~')[0])||STYLES[0],h=HAIRS[SET.hair]||HAIRS.brown;$('lknm').textContent=st.name;$('lkhr').textContent=h[0]+' hair'}}
 paintLocker();
 // today's challenges on the play page
 const day=$('lbday'),dl=day.querySelector('.dl');let sig='';
@@ -6531,4 +6586,4 @@ const loadBar=$('lp');
 })();
 })();
 </script>
-<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.30.2 (build 73)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
+<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.31.0 (build 74)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
