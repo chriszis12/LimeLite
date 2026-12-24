@@ -5169,7 +5169,7 @@ function liftAfterPlace(p){
    rewards are yours for good the moment you reach the rank */
 const Season=window.__season=(()=>{
   const of=t=>{const d=new Date(t);return Math.max(1,(d.getUTCFullYear()-2027)*12+d.getUTCMonth()+1)},ends=n=>Date.UTC(2027,n,1),soft=rp=>rp<=300?rp:Math.min(900,300+Math.round((rp-300)/2));
-  const REW=[{rp:600,rank:'Gold',kind:'hair',id:'goldrush',name:'Gold Rush'},{rp:900,rank:'Platinum',kind:'elim',id:'goldrain',name:'Gold Rain'},{rp:1250,rank:'Diamond',kind:'outfit',id:'limelight',name:'Limelight'},{rp:2100,rank:'Champion',kind:'hair',id:'neon',name:'Neon Split'}];
+  const REW=[{rp:600,rank:'Gold',kind:'hair',id:'limedip',name:'Lime Dip'},{rp:900,rank:'Platinum',kind:'elim',id:'limerain',name:'Lime Rain'},{rp:1250,rank:'Diamond',kind:'outfit',id:'limelight',name:'Limelight'},{rp:2100,rank:'Champion',kind:'hair',id:'electric',name:'Electric Lime'}];
   let got;try{got=new Set(JSON.parse(Store.get('ll_srew')||'[]'))}catch(e){got=new Set()}
   const has=id=>!!window.__admin||got.has(id);
   // called with the rating after every ranked match; returns the names of what was just earned
@@ -5193,7 +5193,7 @@ const HAIRS={brown:['Brown',0x3a2c22],black:['Black',0x0e0c0b],blonde:['Blonde',
   cherry:['Cherry Tips',0x17100f,1,0xc4142c,1],streak:['White Streak',0x0f0d0d,3,0xe9e6df,2],midnight:['Midnight',0x0b0c14,4,0x2b4fd8,1],
   platinum:['Platinum',0xd9d2c4,6,0x2a211c,4],split:['Split Dye',0x0e0c0c,9,0xe6e0d6,3],
   // ranked rewards, the last value is the rank
-  goldrush:['Gold Rush',0x14100c,0,0xf2b21c,1,'Gold'],neon:['Neon Split',0x16b8d8,0,0xf0329a,3,'Champion']};
+  limedip:['Lime Dip',0x0f120c,0,0x9be82a,1,'Gold'],electric:['Electric Lime',0xa6f02c,0,0x10180a,4,'Champion']};
 /* The hair model is one smooth shape. Strands, a shine band and the second colour are painted on by where a point sits on the head:
    everything runs back to the hair tie at the neck, and past it along the ponytail */
 const HAIRGL=`
@@ -5247,7 +5247,7 @@ function applyCharStyle(){
 {const _a=applyUiSettings;applyUiSettings=function(){_a.apply(this,arguments);try{applyCharStyle()}catch(e){}}}
 setInterval(()=>{try{if(!window.__stop)applyCharStyle()}catch(e){}},700);
 /* locker: its own lobby tab, the avatar beside it is the preview */
-const OUTFIT_COL={denim:['#5b8fd0','#24406b'],biker:['#4a4a52','#141417'],rugby:['#f1f1ee','#1a2033'],redsuit:['#d8231f','#4a0b0b'],sherpa:['#d8bd92','#6b5a44'],stripes:['#f26a16','#1f3fb8'],pinkknit:['#d873b4','#47235f'],limelight:['#8be03a','#e9e6dc']};
+const OUTFIT_COL={denim:['#5b8fd0','#24406b'],biker:['#4a4a52','#141417'],rugby:['#f1f1ee','#1a2033'],redsuit:['#d8231f','#4a0b0b'],sherpa:['#d8bd92','#6b5a44'],stripes:['#f26a16','#1f3fb8'],pinkknit:['#d873b4','#47235f'],limelight:['#7ccb7a','#b4c9d6']};
 function paintLocker(){
   for(const b of document.querySelectorAll('#locker button')){const on=b.dataset.st?b.dataset.st===__look().split('~')[0]:b.dataset.hr===(HAIRS[SET.hair]?SET.hair:'brown');if(b.classList.contains('on')!==on)b.classList.toggle('on',on);if(b.dataset.hr)b.classList.toggle('lock',!hairOpen(b.dataset.hr));if(b.dataset.st)b.classList.toggle('lock',!styleOpen(b.dataset.st))}
   for(const e of document.querySelectorAll('#lkout .pk[data-pk]')){const L=STYLES.filter(x=>x.pack===e.dataset.pk),h=played()/3600,i=window.__admin?-1:L.findIndex(x=>h<x.hours),n=L[i],from=i>0?L[i-1].hours:0;
@@ -6447,7 +6447,7 @@ const FXP=(()=>{
 /* ---- eliminations: what happens to a player who gets knocked out ---- */
 const FXE=(()=>{
   // id: [name, days of finished challenges needed, how long the body takes to fade]
-  const KINDS={limes:['Limes',0,.12],pixels:['Pixels',0,.05],lightning:['Lightning',0,.3],confetti:['Confetti',2,.08],fireworks:['Fireworks',5,.2],hole:['Void',10,.45],goldrain:['Gold Rain',0,.08,'Platinum']};
+  const KINDS={limes:['Limes',0,.12],pixels:['Pixels',0,.05],lightning:['Lightning',0,.3],confetti:['Confetti',2,.08],fireworks:['Fireworks',5,.2],hole:['Void',10,.45],limerain:['Lime Rain',0,.08,'Platinum']};
   const MAX=130,dm=new THREE.Object3D(),col=new THREE.Color(),v=new THREE.Vector3(),grp=new THREE.Group();scene.add(grp);
   const tex=(sz,draw)=>{const c=document.createElement('canvas');c.width=c.height=sz;draw(c.getContext('2d'),sz/2);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t};
   // the cut face of a lime
@@ -6476,7 +6476,7 @@ const FXE=(()=>{
   const PLAY={
     limes(p,l){for(const w of l){put('lime',w,{...out(4.2,6.5),s:r(.09,.17),c:0xffffff,life:r(1.1,1.8),floor:p.y});for(let i=0;i<3;i++)put('ball',w,{...out(4.8,5.5),s:r(.018,.045),c:[0xb8f04a,0x8fdc2a,0xdcff8c][i],life:r(.5,1),floor:p.y,b:0})}snd('fx_splash',p)},
     pixels(p,l,c){for(const w of l)for(let i=0;i<6;i++)put('cube',{x:w.x+r(-.09,.09),y:w.y+r(-.09,.09),z:w.z+r(-.09,.09)},{...out(2.4,3.6),s:r(.05,.105),c:c[Math.random()*c.length|0],life:r(.9,1.7),floor:p.y,dl:r(0,.12)});snd('fx_pixels',p)},
-    goldrain(p,l){for(const w of l)for(let i=0;i<7;i++)put(i%3?'cube':'glow',w,{...out(3,8.5),s:r(.035,.075),sy:i%2?.35:.12,c:[0xffc21a,0xffe27a,0xf09a10][i%3],life:r(1.3,2.3),g:9,dr:1,floor:p.y,b:.25});snd('fx_pop',p)},
+    limerain(p,l){for(const w of l)for(let i=0;i<7;i++)put(i%3?'cube':'glow',w,{...out(3,8.5),s:r(.035,.075),sy:i%2?.35:.12,c:[0x9be82a,0xd8ff8a,0x4fae1c][i%3],life:r(1.3,2.3),g:9,dr:1,floor:p.y,b:.25});snd('fx_pop',p)},
     lightning(p,l){bolt(p,17,.09);bolt(p,17,.045);later.push({t:.09,f:()=>bolt(p,17,.07)});for(const w of l)for(let i=0;i<4;i++)put('glow',w,{...out(5.5,5),s:r(.015,.035),c:i%2?0xbfe9ff:0xffffff,life:r(.25,.7),floor:p.y});
       const m=v.set(p.x,p.y+1,p.z).clone();FXP.puff(m,{flash:1,life:.2,s0:3,s1:5,o:1,c:0xcfeaff});for(let i=0;i<5;i++)FXP.puff({x:p.x+r(-.3,.3),y:p.y+r(.1,1.2),z:p.z+r(-.3,.3)},{life:1.1,s0:.3,s1:1,o:.4,c:0x55585c,vy:.7});snd('fx_bolt',p)},
     confetti(p,l){for(const w of l)for(let i=0;i<6;i++)put('cube',w,{...out(3.4,7.5),s:r(.035,.06),sy:.1,c:HUES[Math.random()*6|0],life:r(1.6,2.8),g:5.5,dr:1.7,floor:p.y,b:0});snd('fx_pop',p)},
@@ -6601,7 +6601,7 @@ const q=s=>m.querySelector(s),left=()=>{const h=(Season.ends(__rk().s)-Date.now(
 const paint=()=>{const R=__rk(),t=__tierOf(R.rp),nx=__TIERS[t.i+1];q('h2').textContent='Season '+R.s;q('.lf').textContent=left();q('.me i').textContent=t.div||'★';q('.me i').style.background=t.col;
   q('.me b').textContent=t.name+(t.div?' '+t.div:'');q('.me span').textContent=R.rp+' RP'+(nx?', '+(nx[1]-R.rp)+' to '+nx[0]:'')+(R.w+R.l?' · '+R.w+' won, '+R.l+' lost':'');q('.me u').style.setProperty('--p',nx?(R.rp-__TIERS[t.i][1])/(nx[1]-__TIERS[t.i][1]):1);
   const ol=q('ol');ol.textContent='';for(const r of Season.REW){const li=document.createElement('li'),ok=Season.has(r.id),c=__TIERS.find(x=>x[0]===r.rank)[2],e=document.createElement('i'),b=document.createElement('b'),s=document.createElement('span'),d=document.createElement('em');
-    if(r.kind==='outfit'){const im=new Image();im.alt='';im.src='tex/card_limelight.webp';e.appendChild(im)}else if(r.kind==='hair'){const h=HAIRS[r.id],x=v=>'#'+v.toString(16).padStart(6,'0');e.style.background=h[4]===3?`linear-gradient(90deg,${x(h[1])} 50%,${x(h[3])} 50%)`:`linear-gradient(180deg,${x(h[1])} 35%,${x(h[3])} 85%)`}else e.style.background='radial-gradient(circle at 30% 30%,#fff1b0 0 8%,transparent 9%),radial-gradient(circle at 68% 55%,#ffc21a 0 13%,transparent 14%),radial-gradient(circle at 38% 74%,#f09a10 0 10%,transparent 11%),#2a2008';
+    if(r.kind==='outfit'){const im=new Image();im.alt='';im.src='tex/card_limelight.webp';e.appendChild(im)}else if(r.kind==='hair'){const h=HAIRS[r.id],x=v=>'#'+v.toString(16).padStart(6,'0');e.style.background=h[4]===4?`linear-gradient(180deg,${x(h[3])} 12%,${x(h[1])} 45%)`:`linear-gradient(180deg,${x(h[1])} 35%,${x(h[3])} 85%)`}else e.style.background='radial-gradient(circle at 30% 30%,#f0ffd0 0 8%,transparent 9%),radial-gradient(circle at 68% 55%,#9be82a 0 13%,transparent 14%),radial-gradient(circle at 38% 74%,#4fae1c 0 10%,transparent 11%),#14220a';
     b.textContent=r.name;s.textContent={hair:'Hair color',elim:'Elimination effect',outfit:'Outfit'}[r.kind];d.textContent=ok?'Unlocked':r.rank;d.style.color=ok?'':c;li.className=ok?'ok':'';li.append(e,b,s,d);ol.appendChild(li)}
   const H=R.hist||[];q('p').textContent=(H.length?'Last season you reached '+(z=>z.name+(z.div?' '+z.div:''))(__tierOf(H[H.length-1].best))+'. ':'')+'Ranks drop back a bit when a new season starts. Anything you unlock is yours to keep.'};
 const show=on=>{if(on){if(Net.inMatch)return;paint()}m.classList.toggle('on',on);if(on)q('.x').focus()};window.__openSeason=()=>show(true);
