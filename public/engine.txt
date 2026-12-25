@@ -240,6 +240,9 @@ body.s-nocross #cross,body.s-nohm #hm,body.s-nodmg #floats,body.s-nohurt #hurt,b
 #lbnav{background:none;padding:0;gap:.7vw;left:1.6vw;top:2vh;z-index:5}
 #lbnav span,#lbnav button{font:italic 800 clamp(15px,2.5vh,23px) var(--ll-f);letter-spacing:.08em;color:var(--lime);background:var(--ink)!important;border:0;border-radius:0!important;padding:.7vh 1.6vw;cursor:pointer;text-transform:uppercase;transform:skewX(-10deg);box-shadow:3px 3px 0 rgba(0,0,0,.35)!important;transition:transform .12s,background .12s,color .12s}
 #lbnav .act{background:var(--yel)!important;color:#000!important;box-shadow:3px 3px 0 rgba(0,0,0,.3)!important}
+#lbother{position:absolute;right:2.2vw;top:calc(2vh + 94px);z-index:3;border:0;border-radius:999px;padding:.55em 1.1em;background:rgba(10,24,13,.86);color:#fff;font:italic 800 clamp(13px,2vh,15px)/1.2 var(--ll-f);cursor:pointer}#lbother:hover,#lbother:focus-visible{background:#fff;color:#0a140d}
+body.locker #lbother,body.cmty #lbother{display:none}
+@media(max-height:520px){#lbother{right:auto;top:auto;left:calc(2.2vw + env(safe-area-inset-left));bottom:30px;font-size:13px}}
 #lbwel .lbhave{background:none;border:0;color:inherit;opacity:.8;font:inherit;text-decoration:underline;cursor:pointer;margin-top:10px;padding:8px}
 #lbnav button:hover{background:#fff!important;color:#000;transform:skewX(-10deg) translateY(-2px)}
 #lbprof{background:var(--ink);color:#fff;font:italic 800 clamp(13px,2.1vh,19px) var(--ll-f);padding:.5vh .8vw .5vh 1.6vw;border-radius:0;transform:skewX(-10deg);box-shadow:3px 3px 0 rgba(0,0,0,.35);letter-spacing:.05em;text-transform:uppercase}
@@ -3861,6 +3864,7 @@ const Net={
       case 'pq':if(this.inMatch&&f)this.send({t:'snap',full:m.full?1:0,list:snapPieces()},f);break;
       case 'clr':if(this.inMatch){this.fromRemote=true;try{clearAllPieces()}finally{this.fromRemote=false}}break;
       case 'disband':this._toSolo('Party disbanded');break;
+      case 'br':UI.toast('Your party went into a LimeLite Royale match');break; // it plays there, not here
       case 'bye':this._removeRem(f);break;
     }},
   // ---- outgoing game events ----
@@ -7387,8 +7391,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)push()});ad
 {const f=leaveMatch;leaveMatch=function(){const r=f.apply(this,arguments);push();return r}}
 window.__profile={mine,take,push};
 // the way over to the other game, once it is really there
-const b=document.createElement('button');b.type='button';b.id='lbother';b.textContent=THERE==='royale'?'ROYALE':'LIMELITE';b.onclick=()=>{if(S27.lobby){push();setTimeout(()=>location.href=Link.url()+'/?link=1',60)}};
-fetch(Link.url()+'/healthz',{cache:'no-store'}).then(r=>{if(!r.ok)return;$('lbnav').appendChild(b);
+const b=document.createElement('button');b.type='button';b.id='lbother';b.textContent='Play '+(THERE==='royale'?'LimeLite Royale':'LimeLite');b.onclick=()=>{if(S27.lobby){push();setTimeout(()=>location.href=Link.url()+'/?link=1',60)}};
+fetch(Link.url()+'/healthz',{cache:'no-store'}).then(r=>{if(!r.ok)return;$('lobby').appendChild(b);
   const g=$('lbwgo');if(g){const h=document.createElement('button');h.type='button';h.className='lbhave';h.textContent='I already play '+(THERE==='royale'?'LimeLite Royale':'LimeLite');h.onclick=()=>Link.start();g.after(h)}}).catch(()=>{});
 }
 const t0=performance.now();
