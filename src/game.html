@@ -240,6 +240,7 @@ body.s-nocross #cross,body.s-nohm #hm,body.s-nodmg #floats,body.s-nohurt #hurt,b
 #lbnav{background:none;padding:0;gap:.7vw;left:1.6vw;top:2vh;z-index:5}
 #lbnav span,#lbnav button{font:italic 800 clamp(15px,2.5vh,23px) var(--ll-f);letter-spacing:.08em;color:var(--lime);background:var(--ink)!important;border:0;border-radius:0!important;padding:.7vh 1.6vw;cursor:pointer;text-transform:uppercase;transform:skewX(-10deg);box-shadow:3px 3px 0 rgba(0,0,0,.35)!important;transition:transform .12s,background .12s,color .12s}
 #lbnav .act{background:var(--yel)!important;color:#000!important;box-shadow:3px 3px 0 rgba(0,0,0,.3)!important}
+#lbwel .lbhave{background:none;border:0;color:inherit;opacity:.8;font:inherit;text-decoration:underline;cursor:pointer;margin-top:10px;padding:8px}
 #lbnav button:hover{background:#fff!important;color:#000;transform:skewX(-10deg) translateY(-2px)}
 #lbprof{background:var(--ink);color:#fff;font:italic 800 clamp(13px,2.1vh,19px) var(--ll-f);padding:.5vh .8vw .5vh 1.6vw;border-radius:0;transform:skewX(-10deg);box-shadow:3px 3px 0 rgba(0,0,0,.35);letter-spacing:.05em;text-transform:uppercase}
 #lbprof i{border:0;background:radial-gradient(circle at 35% 30%,#fff,var(--lime) 45%,var(--lime2))}
@@ -3456,6 +3457,25 @@ $('play').addEventListener('click',()=>{if(S27.lobby){closeMenu();return}started
    ================================================================ */
 const S27={lobby:false,spawn:{x:0,z:24},lobYaw:Math.PI*.12,saved:null,lastSend:0};
 const NETTOK=(()=>{try{let t=sessionStorage.getItem('ll_tok');if(!t){t=Math.random().toString(36).slice(2,12)+Date.now().toString(36);sessionStorage.setItem('ll_tok',t)}return t}catch(e){return Math.random().toString(36).slice(2,12)}})();
+{{PROFILE}}
+/* LimeLite and LimeLite Royale are two sites with one account. Browsers keep the storage of two sites apart, so a site that has nobody yet
+   asks the other one's /link page once, and that page sends the player back with their code, key and progress behind the # */
+const HERE=window.__CORE?'royale':'limelite',THERE=HERE==='royale'?'limelite':'royale';
+const Link=window.__link={
+  // for testing both games on one machine
+  url(){return /^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&window.__sites?window.__sites[THERE]:SITES[THERE]},
+  start(){const n=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');try{sessionStorage.setItem('ll_ln',n);sessionStorage.setItem('ll_lq',location.search)}catch(e){return false}
+    location.replace(this.url()+'/link?to='+HERE+'&n='+n+(this.url()===SITES[THERE]?'':'&dev='+location.host));return true},
+  pf:null,back:false,
+  // came back from the other site
+  take(){const h=/^#me=(.*)$/.exec(location.hash);if(!h)return;this.back=true;let s=location.search;try{s=sessionStorage.getItem('ll_lq')||s;sessionStorage.removeItem('ll_lq')}catch(e){}try{history.replaceState(null,'',location.pathname+s)}catch(e){}
+    let want='';try{want=sessionStorage.getItem('ll_ln')||'';sessionStorage.removeItem('ll_ln')}catch(e){}const [n,code,key,p]=h[1].split('.');
+    if(!want||n!==want||!/^[A-Z0-9]{4,10}$/.test(code||'')||!/^[a-z0-9]{20,40}$/.test(key||''))return;
+    // progress made here before is kept: it is merged into the account, and so are friends
+    if(Store.get('ll_key')!==key||Store.get('ll_code')!==code){Store.set('ll_code',code);Store.set('ll_key',key);Store.set('ll_frg','1')}
+    if(!PF.used(k=>Store.get(k)))Store.set('ll_pft','0'); // nothing was chosen here yet, so what comes along wins
+    Store.set('ll_onb','1');this.pf=PF.unpack(p||'')}};
+Link.take();const NEW_HERE=!Store.get('ll_key');
 /* The key proves that a lobby code is yours, so friends and notifications stay with it. It never leaves this browser except
    to the game server. On an iPhone the Home Screen app starts with empty storage and gets both from its start link. */
 const NETKEY=(()=>{
@@ -3482,6 +3502,10 @@ function RUL(k){try{return !(Net.rules&&Net.rules[k]===false)}catch(e){return tr
 const FOVCAP=90;
 function rulesNotice(){try{const off=RULE_DEFS.filter(([k])=>!RUL(k)).map(r=>r[1]);if(off.length)UI.toast('Fair play on · off: '+off.join(', '))}catch(e){}}
 const FIRST_RUN=!Store.get('ll_name')&&!Store.get('ll_onb');
+// opened from the other game (?link), or Royale's very first visit: bring the account along if this site does not have one
+{const q=new URLSearchParams(location.search);if(q.has('link')){q.delete('link');try{history.replaceState(null,'',location.pathname+(q.size?'?'+q:''))}catch(e){}
+  if(!PF.used(k=>Store.get(k))||HERE==='royale')Link.start()}
+ else if(HERE==='royale'&&NEW_HERE&&!Link.back&&!(navigator.standalone===true||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches))fetch('/br/linkable',{cache:'no-store'}).then(r=>{if(r.ok)Link.start()}).catch(()=>{})}
 const genCode=()=>{let s='';for(let i=0;i<6;i++)s+=CODE_CH[Math.random()*CODE_CH.length|0];return s};
 
 /* ---- same-browser fallback transport (BroadcastChannel) + PeerJS wrapper ---- */
@@ -3525,7 +3549,7 @@ class WSPeer{
     // after a pause some phones leave a new connection hanging forever
     const hang=setTimeout(()=>{if(this.ws!==ws||ws.readyState!==0||this.dead)return;this.fails++;if(!document.hidden&&this.opened&&this.fails>=3)this._emit('stuck');this._stale(ws)},6000);
     ws.onopen=()=>{clearTimeout(hang);if(this.ws!==ws){try{ws.close()}catch(e){}return}this.lastRx=Date.now();this._lt=Date.now();ws.send(JSON.stringify(this._reg()));clearInterval(this._pg);this._pg=setInterval(()=>{if(ws.readyState!==1)return;const n=Date.now();if(n-this._lt<6000&&n-this.lastRx>10000&&this.opened){this._stale(ws);return}this._lt=n;ws.send('{"k":"p","n":'+n+'}')},3000)};
-    ws.onmessage=e=>{this.lastRx=Date.now();let m;try{m=JSON.parse(e.data)}catch(_){return}if(m.k==='q'){window.__ping=Math.max(1,Date.now()-m.n);return}if(m.k==='o'){window.__onFriendsOnline&&window.__onFriendsOnline(m.on||[],m.nm||{});return}if(m.k==='fsr'||m.k==='fri'||m.k==='frl'||m.k==='fra'||m.k==='frs'||m.k==='inv'||m.k==='ivl'||m.k==='ivs'||m.k==='fls'||m.k==='vk'||m.k==='psr'){window.__onFriendMsg&&window.__onFriendMsg(m);return}if(m.k==='cmd'){window.__onCommunity&&window.__onCommunity(m);return}this._m(m)};
+    ws.onmessage=e=>{this.lastRx=Date.now();let m;try{m=JSON.parse(e.data)}catch(_){return}if(m.k==='q'){window.__ping=Math.max(1,Date.now()-m.n);return}if(m.k==='o'){window.__onFriendsOnline&&window.__onFriendsOnline(m.on||[],m.nm||{});return}if(m.k==='fsr'||m.k==='fri'||m.k==='frl'||m.k==='fra'||m.k==='frs'||m.k==='inv'||m.k==='ivl'||m.k==='ivs'||m.k==='fls'||m.k==='vk'||m.k==='psr'){window.__onFriendMsg&&window.__onFriendMsg(m);return}if(m.k==='pf'){window.__onProfile&&window.__onProfile(m);return}if(m.k==='cmd'){window.__onCommunity&&window.__onCommunity(m);return}this._m(m)};
     ws.onclose=this._oc=()=>{if(this._cl===ws)return;this._cl=ws;clearTimeout(hang);clearInterval(this._pi);clearInterval(this._pg);if(this.dead||!this.opened){for(const c of this.conns.values())c._close();this.conns.clear()}if(this.dead)return;
       if(!this.opened)this._emit('error',{type:'network'});else{this._emit('disconnected');clearTimeout(this._rt);this._rt=setTimeout(()=>{if(!this.dead&&this.ws===ws)this._connect()},this.fails&&Date.now()-(this._wk||0)>8000?1500:300);this.fails=Math.max(1,this.fails)}};
     ws.onerror=()=>{};
@@ -5178,7 +5202,9 @@ const Season=window.__season=(()=>{
   function roll(RK,now){const n=of(now);let old=null;if(!RK.s){RK.s=n;RK.best=RK.rp;RK.hist=[]}
     while(RK.s<n){old={s:RK.s,best:RK.best,rp:RK.rp};if(RK.w+RK.l)RK.hist=[...(RK.hist||[]),{s:RK.s,best:RK.best}].slice(-12);RK.rp=soft(RK.rp);RK.best=RK.rp;RK.w=RK.l=0;RK.s++}
     return old}
-  return{of,ends,soft,REW,has,earn,roll}})();
+  // from the same account on another device or site
+  const add=l=>{const n=l.filter(id=>!got.has(id));for(const id of n)got.add(id);if(n.length)Store.set('ll_srew',JSON.stringify([...got]))};
+  return{of,ends,soft,REW,has,earn,roll,add,list:()=>[...got]}})();
 const STYLES=[{id:'denim',name:'Denim',tex:'skin_denim',face:'face2',url:'tex/skin_denim.webp'},{id:'biker',name:'Biker',tex:'skin_biker',face:'face2',url:'tex/skin_biker.webp'},{id:'rugby',name:'Rugby',tex:'skin_rugby',face:'face2',url:'tex/skin_rugby.webp'},
   // the series opens one at a time, best one last. `hours` is time spent in matches
   ...[['redsuit','Red Suit',1],['stripes','Stripes',2.5],['pinkknit','Pink Knit',5],['sherpa','Sherpa',8]].map(([id,name,hours])=>({id,name,hours,tex:'skin_'+id,face:'face2',url:'tex/skin_'+id+'.webp',pack:'ye',thumb:'tex/card_'+id+'.webp'})),
@@ -5703,7 +5729,7 @@ for(const k of ['xhCol','xhSize','battery','mute'])if(SET[k]===undefined)SET[k]=
 {const lm=Store.get('ll_mode');if(lm&&['classic','box','ffa','bot','practice'].includes(lm))Net.gmode=lm;
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#lbmodes .mchip');if(b)setTimeout(()=>Store.set('ll_mode',Net.gmode),0)},true)}
 // lobby stats: kills / wins
-const ST=(()=>{try{return JSON.parse(Store.get('ll_stats')||'{}')}catch(e){return{}}})();ST.k=ST.k|0;ST.w=ST.w|0;ST.m=ST.m|0;
+const ST=(()=>{try{return JSON.parse(Store.get('ll_stats')||'{}')}catch(e){return{}}})();ST.k=ST.k|0;ST.w=ST.w|0;ST.m=ST.m|0;window.__stats=ST;
 const sb=document.createElement('div');sb.id='lbstats';document.body.appendChild(sb);
 const showStats=()=>{sb.innerHTML='<b>'+ST.k+'</b> elims <b>'+ST.w+'</b> wins <b>'+ST.m+'</b> matches'+(window.__rankTxt?' <b>'+__rankTxt()+'</b>':'')};showStats();window.__refreshStats=showStats;
 const save=()=>{Store.set('ll_stats',JSON.stringify(ST));showStats()};
@@ -5716,11 +5742,12 @@ new MutationObserver(()=>{const e=$('mend');if(e.style.display==='flex'&&!e._c){
 {
 const KEY='ll_friends',PRE=NETP;
 const load=()=>{try{const a=JSON.parse(Store.get(KEY)||'[]');return Array.isArray(a)?a.filter(f=>f&&/^[A-Z0-9]{3,10}$/.test(f.c)).slice(0,60):[]}catch(e){return[]}};
-const NEWHERE=Store.get(KEY)==null;let FR=load(),syncT=0;
+const NEWHERE=Store.get(KEY)==null||Store.get('ll_frg')==='1';let FR=load(),syncT=0;
 const post=m=>{try{Net.peer._post(m)}catch(e){}},isOn=()=>Net.net==='online'&&Net.ready&&!!Net.peer;
 // the server keeps a copy, so it knows whose invites you want
-const sync=()=>{if(isOn()&&!Net.tmp)post({k:'fl',list:FR})};
-const saveF=()=>{Store.set(KEY,JSON.stringify(FR));clearTimeout(syncT);syncT=setTimeout(sync,400)};
+const sync=()=>{if(isOn()&&!Net.tmp)post({k:'fl',list:FR,t:+Store.get('ll_frt')||0})};
+// the list changed last wins, wherever that was. A new name for a friend does not count as a change
+const saveF=same=>{Store.set(KEY,JSON.stringify(FR));if(!same)Store.set('ll_frt',String(Date.now()));clearTimeout(syncT);syncT=setTimeout(sync,400)};
 const clean=v=>String(v||'').replace(/[^\w \-.]/g,'').slice(0,16);
 const w=document.createElement('div');w.id='lbfriends';
 w.innerHTML='<div class="box"><h2>Friends</h2><p class="sub">Search a player by display name, or add by code. They have to accept your request.</p><div class="fme"></div><div class="fnot"><div><b></b><small></small></div><button type="button"></button></div><div class="fivh">Invites</div><div class="fiv"></div><div class="fadd"><input id="lbfn" maxlength="16" placeholder="Search by name" autocomplete="off"><button type="button" id="lbfsb">SEARCH</button></div><div class="fres"></div><div class="fadd"><input id="lbfc" maxlength="10" placeholder="Friend code" autocomplete="off"><button type="button" id="lbfaddb">ADD</button></div><div class="freqh">Friend requests</div><div class="freq"></div><div class="frl"></div><div class="rb"><button type="button" id="lbfparty">ADD PARTY MEMBERS</button><button type="button" id="lbfdone">DONE</button></div></div>';
@@ -5783,11 +5810,11 @@ $('lbfdone').onclick=()=>w.classList.remove('on');
 const fb=document.createElement('button');fb.id='lbfr';fb.type='button';fb.textContent='FRIENDS';$('lbset').after(fb);
 fb.onclick=()=>{draw();poll();w.classList.add('on')};
 // keep names fresh from the party roster
-const refreshNames=()=>{let ch=0;for(const m of Net.roster){if(m.id===Net.id||!String(m.id).startsWith(PRE))continue;const f=FR.find(x=>x.c===m.id.slice(PRE.length));const nn=clean(m.name);if(f&&nn&&f.n!==nn){f.n=nn;ch=1}}if(ch){saveF();if(w.classList.contains('on'))draw()}};
+const refreshNames=()=>{let ch=0;for(const m of Net.roster){if(m.id===Net.id||!String(m.id).startsWith(PRE))continue;const f=FR.find(x=>x.c===m.id.slice(PRE.length));const nn=clean(m.name);if(f&&nn&&f.n!==nn){f.n=nn;ch=1}}if(ch){saveF(1);if(w.classList.contains('on'))draw()}};
 {const _r=UI.refresh;UI.refresh=function(){_r.apply(this,arguments);refreshNames()}}
 // presence
 function poll(){if(Net.net!=='online'||!Net.peer)return;try{Net.peer._post({k:'nm',n:Net.name});if(FR.length)Net.peer._post({k:'w',ids:FR.map(f=>PRE+f.c)})}catch(e){}}
-window.__onFriendsOnline=(ids,nm)=>{on=new Set(ids);let ch=0;if(nm)for(const f of FR){const n=clean(nm[PRE+f.c]);if(n&&n!==f.n){f.n=n;ch=1}}if(ch)saveF();badge();if(w.classList.contains('on'))draw();if($('lbmodal').classList.contains('on'))drawModal()};
+window.__onFriendsOnline=(ids,nm)=>{on=new Set(ids);let ch=0;if(nm)for(const f of FR){const n=clean(nm[PRE+f.c]);if(n&&n!==f.n){f.n=n;ch=1}}if(ch)saveF(1);badge();if(w.classList.contains('on'))draw();if($('lbmodal').classList.contains('on'))drawModal()};
 setInterval(()=>{if(S27.lobby||w.classList.contains('on'))poll()},7000);setTimeout(()=>{poll();badge()},4000);
 
 /* ---- popups: an invite or a request, on top of whatever is open. During a match they are only a short note ---- */
@@ -5848,7 +5875,8 @@ function onSocial(m){
   if(m.k==='ivs'){const c=codeOf(m.to),n=nameOf(c);if(m.how==='no'||m.how==='wait'){invited.delete(c);redraw()}
     UI.toast({live:n+' got your invite',push:n+' got a notification',saved:n+' will see your invite when they open the game',no:n+' does not have you as a friend any more',wait:'Wait a moment before you invite '+n+' again'}[m.how]||'Invite sent');
     if(m.how!=='no'&&m.how!=='wait')askPush();return true}
-  if(m.k==='fls'){let n=0;for(const f of m.list||[])if(f&&/^[A-Z0-9]{3,10}$/.test(f.c)&&addFriend(f.c,f.n))n++;if(n){poll();badge();redraw()}return true}
+  if(m.k==='fls'){if(m.t){FR=(m.list||[]).filter(f=>f&&/^[A-Z0-9]{3,10}$/.test(f.c)).map(f=>({c:f.c,n:clean(f.n)||f.c}));Store.set('ll_frt',String(m.t));saveF(1);poll();badge();redraw();return true}
+    const had=Store.get('ll_frg')==='1'&&FR.length;Store.set('ll_frg','0');let n=0;for(const f of m.list||[])if(f&&/^[A-Z0-9]{3,10}$/.test(f.c)&&addFriend(f.c,f.n))n++;if(had&&!n)saveF();if(n){poll();badge();redraw()}return true}
   if(m.k==='vk'){vkey=String(m.key||'');vwait.splice(0).forEach(f=>f(vkey));return true}
   if(m.k==='psr'){if(!m.ok)UI.toast('Notifications could not be turned on');return true}
   return false}
@@ -5888,7 +5916,7 @@ function askPush(){if(pushOn||Store.get('ll_push')==='0'||Store.get('ll_pask')||
   if(CAN?Notification.permission!=='default':!(IOS&&!HOME))return;Store.set('ll_pask','1');const [a,b,c]=pushState();
   setTimeout(()=>Card.show({id:'ask',title:c?'Hear back from friends':a,text:c?'Get a notification when a friend invites you, even when the game is closed':b,yes:c||'Got it',onYes:()=>{if(c)pushSet(true)},no:'Not now',secs:40}),1800)}
 window.__onOnline=()=>{
-  if(NEWHERE&&!FR.length)post({k:'fl',get:1});else sync();
+  if(NEWHERE&&(!FR.length||Store.get('ll_frg')==='1'))post({k:'fl',get:1});else sync();
   if(CAN&&Store.get('ll_push')==='1'&&Notification.permission==='granted'&&!Net.tmp)subscribe().then(drawNotify).catch(e=>console.warn('push',e));
   if(IOS&&!HOME&&!Net.tmp)$('mfst').href='/app.webmanifest?me='+Net.code+'.'+NETKEY;
   setTimeout(poll,300)};
@@ -6525,7 +6553,7 @@ D.n=Math.max(0,D.n|0);
 const roll=()=>{if(D.d===today())return;D.d=today();D.p=[0,0,0];D.k=0};roll();if(!Array.isArray(D.p))D.p=[0,0,0];
 const picks=()=>POOL.map((l,i)=>l[Math.floor(D.d*(i*3+7)/ (i+1)+i*5)%l.length]);
 const save=()=>Store.set('ll_daily',JSON.stringify(D));let dirty=0;
-window.__dailyDays=()=>D.n;
+window.__dailyDays=()=>D.n;window.__dailyState=o=>{if(o){Object.assign(D,o);roll();save()}return D};
 const prizes=()=>[...Object.values(HAIRS).filter(h=>h[2]).map(h=>[h[0]+' hair',h[2]]),...Object.values(FXE.KINDS).filter(k=>k[1]).map(k=>[k[0]+' elimination',k[1]])].sort((a,b)=>a[1]-b[1]);
 window.__daily=()=>{roll();return picks().map((c,i)=>({t:c[1],v:D.p[i],n:c[2],s:c[2]===600&&c[0]==='time'?Math.floor(D.p[i]/60)+'/10 min':Math.floor(D.p[i])+'/'+c[2]}))};
 function add(id,n=1){roll();const l=picks();let hit=false;
@@ -7211,6 +7239,36 @@ const Bots=window.__bots=(()=>{
   UI.refresh();
   return{all,fight,drop,LV,ffa,humans,round(){for(const b of all.values())b.spawn(true)}}})();
 
+/* ---- one account everywhere: looks, unlocks, seasons, challenges, stats, name and controls ---- */
+{
+const get=k=>Store.get(k),feel=()=>{const o={};for(const k of PF.FEEL)o[k]=SET[k];return o},look=()=>{const o={};for(const k of PF.LOOK)o[k]=SET[k];return o};
+const mine=()=>{const p=PF.read(get);p.look=look();p.feel=feel();p.binds=binds;p.srew=Season.list();return PF.clean(p)};
+const picked=p=>JSON.stringify([p.name,p.look,p.feel,p.binds]);
+let pick=null,sent='',at=0;
+// what somebody chose last wins, so remember when that was
+const mark=()=>{const p=mine();if(pick!==null&&picked(p)!==pick){Store.set('ll_pft',String(Date.now()));pick=picked(p);return true}return false};
+const push=ask=>{if(Net.net!=='online'||!Net.ready||!Net.peer||Net.tmp||pick===null)return;mark();const p=PF.used(get)?mine():null,s=JSON.stringify(p);if(!ask&&(s===sent||!p))return;sent=s;at=Date.now();try{Net.peer._post({k:'pf',p,ask:ask?1:0})}catch(e){}};
+const take=(p,quiet)=>{
+  const a=mine(),m=PF.merge(a,p),newer=p.t>a.t;
+  if(m.play>a.play)Store.set('ll_play',String(m.play));Season.add(m.srew);
+  if(JSON.stringify(m.rank)!==JSON.stringify(a.rank)){Object.assign(__rk(),m.rank);Store.set('ll_rank',JSON.stringify(__rk()))}
+  if(JSON.stringify(m.daily)!==JSON.stringify(a.daily))__dailyState(m.daily);
+  if(JSON.stringify(m.stats)!==JSON.stringify(a.stats)){Object.assign(__stats,m.stats);Store.set('ll_stats',JSON.stringify(__stats))}
+  if(newer){Object.assign(SET,m.look,m.feel);for(const k in m.binds)if(DEF_BINDS[k])binds[k]=m.binds[k];saveSettings();Store.set('ll_pft',String(p.t));
+    if(p.name){Store.set('ll_name',p.name);Store.set('ll_onb','1');for(const i of [$('lbnameIn')])if(i)i.value=p.name;const w=$('lbwel');if(w)w.classList.remove('on')}
+    try{applyUiSettings();applyGameSettings()}catch(e){}}
+  try{__refreshStats();applyCharStyle();if(newer)Net.pushProfile();UI.refresh()}catch(e){}pick=picked(mine())};
+window.__onProfile=m=>{if(m.p)take(PF.clean(m.p));sent=JSON.stringify(mine())};
+{const f=window.__onOnline;window.__onOnline=function(){f.apply(this,arguments);if(pick===null)pick=picked(mine());if(Link.pf){const p=Link.pf;Link.pf=null;take(p)}push(true)};if(Net.ready)window.__onOnline()}
+setInterval(()=>{if(pick!==null&&(mark()||Date.now()-at>60000))push()},3000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)push()});addEventListener('pagehide',()=>push());
+{const f=leaveMatch;leaveMatch=function(){const r=f.apply(this,arguments);push();return r}}
+window.__profile={mine,take,push};
+// the way over to the other game, once it is really there
+const b=document.createElement('button');b.type='button';b.id='lbother';b.textContent=THERE==='royale'?'ROYALE':'LIMELITE';b.onclick=()=>{if(S27.lobby){push();setTimeout(()=>location.href=Link.url()+'/?link=1',60)}};
+fetch(Link.url()+'/healthz',{cache:'no-store'}).then(r=>{if(!r.ok)return;$('lbnav').appendChild(b);
+  const g=$('lbwgo');if(g){const h=document.createElement('button');h.type='button';h.className='lbhave';h.textContent='I already play '+(THERE==='royale'?'LimeLite Royale':'LimeLite');h.onclick=()=>Link.start();g.after(h)}}).catch(()=>{});
+}
 const t0=performance.now();
 function resize(){const r=canvas.getBoundingClientRect(),w=r.width,h=r.height;if(!(w>8&&h>8))return;const pr=renderer.getPixelRatio();if(canvas.width!==Math.floor(w*pr)||canvas.height!==Math.floor(h*pr)||Math.abs(camera.aspect-w/h)>1e-3){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}}
 let last=performance.now(),fpsN=0,fpsT=0;

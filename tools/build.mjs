@@ -9,12 +9,19 @@ const three = src('three.js'), lib = 'three.' + crypto.createHash('sha1').update
 fs.mkdirSync(path.join(pub, 'lib'), { recursive: true });
 for (const f of fs.readdirSync(path.join(pub, 'lib'))) if (f !== lib) fs.unlinkSync(path.join(pub, 'lib', f));
 fs.writeFileSync(path.join(pub, 'lib', lib), three);
-let html = src('game.html');
+// the account code is shared with the worker: without its module parts it can go inside a page
+const profile = () => src('profile.js').replace(/^export /gm, '');
+let html = src('game.html').replace('{{PROFILE}}', profile);
+const whole = html;
 html = html.replace(/<style([^>]*)>([\s\S]*?)<\/style>/g, (_, a, c) => `<style${a}>${min(c, 'css')}</style>`);
 html = html.replace(/<script>([\s\S]*?)<\/script>/g, (_, c) => `<script>${min(c, 'js').replace(/<\/script/g, '<\\/script')}</script>`);
 let hud = src('hud.html');
 hud = hud.replace(/<style([^>]*)>([\s\S]*?)<\/style>/g, (_, a, c) => `<style${a}>${min(c, 'css')}</style>`).replace(/<script>([\s\S]*?)<\/script>/g, (_, c) => `<script>${min(c, 'js')}</script>`).replace(/<!--[\s\S]*?-->/g, '');
 const put = { DATA: data, DATASIZE: String(fs.statSync(path.join(pub, data)).size), THREE: 'lib/' + lib, HUD: hud.replaceAll('</', '<\\/') };
-html = html.replace(/\{\{(\w+)\}\}/g, (m, k) => put[k] ?? m);
+const fill = s => s.replace(/\{\{(\w+)\}\}/g, (m, k) => put[k] ?? m);
+html = fill(html);
 fs.writeFileSync(path.join(pub, 'index.html'), html);
+// the same page with its names intact: LimeLite Royale (the battle royale site) puts its own part on top of this
+fs.writeFileSync(path.join(pub, 'engine.txt'), fill(whole));
+fs.writeFileSync(path.join(pub, 'link.html'), src('link.html').replace('{{PROFILE}}', profile));
 console.log('index.html', html.length, 'data', data, 'lib', lib);

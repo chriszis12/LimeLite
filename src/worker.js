@@ -2,6 +2,7 @@
 import { DurableObject } from "cloudflare:workers";
 import community from "../public/community.json";
 import { newKeys, push, validSub } from "./push.js";
+import { PF } from "./profile.js";
 
 const ID_RE = /^limelite-yard-[A-Z0-9]{4,10}$/;
 const NEED = { "1v1": 2, "2v2": 4, "1v1r": 2, "1v1b": 2, "2v2b": 4 };
@@ -41,7 +42,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/healthz") {
-      return new Response("ok", { headers: { "content-type": "text/plain; charset=utf-8" } });
+      return new Response("ok", { headers: { "content-type": "text/plain; charset=utf-8", "access-control-allow-origin": "*" } });
     }
     if (url.pathname === "/ws") {
       if (request.method !== "GET") return new Response("Method not allowed", { status: 405 });
@@ -213,6 +214,10 @@ export class Switchboard extends DurableObject {
     }
     if (message.k === "fl" || message.k === "ps" || message.k === "pu" || message.k === "vk" || message.k === "inv" || message.k === "ia" || message.k === "ivd") {
       await this.social(ws, state, message);
+      return;
+    }
+    if (message.k === "pf") {
+      await this.profile(ws, state, message);
       return;
     }
     if (message.k === "fs") {
@@ -421,6 +426,23 @@ export class Switchboard extends DurableObject {
     return res.includes("ok");
   }
   // friend lists, notifications and party invites
+  // what the account has earned and chosen, the same on every device and in LimeLite Royale. Only the holder of the key gets here
+  async profile(ws, state, message) {
+    const key = "pf:" + state.id, had = state.own ? await this.ctx.storage.get(key) : null;
+    if (!message.p) {
+      this.send(ws, { k: "pf", p: had || null });
+      return;
+    }
+    if (!this.allow("pf:" + state.id, 30, 60e3)) return;
+    const mine = PF.clean(message.p);
+    mine.t = Math.min(mine.t, Date.now());
+    const p = had ? PF.merge(had, mine) : mine;
+    if (JSON.stringify(p) !== JSON.stringify(had)) {
+      if (!(await this.claim(ws, state))) return;
+      await this.ctx.storage.put(key, p);
+    }
+    if (message.ask || JSON.stringify(p) !== JSON.stringify(mine)) this.send(ws, { k: "pf", p });
+  }
   async social(ws, state, message) {
     const store = this.ctx.storage, me = state.id;
     if (message.k === "vk") {
@@ -445,10 +467,15 @@ export class Switchboard extends DurableObject {
       }
       if (!Array.isArray(message.list)) return;
       const list = message.list.slice(0, 60).filter((f) => f && typeof f.c === "string" && ID_RE.test("limelite-yard-" + f.c)).map((f) => ({ c: f.c, n: cleanName(f.n) }));
-      const old = await store.get("fl:" + me);
+      const old = await store.get("fl:" + me), at = Math.min(Date.now(), Number(message.t) || 0), was = (await store.get("ft:" + me)) || 0;
+      if (state.own && old && at < was) {
+        this.send(ws, { k: "fls", list: old, t: was }); // changed somewhere else since
+        return;
+      }
       if (!list.length && !old) return;
       if (!(await this.claim(ws, state))) return;
       if (JSON.stringify(old) !== JSON.stringify(list)) await store.put("fl:" + me, list);
+      if (at > was) await store.put("ft:" + me, at);
       return;
     }
     if (message.k === "ps") {

@@ -1,0 +1,73 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LimeLite</title><style>body{background:#0b1210;color:#fff;font:600 16px system-ui,sans-serif;display:grid;place-items:center;height:100vh;margin:0}</style></head><body><p>Bringing your account over…</p><script>
+/* Hands the player over to the other game: code, key and progress. They travel behind the #, which browsers never send to a server,
+   and only to an address from the list. The other page has to have asked for it (n), so a link cannot put somebody else's account on you. */
+// What an account carries between games and devices: looks, unlocks, seasons, challenges and stats. The same code runs in the
+// browser and in the worker (tools/build.mjs puts it into the page). Everything earned only ever goes up when two copies meet,
+// everything chosen (name, outfit, keys) goes to whoever changed it last.
+const PF = (() => {
+  const obj = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
+  const num = (v, max) => { v = Math.floor(Number(v)); return v > 0 ? Math.min(v, max) : 0; };
+  const word = (v, n) => (typeof v === "string" && /^[\w-]+$/.test(v) ? v.slice(0, n) : undefined);
+  const LOOK = ["charStyle", "hair", "elimFx"];
+  const FEEL = { sensX: 1, sensY: 1, adsMult: 1, editSens: 1, invertY: 0, fov: 1, autoSprint: 0, toggleCrouch: 0, toggleAds: 0, turbo: 0, confirmRelease: 0, editRelease: 0, simpleEdit: 0, wheelReset: 0, wheelSwap: 0 };
+  function rank(r) {
+    r = obj(r);
+    const rp = num(r.rp, 1e5);
+    const hist = (Array.isArray(r.hist) ? r.hist : []).slice(-12).map((h) => ({ s: num(obj(h).s, 9999), best: num(obj(h).best, 1e5) })).filter((h) => h.s);
+    return { rp, w: num(r.w, 1e6), l: num(r.l, 1e6), s: num(r.s, 9999), best: Math.max(rp, num(r.best, 1e5)), hist };
+  }
+  function clean(p) {
+    p = obj(p);
+    const o = { v: 1, t: num(p.t, 9e15), play: num(p.play, 1e9), srew: [...new Set((Array.isArray(p.srew) ? p.srew : []).map((x) => word(x, 24)).filter(Boolean))].slice(0, 200).sort(), rank: rank(p.rank) };
+    const d = obj(p.daily), dp = Array.isArray(d.p) ? d.p : [], s = obj(p.stats);
+    o.daily = { d: num(d.d, 1e6), p: [0, 1, 2].map((i) => Math.min(1e5, Math.max(0, Number(dp[i]) || 0))), k: d.k ? 1 : 0, n: num(d.n, 1e5) };
+    o.stats = { k: num(s.k, 1e8), w: num(s.w, 1e8), m: num(s.m, 1e8) };
+    const name = String(p.name || "").replace(/[^\w \-.]/g, "").slice(0, 16);
+    if (name) o.name = name;
+    o.look = {}; o.feel = {}; o.binds = {};
+    for (const k of LOOK) { const w = word(obj(p.look)[k], 24); if (w) o.look[k] = w; }
+    for (const k in FEEL) { const v = obj(p.feel)[k]; if (FEEL[k] ? Number.isFinite(v) && Math.abs(v) < 1000 : typeof v === "boolean") o.feel[k] = v; }
+    for (const [k, v] of Object.entries(obj(p.binds)).slice(0, 60)) if (word(k, 20) === k && k !== "__proto__" && Array.isArray(v)) o.binds[k] = v.slice(0, 2).map((x) => (typeof x === "string" && /^\w{0,20}$/.test(x) ? x : ""));
+    return o;
+  }
+  // neither copy is trusted to be the newer one
+  function merge(a, b) {
+    a = clean(a); b = clean(b);
+    const late = b.t > a.t ? b : a, games = (r) => r.w + r.l;
+    const r = a.rank.s !== b.rank.s ? (a.rank.s > b.rank.s ? a.rank : b.rank) : games(a.rank) !== games(b.rank) ? (games(a.rank) > games(b.rank) ? a.rank : b.rank) : a.rank.rp >= b.rank.rp ? a.rank : b.rank;
+    const hist = new Map();
+    for (const h of [...a.rank.hist, ...b.rank.hist]) hist.set(h.s, Math.max(h.best, hist.get(h.s) || 0));
+    const same = a.daily.d === b.daily.d, day = same ? { d: a.daily.d, p: a.daily.p.map((v, i) => Math.max(v, b.daily.p[i])), k: a.daily.k | b.daily.k } : a.daily.d > b.daily.d ? { ...a.daily } : { ...b.daily };
+    return {
+      ...late,
+      name: late.name || a.name || b.name,
+      play: Math.max(a.play, b.play),
+      srew: [...new Set([...a.srew, ...b.srew])].sort(),
+      rank: { ...r, best: a.rank.s === b.rank.s ? Math.max(a.rank.best, b.rank.best) : r.best, hist: [...hist].map(([s, best]) => ({ s, best })).sort((x, y) => x.s - y.s).slice(-12) },
+      daily: { ...day, n: Math.max(a.daily.n, b.daily.n) },
+      stats: { k: Math.max(a.stats.k, b.stats.k), w: Math.max(a.stats.w, b.stats.w), m: Math.max(a.stats.m, b.stats.m) },
+    };
+  }
+  // the same thing from a browser's saved values (get is given a key and returns its text)
+  function read(get) {
+    const j = (k, d) => { try { return JSON.parse(get(k)) ?? d; } catch { return d; } };
+    const c = obj(j("ll_cfg", {})), set = obj(c.s);
+    return clean({ t: get("ll_pft") || (used(get) ? 1 : 0), play: get("ll_play"), srew: j("ll_srew", []), rank: j("ll_rank", {}), daily: j("ll_daily", {}), stats: j("ll_stats", {}), name: get("ll_name"), look: set, feel: set, binds: c.b });
+  }
+  // a page that was only opened once has a code and a made up name too, that is not an account yet
+  const used = (get) => !!(get("ll_onb") || get("ll_cfg") || get("ll_play") || get("ll_friends"));
+  const pack = (p) => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(p)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const unpack = (t) => { try { return clean(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0))))); } catch { return null; } };
+  return { clean, merge, read, used, pack, unpack, LOOK, FEEL: Object.keys(FEEL) };
+})();
+// The games that share these accounts. Accounts are only ever handed to an address on this list.
+const SITES = { limelite: "https://limelite.chriszis.workers.dev", royale: "https://limelite-royale.chriszis.workers.dev" };
+
+(() => {
+  const q = new URLSearchParams(location.search), to = Object.hasOwn(SITES, q.get('to') || '') ? q.get('to') : 'limelite', n = /^\w{8,40}$/.test(q.get('n') || '') ? q.get('n') : '';
+  const get = (k) => { const m = document.cookie.match(new RegExp('(?:^|; )' + k + '=([^;]*)')); try { return m ? decodeURIComponent(m[1]) : localStorage.getItem(k); } catch { return null; } };
+  const code = get('ll_code') || '', key = get('ll_key') || '', ok = PF.used(get) && /^[A-Z0-9]{4,10}$/.test(code) && /^[a-z0-9]{20,40}$/.test(key);
+  const dev = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /^(localhost|127\.0\.0\.1):\d{2,5}$/.test(q.get('dev') || '');
+  location.replace((dev ? location.protocol + '//' + q.get('dev') : SITES[to]) + '/#me=' + (n ? n + '.' + (ok ? code + '.' + key + '.' + PF.pack(PF.read(get)) : '') : ''));
+})();
+</script></body></html>

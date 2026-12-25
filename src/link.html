@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LimeLite</title><style>body{background:#0b1210;color:#fff;font:600 16px system-ui,sans-serif;display:grid;place-items:center;height:100vh;margin:0}</style></head><body><p>Bringing your account over…</p><script>
+/* Hands the player over to the other game: code, key and progress. They travel behind the #, which browsers never send to a server,
+   and only to an address from the list. The other page has to have asked for it (n), so a link cannot put somebody else's account on you. */
+{{PROFILE}}
+(() => {
+  const q = new URLSearchParams(location.search), to = Object.hasOwn(SITES, q.get('to') || '') ? q.get('to') : 'limelite', n = /^\w{8,40}$/.test(q.get('n') || '') ? q.get('n') : '';
+  const get = (k) => { const m = document.cookie.match(new RegExp('(?:^|; )' + k + '=([^;]*)')); try { return m ? decodeURIComponent(m[1]) : localStorage.getItem(k); } catch { return null; } };
+  const code = get('ll_code') || '', key = get('ll_key') || '', ok = PF.used(get) && /^[A-Z0-9]{4,10}$/.test(code) && /^[a-z0-9]{20,40}$/.test(key);
+  const dev = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /^(localhost|127\.0\.0\.1):\d{2,5}$/.test(q.get('dev') || '');
+  location.replace((dev ? location.protocol + '//' + q.get('dev') : SITES[to]) + '/#me=' + (n ? n + '.' + (ok ? code + '.' + key + '.' + PF.pack(PF.read(get)) : '') : ''));
+})();
+</script></body></html>
