@@ -89,6 +89,7 @@ body.inlobby #cross,body.inlobby #feed,body.inlobby #hm,body.inlobby #hurt{displ
 .lbslot span{width:1.5em;height:1.5em;border:.12em solid #fff;border-radius:.3em;transform:rotate(-6deg);display:flex;align-items:center;justify-content:center;font:900 1.1em Arial,sans-serif;background:rgba(0,0,0,.25);transition:.12s}
 .lbslot:hover span{background:rgba(255,255,255,.3);transform:rotate(-6deg) scale(1.12)}
 .lbslot b{font:italic 900 .5em Montserrat,'Arial Black',sans-serif;text-shadow:0 2px 4px #000;white-space:nowrap}.lbslot i{font:italic 700 .32em Montserrat,Arial,sans-serif;color:#d8ffa0;text-shadow:0 1px 3px #000}
+.lbslot .lbg{white-space:nowrap}
 .lbslot.has{width:auto;padding:.3em .7em;background:rgba(0,0,0,.45);border-radius:.6em}
 #lbtag{background:rgba(0,0,0,.35);padding:.2em .8em .2em .6em;border-radius:1em;position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:.5em;color:#fff;font-family:Montserrat,'Arial Black',sans-serif;text-shadow:0 2px 4px #000}
 #lbtag svg{flex:none}
@@ -242,7 +243,7 @@ body.s-nocross #cross,body.s-nohm #hm,body.s-nodmg #floats,body.s-nohurt #hurt,b
 #lbnav .act{background:var(--yel)!important;color:#000!important;box-shadow:3px 3px 0 rgba(0,0,0,.3)!important}
 #lbother{position:absolute;right:2.2vw;top:calc(2vh + 94px);z-index:3;border:0;border-radius:999px;padding:.55em 1.1em;background:rgba(10,24,13,.86);color:#fff;font:italic 800 clamp(13px,2vh,15px)/1.2 var(--ll-f);cursor:pointer}#lbother:hover,#lbother:focus-visible{background:#fff;color:#0a140d}
 body.locker #lbother,body.cmty #lbother{display:none}
-@media(max-height:520px){#lbother{right:auto;top:auto;left:calc(2.2vw + env(safe-area-inset-left));bottom:30px;font-size:13px}}
+@media(max-height:520px){#lbother{right:auto;top:auto;left:calc(2.2vw + env(safe-area-inset-left));bottom:78px;font-size:13px}}
 #lbwel .lbhave{background:none;border:0;color:inherit;opacity:.8;font:inherit;text-decoration:underline;cursor:pointer;margin-top:10px;padding:8px}
 #lbnav button:hover{background:#fff!important;color:#000;transform:skewX(-10deg) translateY(-2px)}
 #lbprof{background:var(--ink);color:#fff;font:italic 800 clamp(13px,2.1vh,19px) var(--ll-f);padding:.5vh .8vw .5vh 1.6vw;border-radius:0;transform:skewX(-10deg);box-shadow:3px 3px 0 rgba(0,0,0,.35);letter-spacing:.05em;text-transform:uppercase}
@@ -1245,6 +1246,7 @@ body.paused #mhud,body.paused #prreset,body.paused #feed,body.paused #usep,body.
 #lobby#lobby#lobby#lobby .lbslot.has{align-items:flex-start!important;min-height:0!important;padding:8px 16px 7px 13px!important;background:var(--p-bg)!important;border-left:4px solid var(--k-lime)!important;border-radius:5px!important;box-shadow:var(--p-sh);transform:translate(-64%,-50%)!important}
 #lobby#lobby#lobby#lobby .lbslot.has b{font:italic 800 .46em/1.1 var(--ll-f)!important;text-transform:uppercase!important;color:#fff!important}
 #lobby#lobby#lobby#lobby .lbslot.has i{font:600 .34em/1.2 var(--ll-f)!important;font-style:normal!important;color:#b9c9b6!important}
+#lobby#lobby#lobby#lobby .lbslot.has i.far{color:var(--k-lime)!important}
 body.inlobby #cvb{top:auto;bottom:calc(5vh + 92px);left:2.4vw;flex-direction:row}
 body.inlobby #cvb button{border:0;border-radius:4px;background:rgba(10,24,13,.86);font:600 15px var(--ll-f,sans-serif);padding:0 14px}
 body.inlobby #cvb button.on{background:#b3ff6b;color:#0a140d}
@@ -1322,7 +1324,9 @@ body.inlobby #cvb button{border-radius:999px;padding:0 18px}
 #lbfriends .fme b,#lbmycode{border-radius:var(--r3)!important;clip-path:none!important}
 #mend button{border-radius:16px!important}
 @media (max-height:520px){:root{--r1:16px;--r2:10px;--r3:7px}#lobby#lobby#lobby#lobby #lbpanel{padding:11px 13px 12px!important}#lobby#lobby#lobby#lobby #lbtag{padding:4px 10px 4px 14px!important}#lobby#lobby#lobby#lobby #lbprof{padding:3px 5px 3px 14px!important}#lobby#lobby#lobby#lobby #lbplay{border-radius:12px!important}#mtabs button{padding:8px 16px!important}
- #lobby#lobby#lobby#lobby .lbslot.has{border-radius:11px!important;padding:5px 11px 4px!important}#locker .lkp button{border-radius:11px!important}#locker .lkp button i{border-radius:8px 8px 0 0!important}}
+ #lobby#lobby#lobby#lobby .lbslot.has{border-radius:11px!important;padding:4px 8px 4px!important}
+ #lobby#lobby#lobby#lobby .lbslot.has i{font-size:7.5px!important}
+ #lobby#lobby#lobby#lobby .lbslot.has b{font-size:9px!important}#locker .lkp button{border-radius:11px!important}#locker .lkp button i{border-radius:8px 8px 0 0!important}}
 #cmty{align-items:start}#cmty section{background:linear-gradient(180deg,#12241a,#0a150d)!important;max-height:calc(100vh - max(64px,15vh) - 22px);box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#3b5a40 transparent}
 @media (max-height:520px){#cmty section{max-height:calc(100vh - 76px)}}
 body.inlobby.cmty #c{visibility:hidden}
@@ -1398,7 +1402,7 @@ body.locker #lbtoast{z-index:60!important}
     <p id="lbjoined"></p></div></div>
 </div>
 <div id="rot">rotate your phone sideways ↻</div>
-<div class="loading" id="loading"><small id="ldver">Version 2.37.0, build 82</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
+<div class="loading" id="loading"><small id="ldver">Version 2.38.0, build 83</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
   <div id="menu"><div class="card">
     <header><h1>LimeLite</h1><p><span id="resumehint">Paused.</span> Click Play to jump in.</p><button id="play" type="button" disabled>Loading…</button></header>
     <div id="menubody"></div>
@@ -3771,11 +3775,11 @@ const Net={
       if(!this.isHost){c.send({t:'busy'});return}
       {const o=this.members.get(c.peer);if(o&&o.conn!==c){o.conn.h={};this._drop(c.peer)}} // back before the old connection was noticed
       if(this.members.size>=7){c.send({t:'full'});return}
-      this.members.set(c.peer,{conn:c,name:isBadName(m.name)?'Player':String(m.name||'Player').slice(0,16),st:String(m.st||'default').slice(0,24),grp:m.grp||c.peer});this._roster();
+      this.members.set(c.peer,{conn:c,name:isBadName(m.name)?'Player':String(m.name||'Player').slice(0,16),st:String(m.st||'default').slice(0,24),grp:m.grp||c.peer,g:gameOf(m.g)});this._roster();
       if(this.inMatch){if(!this.order.includes(c.peer))this.order=this.order.concat([c.peer]);if(this.mode==='box'){const n=[0,0];for(const k in this.team)n[this.team[k]]++;this.team[c.peer]=n[1]<n[0]?1:0}c.send({t:'start',order:this.order,teams:this.team,rules:this.rules,mode:this.mode,late:1});c.send({t:'snap',list:snapPieces()})}
       return}
     if(!this.members.has(c.peer))return;
-    if(m.t==='name'){const mm=this.members.get(c.peer);mm.name=isBadName(m.name)?'Player':String(m.name||'Player').slice(0,16);if(m.st)mm.st=String(m.st).slice(0,24);if(m.rd!=null)mm.rd=!!m.rd;this._roster();return}
+    if(m.t==='name'){const mm=this.members.get(c.peer);mm.name=isBadName(m.name)?'Player':String(m.name||'Player').slice(0,16);if(m.st)mm.st=String(m.st).slice(0,24);if(m.rd!=null)mm.rd=!!m.rd;if(m.g)mm.g=gameOf(m.g);this._roster();return}
     if(m.t==='bye')this.members.get(c.peer).out=1;
     m.from=c.peer;
     if(m.to&&m.to!=='*'){if(m.to===this.id)this._on(m);else{const t=this.members.get(m.to);t&&t.conn.send(m)}return}
@@ -3783,7 +3787,7 @@ const Net={
     this._on(m)},
   _drop(id){if(!this.members.has(id))return;this.members.delete(id);this._removeRem(id);this._roster()},
   _roster(){
-    const list=[{id:this.id,name:this.name,h:1,lan:SET.lan?1:0,st:window.__look?__look():'default'}];for(const [id,m] of this.members)list.push({id,name:m.name,st:m.st,rd:m.rd?1:0,aw:m.aw?1:0});
+    const list=[{id:this.id,name:this.name,h:1,g:HERE,lan:SET.lan?1:0,st:window.__look?__look():'default'}];for(const [id,m] of this.members)list.push({id,name:m.name,st:m.st,rd:m.rd?1:0,aw:m.aw?1:0,g:m.g});
     this.roster=list;for(const m of this.members.values())m.conn.send({t:'roster',list,rules:this.rules});UI.refresh();this._mmCheck()},
   async join(code){
     code=String(code||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
@@ -3792,7 +3796,7 @@ const Net={
     return new Promise(res=>{
       const c=this.peer.connect(NETP+code,{reliable:true});let done=false;const fin=r=>{if(!done){done=true;res(r)}};
       const to=setTimeout(()=>{try{c.close()}catch(e){}fin('notfound')},7000);
-      c.on('open',()=>{clearTimeout(to);this.isHost=false;this.hc=c;this.hostCode=code;c.send({t:'hello',name:this.name,st:window.__look?__look():'default',grp:this.grp||this.id});fin('ok')});
+      c.on('open',()=>{clearTimeout(to);this.isHost=false;this.hc=c;this.hostCode=code;c.send({t:'hello',g:HERE,name:this.name,st:window.__look?__look():'default',grp:this.grp||this.id});fin('ok')});
       c.on('data',m=>{
         if(m.t==='busy'||m.t==='full'){clearTimeout(to);this._toSolo();fin(m.t);return}
         m.from=m.from||(NETP+code);if(m.t==='roster'){this.roster=m.list;if(m.rules)this.rules=m.rules;UI.refresh();return}this._on(m)});
@@ -3802,7 +3806,7 @@ const Net={
       c.on('away',()=>{const h=this.roster.find(x=>x.id===NETP+code);if(h)h.aw=1;this._away(c,NETP+code);UI.refresh()});
       c.on('back',()=>{const h=this.roster.find(x=>x.id===NETP+code);if(h)h.aw=0;clearTimeout(c._aw);UI.refresh()});
       c.on('error',()=>{clearTimeout(to);fin('notfound')})})},
-  pushProfile(){const st=window.__look?__look():'default',nm=this.name;if(this.isHost)this._roster();else if(this.hc&&this.hc.open!==false)this.hc.send({t:'name',name:nm,st,rd:this.rdy?1:0})},
+  pushProfile(){const st=window.__look?__look():'default',nm=this.name;if(this.isHost)this._roster();else if(this.hc&&this.hc.open!==false)this.hc.send({t:'name',name:nm,st,rd:this.rdy?1:0,g:HERE})},
   // ---- matchmaking ----
   queue(mode){
     if(this.net!=='online'||!this.ready){UI.toast('Matchmaking needs an online connection');return false}
@@ -4172,12 +4176,14 @@ function layoutLobby(){
 const QNAME={'1v1':'1v1','2v2':'2v2','1v1r':'ranked','1v1b':'1v1 box fight','2v2b':'2v2 box fight',ffa:'free for all'};
 // what the FIND button looks for: the size picked below it, played in the mode picked above it
 const wantQueue=()=>Net.gmode==='ffa'?'ffa':Net.gm==='ranked'?'ranked':Net.gm+(Net.gmode==='box'?'b':'');
+// which of the two games somebody in the party has open. Their word for it is only ever one of these
+const GAMES={limelite:'LimeLite',royale:'LimeLite Royale'},gameOf=g=>g==='royale'||g==='limelite'?g:undefined;
 const UI={
   toast(t){const e=$('lbtoast');e.textContent=t;e.classList.add('on');clearTimeout(this._t);this._t=setTimeout(()=>e.classList.remove('on'),3200)},
   refresh(){
     try{
       const list=Net.roster.length?Net.roster:[{id:Net.id,name:Net.name,h:1,st:window.__look&&__look()}];const others=list.filter(m=>m.id!==Net.id);
-      document.querySelectorAll('.lbslot').forEach((el,i)=>{const m=others[i];el.classList.toggle('has',!!m);el.innerHTML=m?`<b>${String(m.name).replace(/</g,'&lt;')}</b><i>${m.aw?'Away':m.h?'Party leader':m.rd?'READY ✓':'Not ready'}</i>`:'<span>+</span>'});
+      document.querySelectorAll('.lbslot').forEach((el,i)=>{const m=others[i];el.classList.toggle('has',!!m);el.innerHTML=m?`<b>${String(m.name).replace(/</g,'&lt;')}</b><i>${m.aw?'Away':m.h?'Party leader':m.rd?'READY ✓':'Not ready'}</i>${GAMES[m.g]?`<i class="lbg${m.g===HERE?'':' far'}">in ${GAMES[m.g]}</i>`:''}`:'<span>+</span>'});
       $('lbrole').textContent=Net.isHost?(list.length>1?'Party leader':'Ready'):'Member';
       const st=$('lbstatus');st.textContent=Net.qmode?'searching for '+QNAME[Net.qmode]+' players…':Net.mm?'match found - loading':!Net.ready?'connecting…':Net.net==='local'?'offline mode - same browser tabs only':(Net.isHost?(list.length>1?'you are the party leader':'solo - share your lobby code'):'waiting for the party leader to start');
       const fb=$('lbfind');if(fb){const q=Net.qmode,mm=Net.mm;fb.classList.toggle('q',!!q||!!mm);fb.firstChild.textContent=mm?'STARTING…':q?'SEARCHING… TAP TO CANCEL':'FIND '+(Net.gmode==='ffa'?'FREE FOR ALL':Net.gm==='ranked'?'RANKED 1V1':Net.gm.toUpperCase()+(Net.gmode==='box'?' BOX FIGHT':''));fb.disabled=!Net.isHost&&!Net.qmode;
@@ -7427,4 +7433,4 @@ const loadBar=$('lp');
 })();
 })();
 </script>
-<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.37.0 (build 82)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
+<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.38.0 (build 83)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
