@@ -177,6 +177,7 @@ body.preview{background:#000}
   function renderKeys(){
     keysEl.innerHTML='';
     for(var i=0;i<NS_;i++){
+      if(!LABELS[i])continue; // a slot without a button of its own
       var left=SX[i]+SW[i]/2-13,im=new Image();im.src=KEYFRAME;im.style.cssText='position:absolute;left:'+left.toFixed(1)+'px;top:900.5px;width:26px;height:26px;display:block';keysEl.appendChild(im);
       var sv=document.createElementNS(NS,'svg');sv.setAttribute('width',26);sv.setAttribute('height',26);sv.style.cssText='position:absolute;left:'+left.toFixed(1)+'px;top:900.5px;overflow:visible';
       var t=document.createElementNS(NS,'text');t.setAttribute('x',13);t.setAttribute('y',18.2);t.setAttribute('text-anchor','middle');t.setAttribute('font-weight',600);t.setAttribute('font-size',13.9);t.setAttribute('letter-spacing',-0.6);t.setAttribute('fill','#fff');
