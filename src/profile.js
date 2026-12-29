@@ -83,4 +83,4 @@ export const PF = (() => {
   return { clean, merge, pad, ctl, read, used, pack, unpack, LOOK, FEEL: Object.keys(FEEL) };
 })();
 // The games that share these accounts. Accounts are only ever handed to an address on this list.
-export const SITES = { limelite: "https://limelite.chriszis.workers.dev", royale: "https://limelite-royale.chriszis.workers.dev" };
+export const SITES = { limelite: "https://limelite.chriszis.workers.dev", royale: "https://limelite-royale.chriszis.workers.dev", plus: "https://limelite-plus.chriszis.workers.dev" };

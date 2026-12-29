@@ -86,7 +86,7 @@ const PF = (() => {
   return { clean, merge, pad, ctl, read, used, pack, unpack, LOOK, FEEL: Object.keys(FEEL) };
 })();
 // The games that share these accounts. Accounts are only ever handed to an address on this list.
-const SITES = { limelite: "https://limelite.chriszis.workers.dev", royale: "https://limelite-royale.chriszis.workers.dev" };
+const SITES = { limelite: "https://limelite.chriszis.workers.dev", royale: "https://limelite-royale.chriszis.workers.dev", plus: "https://limelite-plus.chriszis.workers.dev" };
 
 (() => {
   const q = new URLSearchParams(location.search), to = Object.hasOwn(SITES, q.get('to') || '') ? q.get('to') : 'limelite', n = /^\w{8,40}$/.test(q.get('n') || '') ? q.get('n') : '';
