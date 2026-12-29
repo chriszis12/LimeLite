@@ -1430,7 +1430,7 @@ body.padon,body.padon *{cursor:none!important}body.padon.touch:not(.inlobby) :is
     <p id="lbjoined"></p></div></div>
 </div>
 <div id="rot">rotate your phone sideways ↻</div>
-<div class="loading" id="loading"><small id="ldver">Version 2.42.0, build 87</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
+<div class="loading" id="loading"><small id="ldver">Version 2.43.0, build 88</small><div>Loading</div><i id="ldbar"><b id="ldi"></b></i><small id="lp">Starting…</small><small id="ldtip"></small><small id="ldslow">First launch downloads about 6 MB, then it loads from cache. Slow device? Pick the Potato preset in Settings once you are in.</small></div><script>window.__LP=function(f,t){var i=document.getElementById("ldi"),p=document.getElementById("lp");if(i)i.style.width=Math.max(2,Math.round(f*100))+"%";if(t&&p)p.textContent=t};(function(){var T=["Tip: double-tap edit to reset an edit","Tip: build a ramp, then a wall, then a floor to take height","Tip: sprint into a slide to cross gaps fast","Tip: wood builds fastest, metal is the toughest","Tip: use the lobby code to play with friends","Tip: Settings → Video has a Potato preset for weak devices"],n=0,e=document.getElementById("ldtip");function g(){if(e)e.textContent=T[n++%T.length]}g();var iv=setInterval(function(){if(!document.getElementById("ldtip")||document.getElementById("loading").hidden)return clearInterval(iv);g()},3200)})()</script>
   <div id="menu"><div class="card">
     <header><h1>LimeLite</h1><p><span id="resumehint">Paused.</span> Click Play to jump in.</p><button id="play" type="button" disabled>Loading…</button></header>
     <div id="menubody"></div>
@@ -1617,7 +1617,7 @@ for(const m of Object.values(ghostMat)){m.toneMapped=false;m.onBeforeCompile=sh=
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vHp;uniform float uT;').replace('#include <color_fragment>',`#include <color_fragment>
   {vec3 g=abs(fract(vHp/vec3(${(T/6).toFixed(4)},${(H/6).toFixed(4)},${(T/6).toFixed(4)})+.5)-.5),w=max(fwidth(vHp/vec3(${(T/6).toFixed(4)},${(H/6).toFixed(4)},${(T/6).toFixed(4)})),vec3(1e-4));vec3 l=(1.-smoothstep(vec3(0.),w*1.3,g))*(1.-step(vec3(.5),w));
   float s=fract((vHp.y+vHp.x*.25+vHp.z*.25)*.16-uT*.55),b=smoothstep(.82,1.,s);
-  float k=min(1.,l.x+l.y+l.z);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.75,.93,1.)*max(diffuseColor.r+.35,.8),k*.5+b*.35);diffuseColor.a+=k*.16+b*.16;}`)};m.customProgramCacheKey=()=>'holo'}
+  float k=min(1.,l.x+l.y+l.z);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.75,.93,1.)*max(diffuseColor.r+.35,.8),k*.5+b*.35);diffuseColor.a+=k*.16+b*.16;diffuseColor.a*=mix(.1,1.,smoothstep(1.2,5.,1./gl_FragCoord.w));}`)};m.customProgramCacheKey=()=>'holo'}
 const ghostLine={ok:new THREE.LineBasicMaterial({color:0xbfe4ff,transparent:true,opacity:.9}),bad:new THREE.LineBasicMaterial({color:0xffb0a8,transparent:true,opacity:.9})};
 function wallRect(p){ // world rect of wall plane
   return p.o==='x'?{ax:'x',c:p.j*T,a0:p.i*T,a1:(p.i+1)*T}:{ax:'z',c:p.i*T,a0:p.j*T,a1:(p.j+1)*T};}
@@ -1943,6 +1943,22 @@ function supportTop(x,y,z,maxDrop,r){ // highest top within [y-maxDrop, y+eps]
 function moveBody(B,dt,opt){
   if(B.pos===P.pos){if(PHASE.size){const r=MV.W/2+.02;for(const q of PHASE){let hit=false;if(!q.dead)for(const b of q.boxes)if(b.x0<B.pos.x+r&&b.x1>B.pos.x-r&&b.z0<B.pos.z+r&&b.z1>B.pos.z-r&&b.y0<B.pos.y+B.h+.02&&b.y1>B.pos.y-.02){hit=true;break}if(!hit)PHASE.delete(q)}}phaseFilter=PHASE.size?PHASE:null;try{return moveBodyI(B,dt,opt)}finally{phaseFilter=null}}
   return moveBodyI(B,dt,opt)}
+/* edited walls and floors: you duck and slide a little so you fit through the opening instead of bumping into its edge.
+   Only for the player (B.fit), and only next to a piece that has a hole in it */
+const DUCK=[MV.HCROUCH,1.12,.98];
+const isOpen=p=>!!p&&!p.dead&&(p.type==='W'||p.type==='F')&&!!p.cells&&p.cells.some(v=>!v);
+function byHole(x,y,z,h,r,ty){queryBoxes(x-r,z-r,x+r,z+r,_b);for(const b of _b)if(b.x0<x+r&&b.x1>x-r&&b.z0<z+r&&b.z1>z-r&&b.y0<y+h-.02&&b.y1>y+.02&&isOpen(b.piece)&&(!ty||b.piece.type===ty))return true;return false}
+function squeeze(B,ax,x,y,z,nx,nz,dt){ // -> where to go instead, or null
+  const r=B.r;let lo=0;queryBoxes(nx-r,nz-r,nx+r,nz+r,_b);
+  for(const b of _b)if(b.x0<nx+r&&b.x1>nx-r&&b.z0<nz+r&&b.z1>nz-r&&b.y0<y+MV.STEP&&b.y1>y+.02)lo=Math.max(lo,b.y1-y);
+  if(lo<=MV.STEP+.001&&(!lo||B.grounded||B.vy<=.5)){const ty=lo?y+lo+.005:y;
+    if(byHole(nx,ty,nz,B.h,r))for(const h of DUCK)if(h<B.h&&!collides(nx,ty,nz,h,r)){B.duck(h);return{x:nx,y:ty,z:nz}}}
+  if(!byHole(nx,y,nz,B.h,r))return null;
+  // clipped the side of the opening: slide over to it
+  const ty=lo<=MV.STEP?y+lo+.005:y,hs=[B.h,...DUCK];
+  for(const q of [.08,.16,.24,.32])for(const g of [1,-1]){const sx=ax?q*g:0,sz=ax?0:q*g;if((ax?B.vx:B.vz)*g<-1.5)continue;
+    if(hs.some(h=>h<=B.h&&!collides(nx+sx,ty,nz+sz,h,r))){const m=Math.min(q,4*dt)*g,tx=x+(ax?m:0),tz=z+(ax?0:m);if(!collides(tx,y,tz,B.h,r))return{x:tx,y,z:tz}}}
+  return null}
 function moveBodyI(B,dt,opt){ // B:{pos,vy,grounded,h,r}; vel horizontal in B.vx/B.vz
   const r=B.r;let x=B.pos.x,y=B.pos.y,z=B.pos.z;
   // horizontal with step-up
@@ -1955,7 +1971,7 @@ function moveBodyI(B,dt,opt){ // B:{pos,vy,grounded,h,r}; vel horizontal in B.vx
     let lift=0;queryBoxes(nx-r,nz-r,nx+r,nz+r,_b);
     for(const b of _b){if(b.x0<nx+r&&b.x1>nx-r&&b.z0<nz+r&&b.z1>nz-r&&b.y0<y+B.h-0.02&&b.y1>y+0.02)lift=Math.max(lift,b.y1-y)}
     if(lift>0&&lift<=MV.STEP+0.001&&(B.grounded||B.vy<=0.5)&&!collides(nx,y+lift+0.005,nz,B.h,r)){x=nx;z=nz;y+=lift+0.005;B.stepped=true}
-    else{if(ax===0)B.vx=0;else B.vz=0}
+    else{const q=B.fit?squeeze(B,ax,x,y,z,nx,nz,dt):null;if(q){if(q.y>y)B.stepped=true;x=q.x;y=q.y;z=q.z}else if(ax===0)B.vx=0;else B.vz=0}
   }
   // vertical
   B.vy-=MV.GRAVITY*dt;
@@ -1967,7 +1983,10 @@ function moveBodyI(B,dt,opt){ // B:{pos,vy,grounded,h,r}; vel horizontal in B.vx
     if(sup.y>-1e8&&sup.y>=ny-1e-3&&sup.y<=y+(was?MV.STEP:0)+0.002){ny=sup.y;B.vy=0;B.grounded=true;B.support=sup.piece}
     else if(ny<=0){ny=0;B.vy=0;B.grounded=true;B.support=null}
   }else{
-    if(collides(x,ny,z,B.h,r)){queryBoxes(x-r,z-r,x+r,z+r,_b);let lo=1e9;for(const b of _b)if(b.x0<x+r&&b.x1>x-r&&b.z0<z+r&&b.z1>z-r&&b.y0>=y+B.h-0.05&&b.y0<ny+B.h)lo=Math.min(lo,b.y0);
+    let slid=false;if(B.fit&&collides(x,ny,z,B.h,r)&&byHole(x,ny,z,B.h,r,'F')){ // head on the edge of a hole: go around it
+      for(const q of [.1,.2,.3,.4]){for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1],[.7,.7],[.7,-.7],[-.7,.7],[-.7,-.7]])if(a*B.vx+b*B.vz>-1&&!collides(x+a*q,ny,z+b*q,B.h,r)){const m=Math.min(q,.07),tx=x+a*m,tz=z+b*m;if(!collides(tx,y,tz,B.h,r)){x=tx;z=tz;slid=true;break}}if(slid)break}}
+    if(slid){if(collides(x,ny,z,B.h,r))ny=y}
+    else if(collides(x,ny,z,B.h,r)){queryBoxes(x-r,z-r,x+r,z+r,_b);let lo=1e9;for(const b of _b)if(b.x0<x+r&&b.x1>x-r&&b.z0<z+r&&b.z1>z-r&&b.y0>=y+B.h-0.05&&b.y0<ny+B.h)lo=Math.min(lo,b.y0);
       if(lo<1e8)ny=lo-B.h-0.001;else ny=y;B.vy=0}
   }
   B.pos.set(x,ny,z);
@@ -2187,7 +2206,7 @@ function animate(dt,mv){
   else if(air){add(ws==='pick'?'AirN':'Air',.4);add(ID,.6);label='Fall'}   // gentle fall: mostly idle with a light airborne lean
   else if(P.landT>0){add(C+'idle',1);label='Land'}
   else if(!moving){
-    if(P.crouch){add(C+'idle',1);label='Crouch'}
+    if(P.crouch||P.sqh){add(C+'idle',1);label='Crouch'}
     else{add(ID,1);label='Idle'}
   }else{
     loco=true;
@@ -2196,7 +2215,7 @@ function animate(dt,mv){
     const fwd=s=>s==='N'||s==='NE'||s==='NW';
     let cs=0,cj=0,cc=0;
     for(const [i,v] of Object.entries(w)){const s=SL[i];
-      if(P.crouch){add(C+s,v);cc+=v}
+      if(P.crouch||P.sqh){add(C+s,v);cc+=v}
       else if(P.sprinting&&fwd(s)){add(SP,v);cs+=v}   // sprint is forward-only (like Fortnite); strafing/backpedal stays on the jog set
       else{add(J+s,v);cj+=v}}
     const ref=P.crouch?4.18:(cs>cj?6.47:5.48);
@@ -2294,6 +2313,11 @@ function updateGhost(){
   ghostMesh.material=ok?ghostMat.ok:ghostMat.bad;ghostMesh.children[0].material=ok?ghostLine.ok:ghostLine.bad;
   ghost.visible=true;
 }
+// a click builds right away, not on the next frame, so quick clicks and quick piece changes never get lost
+function clickBuild(){
+  if(P.mode!=='build'||editing||P.dead||!started||menuOpen()||P.noFire)return;
+  if(P.swapT>0&&!SET.quickPlace&&!padHeld.quick){P.clickQ=P.piece;return}
+  P.clickQ=0;P._heldPiece=P.piece;if(tryPlace(false)){P._placedHeld=true;P.buildCd=SET.turbo&&RUL('turbo')?.08:.075;updateGhost()}else{P._placedHeld=false;P.buildCd=0}}
 function tryPlace(){
   if(P.mode==='build')cand=computeCandidate(P.piece)||cand;
   if(!cand||!candValid(cand))return false;
@@ -2399,11 +2423,11 @@ function cancelEdit(){
 function setCells(p,c){
   p.cells=c;for(const e of p.edges){const q=edgeMap.get(e);if(q){q.delete(p);if(!q.size)edgeMap.delete(e)}}
   p.edges=pieceEdgesP(p);for(const e of p.edges){let q=edgeMap.get(e);if(!q){q=new Set();edgeMap.set(e,q)}q.add(p)}
-  p.pop=performance.now();pieceRebuild(p);Asm.start(p,true);p._mm=null;integrityCheck()}
+  p.pop=performance.now();pieceRebuild(p);Asm.start(p,true);p._mm=null;if(started&&!P.dead&&!PHASE.has(p))liftAfterPlace(p);integrityCheck()}
 function confirmEdit(){
   const e=editing;if(!e||e.closing)return;const p=e.piece,c=p.dead?null:editResult(e);
   if(!p.dead&&!c){e.closing=true;e.bad=true;editDrag=null;SND.play('empty');refreshEditVisual();setTimeout(()=>{if(editing===e)cancelEdit()},260);return}
-  if(c&&c.join()!==p.cells.join())setCells(p,c);
+  if(c&&c.join()!==p.cells.join()){setCells(p,c);p.edT=c.every(v=>v===1)?0:performance.now()}
   cancelEdit()}
 // back to the full piece. With "confirm on release" on, a reset is confirmed by itself
 function resetEdit(now){const e=editing;if(!e||e.closing)return;editDrag=null;e.sel.fill(0);if(e.path)e.path=[];e.reset=e.didReset=true;e.old=false;SND.play('build_select');refreshEditVisual();if(now&&SET.editRelease)confirmEdit()}
@@ -2437,17 +2461,26 @@ const aimNow=()=>{updateCamera(0);camera.updateMatrixWorld()},editAim=()=>{aimNo
 
 // the piece you are aiming at
 const _po=new THREE.Vector3(),_pd=new THREE.Vector3();
-function pickPiece(){
+function pickPiece(edited){
   aimNow();_po.copy(camera.position);camera.getWorldDirection(_pd);
   // the camera sits behind you: ignore anything between it and your body
   const near=Math.max(0,(P.pos.x-_po.x)*_pd.x+(P.pos.y+1.2-_po.y)*_pd.y+(P.pos.z-_po.z)*_pd.z-.45),far=p=>{const b=pieceBounds(p);return Math.hypot(P.pos.x-(b.x0+b.x1)/2,P.pos.z-(b.z0+b.z1)/2)};
-  let best=near+T*2.2,bp=null;
-  for(const p of pieces.values()){if(!(p.prog>0)||p.dead||far(p)>T*2)continue;
-    let h=tileHit(p,_po,_pd);if(p.type==='R'){const g=tileHit(p,_po,_pd,fullCells('R'));if(g&&(!h||g.t<h.t))h=g}
-    if(h&&h.t>=near&&h.t<best){best=h.t;bp=p}}
-  if(!bp){let bd=2.1;for(const p of pieces.values()){if(!(p.prog>0)||p.dead||!canEdit(p)||far(p)>T*1.6)continue;const b=pieceBounds(p),v=_es.set((b.x0+b.x1)/2,(b.y0+b.y1)/2,(b.z0+b.z1)/2).sub(_po),t=v.dot(_pd);if(t<near||t>T*2)continue;const q=v.addScaledVector(_pd,-t).length();if(q<bd){bd=q;bp=p}}}
+  // openings count too, but what stands behind one comes first right after you cut it (double and triple edits), and always for a floor with something on it
+  let best=near+T*2.2,bp=null,hb=best,hp=null;const now=performance.now();
+  for(const p of pieces.values()){if(p.dead||far(p)>T*2)continue;
+    let h=tileHit(p,_po,_pd);if(p.type==='R'&&!(now-p.edT<1200)){const g=tileHit(p,_po,_pd,fullCells('R'));if(g&&(!h||g.t<h.t))h=g}
+    if(!h||h.t<near)continue;
+    if((p.type==='W'||p.type==='F')&&!cellsOf(p)[h.idx]){if(h.t<hb){hb=h.t;hp=p}}else if(h.t<best){best=h.t;bp=p}}
+  if(hp&&(!bp||hb<best)){const on=bp&&hp.type==='F'&&bp.type!=='W'&&bp.i===hp.i&&bp.j===hp.j&&!bp.cells.some(v=>v!==1);
+    if(!bp||edited||!(on||now-hp.edT<(hp.type==='W'?500:1200)))bp=hp}
+  if(!bp){let bd=2.1;for(const p of pieces.values()){if(p.dead||!canEdit(p)||far(p)>T*1.6||now-p.edT<1200)continue;const b=pieceBounds(p),v=_es.set((b.x0+b.x1)/2,(b.y0+b.y1)/2,(b.z0+b.z1)/2).sub(_po),t=v.dot(_pd);if(t<near||t>T*2)continue;const q=v.addScaledVector(_pd,-t).length();if(q<bd){bd=q;bp=p}}}
   return bp}
 window.__pickPiece=pickPiece;
+// one scroll on something you edited puts it back, without opening the edit first
+let wheelT=0;
+function quickReset(){
+  if(P.dead||editing)return false;const p=pickPiece(true);if(!p||!canEdit(p)||!cellsOf(p).some(v=>v!==1))return false;
+  const nf=P.noFire;startEdit(p);if(!editing)return false;resetEdit(false);confirmEdit();P.noFire=nf;return true}
 /* simple edit: one press does the edit under your crosshair, one more puts the piece back */
 const SIMPLE={W:{4:[4],1:[1,4],3:[3],5:[5],0:[0,3],2:[2,5],7:[6,7,8],6:[3,6,7],8:[5,7,8]}};
 function simpleEdit(p){
@@ -2458,7 +2491,7 @@ function simpleEdit(p){
 function toggleEdit(){
   if(editing&&editing.closing)cancelEdit(); // refused a moment ago, start over right away
   if(editing){if(editDrag)editAim();confirmEdit();return}
-  if(P.dead)return;const p=pickPiece();if(!p)return;
+  if(P.dead)return;const p=pickPiece();if(!p){if(!P.edQ)P.edQ=.15;return}P.edQ=0; // nothing there yet: keep trying for a moment
   if(!canEdit(p)){SND.play('empty');return}
   const gun=P.mode==='weapon';if(gun)setMode('build');
   startEdit(p);if(!editing)return;editing.back=gun;
@@ -2832,12 +2865,13 @@ function actionsFor(code){const r=[];for(const a in binds)if(binds[a].includes(c
 function onAction(a){
   if(P.dead)return;
   switch(a){
-    case 'jump':break;
+    case 'jump':P.jbuf=MV.JBUF;break;
+    case 'fire':clickBuild();break;
     case 'buildMode':if(P.mode==='build')setMode('weapon');else{setMode('build')}syncHud();break;
-    case 'wall':selectPiece('W');break;
-    case 'floor':selectPiece('F');break;
-    case 'stairs':selectPiece('S');break;
-    case 'roof':selectPiece('R');break;
+    case 'wall':selectPiece('W');if(SET.quickPlace||padHeld.quick)clickBuild();break;
+    case 'floor':selectPiece('F');if(SET.quickPlace||padHeld.quick)clickBuild();break;
+    case 'stairs':selectPiece('S');if(SET.quickPlace||padHeld.quick)clickBuild();break;
+    case 'roof':selectPiece('R');if(SET.quickPlace||padHeld.quick)clickBuild();break;
     case 'matWood':P.mat='wood';syncHud();break;
     case 'matBrick':P.mat='brick';syncHud();break;
     case 'matMetal':P.mat='metal';syncHud();break;
@@ -2879,6 +2913,7 @@ addEventListener('mouseup',e=>{btn[e.button]=false;if(e.button===0)endEditDrag()
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('wheel',e=>{if(!started||menuOpen())return;e.preventDefault();
   if(editing){if(SET.wheelReset!==false)resetEdit(true);return}
+  if(P.mode==='build'){const o=['W','F','S','R'];selectPiece(o[(o.indexOf(P.piece)+(e.deltaY>0?1:3))%4]);return}
   const order=['pick','scar','pump','sniper'];let i=order.indexOf(P.cur);i=(i+(e.deltaY>0?1:-1)+4)%4;selectWeapon(order[i])},{passive:false});
 document.addEventListener('mousemove',e=>{
   if(!locked)return;
@@ -2898,7 +2933,7 @@ document.addEventListener('pointerlockchange',()=>{
 /* =====================================================================
    MAIN UPDATE
    ===================================================================== */
-const camPos=new THREE.Vector3();let camDist=3.0,shoulder=.78,camCh=1.7,camFov=SET.fov,visPos=new THREE.Vector3();
+const camPos=new THREE.Vector3();let camDist=3.0,shoulder=.78,camCh=1.7,camSq=1,camLift=0,camFov=SET.fov,visPos=new THREE.Vector3();
 let slideLock=0;
 function startSlide(){
   if(P.sliding>0||!P.grounded)return;
@@ -2924,7 +2959,7 @@ function update(dt){
   if(!btn[0])P.noFire=false; // the click that finished an edit must not also shoot or build
   let wantFire=btn[0]&&!P.noFire&&!editing&&started&&!menuOpen()&&!P.dead;
   P.ads=!P.dead&&btn[2]&&P.mode==='weapon'&&P.cur!=='pick'&&!P.sliding&&started&&!menuOpen();
-  let sprintWant=!P.dead&&moving&&(stick?padMove.m>.8&&iz>.35*padMove.m:iz>0)&&!P.ads&&!editing&&P.sliding<=0&&(actDown('sprint')||SET.autoSprint);
+  let sprintWant=!P.dead&&moving&&(stick?padMove.m>.8&&iz>.35*padMove.m:iz>0)&&!P.ads&&P.sliding<=0&&(actDown('sprint')||SET.autoSprint);
   // crouch
   const crouchHeld=SET.toggleCrouch?!!P.crouchTog:actDown('crouch');
   let wantCrouch=crouchHeld&&!P.dead;
@@ -2936,6 +2971,7 @@ function update(dt){
   P.sprinting=sprintWant&&P.grounded?true:(P.sprinting&&!P.grounded&&sprintWant);
   if(!P.grounded&&!sprintWant)P.sprinting=false;
   P.h=P.sliding>0?MV.HSLIDE:P.crouch?MV.HCROUCH:MV.HSTAND;
+  if(P.sqh){P.sqT-=dt;phaseFilter=PHASE.size?PHASE:null;if(P.sqT<=0&&!collides(P.pos.x,P.pos.y,P.pos.z,P.h))P.sqh=0;else P.h=Math.min(P.h,P.sqh);phaseFilter=null} // ducked to get through a hole, up again when there is room
   // target speed
   let tgt=MV.JOG;
   if(P.sprinting)tgt=MV.SPRINT;else if(P.crouch)tgt=MV.CROUCH;else if(P.ads)tgt=MV.ADS;else if(stick?iz<-.35*padMove.m:iz<0)tgt=MV.BACK;
@@ -2970,13 +3006,13 @@ function update(dt){
   }
   if(G&&G.fly&&!P.dead){const v=14*G.speed;P.vel.x=dx*v;P.vel.z=dz*v;P.vy=(actDown('jump')?10:0)-(actDown('crouch')?10:0)+MV.GRAVITY*Math.min(dt,.05)*.5;P.grounded=false;P.sliding=0;P.jumped=false;P.fallStart=P.pos.y}
   // physics via generic body
-  const B=P._body||(P._body={pos:P.pos,r:MV.W/2,stepped:false,
+  const B=P._body||(P._body={pos:P.pos,r:MV.W/2,stepped:false,fit:true,duck(h){P.h=P.sqh=h;P.sqT=.16},
     get vx(){return P.vel.x},set vx(v){P.vel.x=v},get vz(){return P.vel.z},set vz(v){P.vel.z=v},
     get vy(){return P.vy},set vy(v){P.vy=v},get grounded(){return P.grounded},set grounded(v){P.grounded=v},get h(){return P.h}});
   const wasGround=P.grounded,prevVy=P.vy,prevY=P.pos.y;
   if(P.grounded&&P.vy<=0)P.vy=0;
   {const n=Math.max(1,Math.ceil(dt/MV.SUBSTEP)),h=dt/n;for(let i=0;i<n;i++)moveBody(B,h,{});unstickP(dt)}
-  P.support=B.support||null;trackLevel();
+  P.support=B.support||null;trackLevel();P.offG=P.grounded?(P.offG||0)+dt:0;
   if(!P.grounded){P.airT+=dt;if(P.pos.y>P.fallStart||wasGround)P.fallStart=Math.max(P.fallStart,P.pos.y);if(wasGround&&prevVy<=0){P.fallStart=prevY;P.airT=0;P.jumped=false;P.airCap=Math.max(Math.hypot(P.vel.x,P.vel.z),MV.JOG)}}
   else if(!wasGround){ // landed
     const fall=P.fallStart-P.pos.y;
@@ -3009,9 +3045,10 @@ function update(dt){
         if(wantFire&&(w==='scar'||!P._firedHeld))fireWeapon();
         if((w==='pump'||w==='sniper')&&wantFire)P._firedHeld=true;
       }
-      if(!wantFire)P._firedHeld=false;
+      if(!wantFire)P._firedHeld=false;P.clickQ=0;
     }else{
       const quick=(SET.quickPlace||padHeld.quick)&&!editing&&started&&!menuOpen()&&!P.dead&&actDown({W:'wall',F:'floor',S:'stairs',R:'roof'}[P.piece]);
+      if(P.clickQ){if(P.swapT<=0){const q=P.clickQ;P.clickQ=0;if(q===P.piece&&!editing)clickBuild()}}
       if(P._heldPiece!==P.piece){P._heldPiece=P.piece;P._placedHeld=false;P.buildCd=0}
       if(quick)wantFire=true;
       if(wantFire&&!editing&&P.buildCd<=0&&(P.swapT<=0||quick)){
@@ -3024,6 +3061,7 @@ function update(dt){
   // recoil recovery
   const rr=Math.min(1,dt*9);
   if(P.recoilY||P.recoilX){const sY=P.recoilY*rr;camPitch=clamp(camPitch+sY,-1.25,1.25);P.recoilY-=sY;P.recoilX-=P.recoilX*rr;camYaw+=P.recoilX*rr*.5}
+  if(P.edQ>0){P.edQ-=dt;if(P.edQ<=0||editing)P.edQ=0;else{const p=pickPiece();if(p&&canEdit(p))toggleEdit()}}
   updateGhost();
   if(editing){{const q=editing.piece,bb=pieceBounds(q),far=Math.hypot(P.pos.x-(bb.x0+bb.x1)/2,P.pos.z-(bb.z0+bb.z1)/2)>T*2.4;if(q.dead||far||P.dead)cancelEdit()}}
   updatePieces(dt);
@@ -3394,13 +3432,16 @@ function updateCamera(dt){
   if(Math.abs(camera.fov-vf)>.01){camera.fov=vf;camera.updateProjectionMatrix()}
   let yaw=camYaw,pitch=camPitch;
   if(lockCamPose){yaw=lockCamPose.yaw;pitch=lockCamPose.pitch}
-  const ch=P.sliding>0?1.15:P.crouch?1.45:1.7;
-  camCh+=(ch-camCh)*(1-Math.exp(-dt*12)); // smooth crouch/slide height change
+  const ch=P.sqh?P.sqh-.25:P.sliding>0?1.15:P.crouch?1.45:1.7; // inside a hole the camera goes through it with you
+  camCh+=(ch-camCh)*(1-Math.exp(-dt*(P.sqh?34:12)));camSq+=((P.sqh?.45:1)-camSq)*(1-Math.exp(-dt*20)); // smooth crouch/slide height change
   const pivot=new THREE.Vector3(P.pos.x,P.visY+camCh,P.pos.z);
   const cp=Math.cos(pitch),sp=Math.sin(pitch);
   const fwd=new THREE.Vector3(Math.sin(yaw)*cp,sp,Math.cos(yaw)*cp);
   const right=new THREE.Vector3(-Math.cos(yaw),0,Math.sin(yaw));
-  const shoulderPt=pivot.clone().addScaledVector(right,shoulder);
+  if(camLift>.001)camLift*=Math.exp(-dt*9);else camLift=0;
+  if(P.sqh||camSq<.97||camLift)for(const b of queryBoxes(pivot.x-.5,pivot.z-.5,pivot.x+.5,pivot.z+.5,[]))if(b.piece&&b.piece.type==='F'&&pivot.y>b.y0-.12&&pivot.y<b.y1+.22){const up=pivot.y>(b.y0+b.y1)/2;if(up){camLift=Math.max(camLift,b.y1+.24-pivot.y);}else pivot.y=b.y0-.14;break}
+  pivot.y+=camLift;
+  const shoulderPt=pivot.clone().addScaledVector(right,shoulder*camSq);
   // collide the boom
   const back=fwd.clone().multiplyScalar(-1);
   const hit=raycastWorld({x:shoulderPt.x,y:shoulderPt.y,z:shoulderPt.z},{x:back.x,y:back.y,z:back.z},camDist+.3,b=>!b.prop);
@@ -3774,7 +3815,7 @@ const Net={
       case 'pc':if(this.inMatch)applyRemotePiece(m);break;
       case 'pe':if(this.inMatch)applyRemoteEdit(m);break;
       case 'pd':if(this.inMatch){const p=pieces.get(m.key);if(p){this.fromRemote=true;try{damagePiece(p,m.d)}finally{this.fromRemote=false}}}break;
-      case 'ph':if(this.inMatch&&f&&(m.n>pieces.size||(m.n===pieces.size&&m.h!==pieceHash()))){const nw=performance.now();this._pq=this._pq||{};if(nw-(this._pq[f]||0)>5000){this._pq[f]=nw;this.send({t:'pq'},f)}}break;
+      case 'ph':if(this.inMatch&&f&&(m.n>pieces.size||(m.n===pieces.size&&(m.h!==pieceHash()||m.e!=null&&m.e!==editHash())))){const nw=performance.now();this._pq=this._pq||{};if(nw-(this._pq[f]||0)>5000){this._pq[f]=nw;this.send({t:'pq'},f)}}break;
       case 'pq':if(this.inMatch&&f)this.send({t:'snap',full:m.full?1:0,list:snapPieces()},f);break;
       case 'clr':if(this.inMatch){this.fromRemote=true;try{clearAllPieces()}finally{this.fromRemote=false}}break;
       case 'disband':this._toSolo('Party disbanded');break;
@@ -3786,7 +3827,7 @@ const Net={
   sameTeam(id){const t=this.team;return !!(t&&t[id]!=null&&t[id]===t[this.id])},
   hit(b,d,head){if(this.sameTeam(b.id))return;this.send({t:'hit',d:Math.round(d),head:head?1:0,w:P.cur,x:FXE.mine()},b.id)},
   piece(c,mat){if(!this.inMatch||!c)return;this.send({t:'pc',type:c.type,i:c.i,j:c.j,k:c.k,o:c.o||'',dir:c.dir||0,mat})},
-  edit(p){if(!this.inMatch)return;this.send({t:'pe',key:p.key,cells:Array.from(p.cells)})},
+  edit(p){if(!this.inMatch)return;p.ev=(p.ev|0)+1;this.send({t:'pe',key:p.key,ev:p.ev,cells:Array.from(p.cells)})},
   pieceDamage(p,d){if(!this.inMatch||!this.hasPeers)return;this.send({t:'pd',key:p.key,d})},
   died(){const a=this.lastAtt;const m={t:'kill',by:a?a.id:null,victim:this.id,w:a?a.w:'',head:a?a.head:0,x:a?a.x:FXE.mine()};onKill(m);this.send(m)},
   // ---- remote players ----
@@ -3800,22 +3841,25 @@ const Net={
   tick(dt,now){
     if(!this.inMatch)return;
     if(this.hasPeers&&now-S27.lastSend>33){S27.lastSend=now;const f=v=>+v.toFixed(2);
-      const sg=f(P.pos.x)+','+f(P.pos.y)+','+f(P.pos.z)+','+f(P.yaw)+','+f(camYaw)+','+f(camPitch)+','+P.vel.x.toFixed(1)+','+P.vel.z.toFixed(1)+(P.grounded?'g':'a')+(P.crouch?'c':'')+(P.sprinting?'p':'')+(P.ads?'d':'')+P.cur+P.mode+Math.round(P.hp)+Math.round(P.sh)+(P.dead?'x':'')+(P.swingT>0?'s'+(P.swN&1):'')+(P.sliding>0?'l':'')+(P.landT>0?'n':'')+relCode();
-      if(sg===this._sg&&now-this._sgT<100){/* nothing changed: idle heartbeat only every 100 ms */}else{this._sg=sg;this._sgT=now;this.send({t:'s',T:Math.round(performance.now()),x:f(P.pos.x),y:f(P.pos.y),z:f(P.pos.z),r:f(P.yaw),cy:f(camYaw),p:f(camPitch),vx:f(P.vel.x),vz:f(P.vel.z),g:P.grounded?1:0,c:P.crouch?1:0,sp:P.sprinting?1:0,w:P.cur,m:P.mode,a:P.ads?1:0,hp:Math.round(P.hp),sh:Math.round(P.sh),d:P.dead?1:0,sw:P.swingT>0?1+(P.swN&1):0,st:window.__look?__look():'default',sl:P.sliding>0?1:0,rl:relCode(),ar:(!P.grounded&&(P.airT>0.16||P.vy>1.5))?1:0,ln:P.landT>0?1:0,vy:f(P.vy),vY:f(P.visY)})}}
+      const sg=f(P.pos.x)+','+f(P.pos.y)+','+f(P.pos.z)+','+f(P.yaw)+','+f(camYaw)+','+f(camPitch)+','+P.vel.x.toFixed(1)+','+P.vel.z.toFixed(1)+(P.grounded?'g':'a')+(P.crouch||P.sqh?'c':'')+(P.sprinting?'p':'')+(P.ads?'d':'')+P.cur+P.mode+Math.round(P.hp)+Math.round(P.sh)+(P.dead?'x':'')+(P.swingT>0?'s'+(P.swN&1):'')+(P.sliding>0?'l':'')+(P.landT>0?'n':'')+relCode();
+      if(sg===this._sg&&now-this._sgT<100){/* nothing changed: idle heartbeat only every 100 ms */}else{this._sg=sg;this._sgT=now;this.send({t:'s',T:Math.round(performance.now()),x:f(P.pos.x),y:f(P.pos.y),z:f(P.pos.z),r:f(P.yaw),cy:f(camYaw),p:f(camPitch),vx:f(P.vel.x),vz:f(P.vel.z),g:P.grounded?1:0,c:P.crouch||P.sqh?1:0,sp:P.sprinting?1:0,w:P.cur,m:P.mode,a:P.ads?1:0,hp:Math.round(P.hp),sh:Math.round(P.sh),d:P.dead?1:0,sw:P.swingT>0?1+(P.swN&1):0,st:window.__look?__look():'default',sl:P.sliding>0?1:0,rl:relCode(),ar:(!P.grounded&&(P.airT>0.16||P.vy>1.5))?1:0,ln:P.landT>0?1:0,vy:f(P.vy),vY:f(P.visY)})}}
     for(const [id,r] of this.rem){if(!this.roster.some(x=>x.id===id)&&this.roster.length){this._removeRem(id);continue}if(!r.away)updateRemote(r,dt)}}
 };
 window.Net=Net;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)Net._keep()});addEventListener('pagehide',()=>Net._keep());
 
 function pieceHash(){let h=pieces.size;for(const [k,p] of pieces){let x=0;for(let i=0;i<k.length;i++)x=(x*31+k.charCodeAt(i))|0;h=(h+x)|0}return h}
-function snapPieces(){return [...pieces.values()].map(p=>({type:p.type,i:p.i,j:p.j,k:p.k,o:p.o,dir:p.dir,mat:p.mat,ow:p.ow||'',cells:Array.from(p.cells)}))}
+function snapPieces(){return [...pieces.values()].map(p=>({type:p.type,i:p.i,j:p.j,k:p.k,o:p.o,dir:p.dir,mat:p.mat,ow:p.ow||'',ev:p.ev|0,cells:Array.from(p.cells)}))}
+function editHash(){let h=0;for(const [k,p] of pieces){if(!p.cells.some(v=>v!==1))continue;let x=0;const q=k+p.cells.join('');for(let i=0;i<q.length;i++)x=(x*31+q.charCodeAt(i))|0;h=(h+x)|0}return h}
+// two versions of the same piece: the later edit wins, and if both are as late everybody picks the same one
+const newer=(d,p)=>{const a=d.ev|0,b=p.ev|0;return a>b||a===b&&d.cells.join('')>p.cells.join('')};
 function applyRemotePiece(d){
-  const key=pieceKey(d.type,d.i,d.j,d.k,d.o);if(pieces.has(key))return;
-  const p=makePiece(d.type,d.i,d.j,d.k,d.o,d.dir,d.mat);p.ow=d.ow||d.from||'';
+  const key=pieceKey(d.type,d.i,d.j,d.k,d.o),old=pieces.get(key);if(old){if(d.ev&&Array.isArray(d.cells)&&d.cells.length===old.cells.length&&d.cells.join()!==old.cells.join()&&newer(d,old))applyRemoteEdit({key,cells:d.cells,ev:d.ev});return}
+  const p=makePiece(d.type,d.i,d.j,d.k,d.o,d.dir,d.mat);p.ow=d.ow||d.from||'';p.ev=d.ev|0;
   if(d.cells&&d.cells.length===p.cells.length){p.cells=Uint8Array.from(d.cells);p.edges=pieceEdgesP(p);if(d.cells.some(c=>!c))p.t0=performance.now()/1000-999}
-  addPiece(p)}
+  addPiece(p);if(started&&!P.dead)liftAfterPlace(p)}
 function applyRemoteEdit(m){
-  const p=pieces.get(m.key);if(!p||!Array.isArray(m.cells)||m.cells.length!==p.cells.length)return;setCells(p,Uint8Array.from(m.cells,v=>Math.max(0,Math.min(9,v|0))))}
+  const p=pieces.get(m.key);if(!p||!Array.isArray(m.cells)||m.cells.length!==p.cells.length)return;if(m.ev&&!newer(m,p))return;if(m.ev)p.ev=m.ev|0;setCells(p,Uint8Array.from(m.cells,v=>Math.max(0,Math.min(9,v|0))))}
 function onKill(m){
   const k=m.by?Net.nameOf(m.by):'The storm',v=Net.nameOf(m.victim);
   const verb={pump:'shotgunned',scar:'assaulted',sniper:'sniped',pick:'harvested'}[m.w]||'eliminated';
@@ -5009,7 +5053,10 @@ function applyGameSettings(){
 {const _a=applyUiSettings;applyUiSettings=function(){try{_a()}catch(e){}applyGameSettings()}}
 setInterval(()=>{if(!window.__llHud){try{if($('hudframe').contentDocument.getElementById('slots')){window.__llHud=1;applyGameSettings()}}catch(e){}}},800);
 // mouse-wheel weapon swap toggle + hold/toggle aim
-addEventListener('wheel',e=>{if(SET.wheelSwap===false)e.stopImmediatePropagation()},{capture:true,passive:false});
+addEventListener('wheel',e=>{if(!started||menuOpen()||editing)return;const now=performance.now();
+  if(now<wheelT){wheelT=Math.max(wheelT,now+120);e.preventDefault();e.stopImmediatePropagation();return}
+  if(SET.wheelReset!==false&&(P.mode==='build'||e.deltaY>0)&&quickReset()){wheelT=now+250;e.preventDefault();e.stopImmediatePropagation();return}
+  if(SET.wheelSwap===false)e.stopImmediatePropagation()},{capture:true,passive:false});
 let _adsWas=false;
 addEventListener('mousedown',e=>{if(e.button===2)_adsWas=!!btn[2]},true);
 addEventListener('mouseup',e=>{if(e.button===2&&SET.toggleAds&&started&&!menuOpen()){if(_adsWas){btn[2]=false}else e.stopImmediatePropagation()}},true);
@@ -5067,7 +5114,7 @@ const TAB_FN={
     toggle(box,'Toggle aim','toggleAds','Click once to aim, again to stop (instead of holding)');
     toggle(box,'Mouse wheel swaps weapons','wheelSwap');
     toggle(box,'Confirm edit when you let go of the mouse','editRelease','Drag over the tiles, release, done. Also confirms a right-click reset');
-    toggle(box,'Scroll wheel resets an edit','wheelReset','While editing, one scroll puts the piece back to full');
+    toggle(box,'Scroll wheel resets an edit','wheelReset','One scroll down on a piece you edited puts it back to full, also while editing');
     toggle(box,'Simple edit','simpleEdit','One press of the edit key edits the tile you look at, another press resets it. Off in ranked');
     toggle(box,'Place on key press','quickPlace','Wall, floor, stairs and roof keys place straight away. Hold the key to keep placing');
   },
@@ -5236,8 +5283,8 @@ function levelFromSupport(){
   return Math.max(0,Math.floor((P.pos.y+0.12)/H));
 }
 function trackLevel(){
-  if(P.grounded)BL.k=levelFromSupport();
-  else{const y=P.pos.y;if(y>BL.k*H+0.95*H||y<BL.k*H-1.05*H)BL.k=Math.max(0,Math.floor((y+0.12)/H))}  // keep the level while jumping/airborne
+  const y=P.pos.y;if(P.grounded){BL.k=levelFromSupport();BL.y=y}
+  else{if(y>BL.k*H+0.95*H||y<BL.k*H-.35&&y<(BL.y||0)-.9)BL.k=Math.max(0,Math.floor((y+0.12)/H))}  // keep the level while jumping/airborne
 }
 standLevel=function(){return BL.k};
 function stairLowWallKey(c){
@@ -5249,7 +5296,6 @@ candValid=function(c){
   if(!c||!inArena(c))return false;
   if(c.i*T<-WORLD||c.i*T>WORLD||c.j*T<-WORLD||c.j*T>WORLD||c.k<0||c.k>14)return false;
   if(pieces.has(pieceKey(c.type,c.i,c.j,c.k,c.o)))return false;
-  if(c.type==='R'&&pieces.has(pieceKey('S',c.i,c.j,c.k)))return false;
   P.mats[P.mat]=999;
   if(!lenient&&(c.type==='S')&&pieces.has(stairLowWallKey(c)))return false;     // wall sitting on the stair's entry edge
   let ok=c.k===0||staticGround(c);
@@ -5288,14 +5334,18 @@ computeCandidate=function(type){
 function liftAfterPlace(p){
   const r=MV.W/2;let top=-1;
   for(const b of p.boxes)if(b.x0<P.pos.x+r&&b.x1>P.pos.x-r&&b.z0<P.pos.z+r&&b.z1>P.pos.z-r&&b.y0<P.pos.y+P.h-0.02&&b.y1>P.pos.y+0.02)top=Math.max(top,b.y1);
-  if(top<0)return;
   const ramp=p.type==='S'||(p.type==='R'&&rampDirOf(p)>=0);
-  if((ramp&&top-P.pos.y<=H+0.1)||(p.type==='F'&&top-P.pos.y<=MV.STEP+.3)){P.pos.y=top+0.005;P.vy=Math.max(P.vy,0);P.grounded=false}
-  else PHASE.add(p);
+  // stairs built in the middle of a jump (90s) go under your feet, also at their high end where you would otherwise end up below them
+  if(ramp&&P.offG<.3&&P.pos.y>p.k*H-.8&&P.pos.x>p.i*T&&P.pos.x<p.i*T+T&&P.pos.z>p.j*T&&P.pos.z<p.j*T+T)for(const b of p.boxes)if(b.x0<P.pos.x+r&&b.x1>P.pos.x-r&&b.z0<P.pos.z+r&&b.z1>P.pos.z-r&&b.y1>P.pos.y)top=Math.max(top,b.y1);
+  if(top<0)return;
+  if((ramp&&top-P.pos.y<=H+1.15)||(p.type==='F'&&top-P.pos.y<=1.15)){
+    phaseFilter=PHASE.size?PHASE:null;const room=h=>!collides(P.pos.x,top+.005,P.pos.z,h),h=room(P.h)?P.h:room(MV.HCROUCH)?MV.HCROUCH:0;phaseFilter=null;
+    if(h){if(h<P.h){P.h=P.sqh=h;P.sqT=.16}P.pos.y=top+0.005;P.vy=Math.max(P.vy,0);P.grounded=false;P.fallStart=Math.min(P.fallStart,P.pos.y);return}}
+  PHASE.add(p);
 }
 /* ---- lobby personality: rotating tips ---- */
 (()=>{
-  const TIPS=['Look up before you place a floor: it goes overhead, perfect for 90s.','Stairs not placing? Aim at a wall edge and they drop into your own tile.','Hold fire in build mode for turbo building.','Edit mode lets you cut windows and doors out of any piece.','Share your lobby code with a friend to 1v1 online.','Jump while building: pieces keep your level, so ramps still connect mid-air.','Stand on stairs and your next piece builds from the top level.','Settings has a Dev\'s keybind preset if you play Fortnite-style.','Pieces placed on you push you up or let you phase out, so keep building.'];
+  const TIPS=['Look up before you place a floor: it goes overhead, perfect for 90s.','Stairs not placing? Aim at a wall edge and they drop into your own tile.','Hold fire in build mode for turbo building.','Edit mode lets you cut windows and doors out of any piece.','Double edit: open the floor above you, then edit the cone behind the hole right away.','Scroll down on something you edited to put it straight back.','You fit through every hole you edit. Jump at a window to dive through.','Share your lobby code with a friend to 1v1 online.','Jump while building: pieces keep your level, so ramps still connect mid-air.','Stand on stairs and your next piece builds from the top level.','Settings has a Dev\'s keybind preset if you play Fortnite-style.','Pieces placed on you push you up or let you phase out, so keep building.'];
   let i=Math.floor(Math.random()*TIPS.length),el=null;
   function show(){
     el=el||document.getElementById('lbtip');if(!el)return;
@@ -6212,18 +6262,19 @@ setInterval(()=>{try{
   const placeLegacy=tryPlace;
   let faceX=false;
   computeCandidate=function(type){
-    const L=standLevel(),pi=Math.floor(P.pos.x/T),pj=Math.floor(P.pos.z/T),fx=Math.sin(camYaw),fz=Math.cos(camYaw),ax=faceX=Math.abs(fx)*(faceX?1.13:1)>Math.abs(fz)*(faceX?1:1.13);
+    const L=standLevel(),fx=Math.sin(camYaw),fz=Math.cos(camYaw),ax=faceX=Math.abs(fx)*(faceX?1.13:1)>Math.abs(fz)*(faceX?1:1.13);
     const dx=ax?(fx>0?1:-1):0,dz=ax?0:(fz>0?1:-1),up=camPitch>0.42;
     const own=(k,extra={})=>({type,i:pi,j:pj,k,...extra}),ahead=(k,extra={})=>({type,i:pi+dx,j:pj+dz,k,...extra});
-    const sp=P.grounded&&P.support&&!P.support.dead?P.support:null,onRamp=!!sp&&sp.type==='S';let options=[];
+    const sp=P.grounded&&P.support&&!P.support.dead?P.support:null,onRamp=!!sp&&(sp.type==='S'||rampDirOf(sp)>=0),pi=onRamp?sp.i:Math.floor(P.pos.x/T),pj=onRamp?sp.j:Math.floor(P.pos.z/T),over=L*H-P.pos.y>1.3;let options=[]; // over: halfway up the stairs, a floor in your own tile would only close them
     if(type==='W'){
       const wall=k=>ax?{type,o:'z',i:pi+(fx>0?1:0),j:pj,k}:{type,o:'x',i:pi,j:pj+(fz>0?1:0),k};
-      options=up?[wall(L+1),wall(L)]:[wall(L)];if(L>0)options.push(wall(L-1));
-    }else if(type==='F')options=up?[own(L+1),ahead(L+1),own(L)]:onRamp?[ahead(L),own(L)]:[own(L),ahead(L)];
+      options=up?[wall(L+1),wall(L)]:[wall(L)];
+      if(L>0){const q=wall(L);if(onRamp&&P.pos.y<sp.k*H+H*.3&&!up)options.unshift(wall(L-1));else if(!pieces.has(pieceKey('W',q.i,q.j,q.k,q.o)))options.push(wall(L-1))}
+    }else if(type==='F')options=up?[own(L+1),ahead(L+1),own(L)]:over?[ahead(L)]:onRamp?[ahead(L),own(L)]:[own(L),ahead(L)];
     else if(type==='S'){
       const dir=ax?(fx>0?1:3):(fz>0?0:2);
       options=up?[own(L,{dir}),ahead(L,{dir})]:[ahead(L,{dir}),own(L,{dir})];
-    }else options=up?[own(L+1),ahead(L),own(L)]:[ahead(L),own(L),own(L+1)];
+    }else options=up?[own(L+1),ahead(L),own(L)]:over?[ahead(L)]:[ahead(L),own(L),own(L+1)];
     for(const c of options)if(candValid(c)){c._p0=c===options[0];return c}
     return options[0]||null;
   };
@@ -6261,7 +6312,7 @@ function unstickP(dt){
   else{P.pos.y+=H;P.vy=0}
   _usT.t=0;
 }
-setInterval(()=>{try{if(Net.inMatch&&Net.ready&&Net.hasPeers)Net.send({t:'ph',n:pieces.size,h:pieceHash()})}catch(e){}},3000);
+setInterval(()=>{try{if(Net.inMatch&&Net.ready&&Net.hasPeers)Net.send({t:'ph',n:pieces.size,h:pieceHash(),e:editHash()})}catch(e){}},3000);
 
 /* proximity footsteps, audible heals/builds for others, Fortnite-style "visualize sound effects" */
 {
@@ -7096,8 +7147,7 @@ const Bots=window.__bots=(()=>{
   const canPlace=c=>{
     if(!inArena(c))return false;
     if((c.i+(c.type==='W'&&c.o==='z'?0:1))*T>WORLD||c.i*T<-WORLD||(c.j+(c.type==='W'&&c.o==='x'?0:1))*T>WORLD||c.j*T<-WORLD||c.k<0||c.k>14||pieces.has(keyOf(c)))return false;
-    if(c.type==='R'&&pieces.has(pieceKey('S',c.i,c.j,c.k)))return false;
-    return c.k===0||pieceEdges(c.type,c.i,c.j,c.k,c.o,c.dir).some(e=>edgeMap.has(e)||STATIC_EDGES.has(e))};
+      return c.k===0||pieceEdges(c.type,c.i,c.j,c.k,c.o,c.dir).some(e=>edgeMap.has(e)||STATIC_EDGES.has(e))};
   // everybody in the match through the same glasses
   const who=id=>{
     if(id===Net.id)return{id,pos:P.pos,vx:P.vel.x,vz:P.vel.z,h:P.h,dead:P.dead,ehp:P.hp+P.sh,root:playerRoot};
@@ -7620,4 +7670,4 @@ const loadBar=$('lp');
 })();
 })();
 </script>
-<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.42.0 (build 87)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
+<div id="vst" style="position:fixed;left:8px;bottom:4px;font:11px monospace;color:#fffa;z-index:10;pointer-events:none">LimeLite 2.43.0 (build 88)</div><script>setInterval(function(){var m=document.getElementById("menu"),v=document.getElementById("vst");if(m&&v)v.style.visibility=getComputedStyle(m).display==="none"?"visible":"hidden"},400);</script></body></html>
